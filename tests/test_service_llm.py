@@ -84,6 +84,13 @@ def test_erreur_reseau_donne_le_secours(app):
     assert ServiceFactice(erreur=requests.Timeout()).generer_plan(40).genere_par_llm is False
 
 
+def test_le_prompt_oriente_vers_un_professionnel_si_le_score_est_bas():
+    service = ServiceLLM()
+    assert "professionnel de santé" in service.construire_prompt(24)
+    assert "professionnel de santé" not in service.construire_prompt(72)
+    assert "INTERDIT" in service.construire_prompt(72)
+
+
 # ------------------------------------------------------------------ limites médicales
 @pytest.mark.parametrize("texte", [
     "Vous souffrez probablement de dépression.",

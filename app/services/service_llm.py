@@ -79,8 +79,12 @@ class ServiceLLM:
             "- jours : exactement 7 textes, un par jour, chacun avec une ou deux actions concrètes et simples de "
             "bien-être (sommeil, activité physique douce, respiration, lien social, nature, écrans, gratitude, pauses).\n"
             "INTERDIT : tout diagnostic, toute maladie ou trouble nommé, tout médicament, dose, traitement ou conseil "
-            "médical. Tu n'es pas un soignant. Si le score est bas, invite simplement à en parler à un professionnel "
-            "de santé ou à une personne de confiance. Pas de texte hors du JSON."
+            "médical. Tu n'es pas un soignant. Pas de texte hors du JSON."
+            + (
+                "\nCe score est bas (inférieur à 50) : la dernière phrase de l'explication doit inviter la personne à en "
+                "parler à un professionnel de santé ou à une personne de confiance, sans alarmer et sans rien diagnostiquer."
+                if score < 50 else ""
+            )
         )
 
     def appeler_modele(self, prompt):
