@@ -5,6 +5,8 @@ from flask_login import UserMixin, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, login_manager
+from app.models.evaluation import Evaluation
+from app.models.questionnaire import WHO5
 
 EMAIL_VALIDE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 LONGUEUR_MIN_MOT_DE_PASSE = 8
@@ -25,6 +27,11 @@ class Utilisateur(UserMixin, db.Model):
     type = db.Column(db.String(20), nullable=False)  # discriminant de l'héritage (utilisateur / administrateur)
 
     __mapper_args__ = {"polymorphic_on": type, "polymorphic_identity": "utilisateur"}
+
+    # Composition : supprimer le compte supprime ses évaluations (et leurs réponses).
+    evaluations = db.relationship(
+        "Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", order_by="Evaluation.date.desc()"
+    )
 
     # ----------------------------------------------------------------- création
     @classmethod
@@ -76,6 +83,30 @@ class Utilisateur(UserMixin, db.Model):
     # ------------------------------------------------------------------- rôle
     def est_administrateur(self):
         return False
+
+    # ---------------------------------------------------------- questionnaire
+    def repondre_questionnaire(self, valeurs):
+        """Crée une évaluation à partir des cinq réponses, calcule le score et l'enregistre."""
+        if not WHO5.valider_reponses(valeurs):
+            raise ValueError("Veuillez répondre aux cinq questions avec une valeur de 0 à 5.")
+        evaluation = Evaluation(utilisateur=self)
+        for question, valeur in zip(WHO5.questions, valeurs):
+            evaluation.ajouter_reponse(question, valeur)
+        evaluation.calculer_score()
+        db.session.add(evaluation)
+        db.session.commit()
+        return evaluation
+
+    def consulter_resultat(self, id_evaluation):
+        """Retourne une de SES évaluations ; LookupError sinon (protection des données de chacun)."""
+        evaluation = db.session.get(Evaluation, id_evaluation)
+        if evaluation is None or evaluation.utilisateur_id != self.id:
+            raise LookupError("Cette évaluation n'existe pas ou ne vous appartient pas.")
+        return evaluation
+
+    def consulter_historique(self):
+        """Toutes ses évaluations, de la plus récente à la plus ancienne."""
+        return list(self.evaluations)
 
     def __repr__(self):
         return f"<Utilisateur {self.email}>"

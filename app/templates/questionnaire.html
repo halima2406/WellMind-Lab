@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titre %}Questionnaire WHO-5 · WellMind-Lab{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>Questionnaire {{ questionnaire.nom }}</h1>
+  <p>{{ questionnaire.consigne }}</p>
+  <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="formulaire-large">
+    {% for question in questionnaire.questions %}
+    <fieldset class="question">
+      <legend><span class="numero">{{ question.numero }}.</span> {{ question.libelle }}</legend>
+      <div class="options">
+        {% for valeur, libelle in questionnaire.ECHELLE %}
+        <label class="option">
+          <input type="radio" name="q{{ question.numero }}" value="{{ valeur }}" required
+                 {% if saisie.get('q' ~ question.numero) == valeur|string %}checked{% endif %}>
+          <span>{{ libelle }}</span><span class="valeur">{{ valeur }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="actions"><button class="bouton" type="submit">Calculer mon score</button></div>
+  </form>
+</section>
+{% endblock %}
