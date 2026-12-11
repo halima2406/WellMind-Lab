@@ -13,9 +13,9 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Questionnaire WHO-5 officiel (5 questions, deux dernières semaines) | Répondre au questionnaire WHO-5 | `Questionnaire`, `Question` | `tests/test_questionnaire.py` | `/questionnaire` |
 | Score = 4 × somme des cinq réponses | Répondre au questionnaire WHO-5 | `Evaluation.calculer_score()` | `tests/test_evaluation.py` | `/resultats` |
 | Enregistrer utilisateurs, réponses et scores | Répondre au questionnaire WHO-5 | `Utilisateur`, `Evaluation`, `Reponse` (tables SQLite) | `tests/test_evaluation.py` | — |
-| LLM : expliquer le score, plan sur 7 jours | Générer l'explication et le plan 7 jours | `ServiceLLM.generer_plan()`, `Evaluation.generer_plan()`, `PlanBienEtre` | `tests/test_service_llm.py` | `/resultats` |
+| LLM : expliquer le score, plan sur 7 jours | Générer l'explication et le plan 7 jours | `ServiceLLM.generer_plan()`, `Evaluation.generer_plan()`, `PlanBienEtre.get_jour()` | `tests/test_service_llm.py`, `tests/test_plan_evaluation.py` | `/resultats` |
 | Réponse de secours si le LLM est indisponible | Fournir la réponse de secours | `ServiceLLM.est_disponible()`, `reponse_de_secours()` | `tests/test_service_llm.py` | `/resultats` |
-| Empêcher les recommandations médicales | Générer l'explication et le plan 7 jours | `ServiceLLM.contient_recommandation_medicale()` | `tests/test_service_llm.py` | `/resultats` |
+| Empêcher les recommandations médicales | Générer l'explication et le plan 7 jours | `ServiceLLM.contient_recommandation_medicale()`, `construire_prompt()` (interdits dans le prompt) | `tests/test_service_llm.py` | `/resultats` |
 | Consulter ses résultats | Consulter ses résultats | `Utilisateur.consulter_resultat()` | `tests/test_pages.py` | `/resultats/<id>` |
 | Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
