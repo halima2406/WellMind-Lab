@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}WellMind-Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="entete">
+    <a class="marque" href="{{ url_for('principal.accueil') }}">WellMind-Lab</a>
+    <nav aria-label="Navigation principale">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('principal.accueil') }}">Accueil</a>
+        <span class="nav-utilisateur">{{ current_user.prenom }} {{ current_user.nom }}</span>
+      {% else %}
+        <a href="{{ url_for('principal.accueil') }}">Accueil</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="contenu">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="messages">
+          {% for categorie, message in messages %}
+            <li class="message message-{{ categorie }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <footer class="pied">
+    <p><strong>Avertissement :</strong> application réalisée uniquement à des fins éducatives, avec des données fictives.
+    Elle n'établit aucun diagnostic et ne propose aucun traitement médical. En cas de difficulté, parlez-en à un professionnel de santé.</p>
+    <p>WellMind-Lab · TP2 Système de santé · Master 1</p>
+  </footer>
+</body>
+</html>
