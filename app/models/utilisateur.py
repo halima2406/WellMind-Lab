@@ -1,0 +1,99 @@
+"""Classes Utilisateur et Administrateur (diagramme de classes : Administrateur hérite de Utilisateur)."""
+import re
+
+from flask_login import UserMixin, login_user, logout_user
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from app.extensions import db, login_manager
+
+EMAIL_VALIDE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+LONGUEUR_MIN_MOT_DE_PASSE = 8
+METHODE_HACHAGE = "pbkdf2:sha256"  # disponible sur tous les Python, contrairement à scrypt
+
+
+class Utilisateur(UserMixin, db.Model):
+    """Personne inscrite sur WellMind-Lab. Le mot de passe n'est jamais stocké en clair."""
+
+    __tablename__ = "utilisateur"
+
+    id = db.Column(db.Integer, primary_key=True)
+    nom = db.Column(db.String(80), nullable=False)
+    prenom = db.Column(db.String(80), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False, index=True)
+    mot_de_passe_hash = db.Column(db.String(255), nullable=False)
+    actif = db.Column(db.Boolean, nullable=False, default=True)
+    type = db.Column(db.String(20), nullable=False)  # discriminant de l'héritage (utilisateur / administrateur)
+
+    __mapper_args__ = {"polymorphic_on": type, "polymorphic_identity": "utilisateur"}
+
+    # ----------------------------------------------------------------- création
+    @classmethod
+    def creer_compte(cls, nom, prenom, email, mot_de_passe):
+        """Valide les saisies, hache le mot de passe et enregistre le compte.
+
+        Lève ValueError avec un message en français si une saisie est invalide.
+        """
+        nom, prenom, email = (nom or "").strip(), (prenom or "").strip(), (email or "").strip().lower()
+        if not nom or not prenom:
+            raise ValueError("Le nom et le prénom sont obligatoires.")
+        if not EMAIL_VALIDE.match(email):
+            raise ValueError("L'adresse e-mail n'est pas valide.")
+        if len(mot_de_passe or "") < LONGUEUR_MIN_MOT_DE_PASSE:
+            raise ValueError(f"Le mot de passe doit contenir au moins {LONGUEUR_MIN_MOT_DE_PASSE} caractères.")
+        if cls.query.filter_by(email=email).first() is not None:
+            raise ValueError("Un compte existe déjà avec cette adresse e-mail.")
+
+        utilisateur = cls(nom=nom, prenom=prenom, email=email)
+        utilisateur.definir_mot_de_passe(mot_de_passe)
+        db.session.add(utilisateur)
+        db.session.commit()
+        return utilisateur
+
+    # ------------------------------------------------------------ mot de passe
+    def definir_mot_de_passe(self, mot_de_passe):
+        """Enregistre uniquement le haché du mot de passe : PBKDF2-SHA256 avec sel aléatoire."""
+        self.mot_de_passe_hash = generate_password_hash(mot_de_passe, method=METHODE_HACHAGE)
+
+    def verifier_mot_de_passe(self, mot_de_passe):
+        return check_password_hash(self.mot_de_passe_hash, mot_de_passe or "")
+
+    # ----------------------------------------------------------------- session
+    def se_connecter(self, mot_de_passe):
+        """Ouvre la session si le mot de passe est bon et le compte actif."""
+        if not self.actif or not self.verifier_mot_de_passe(mot_de_passe):
+            return False
+        login_user(self)
+        return True
+
+    def se_deconnecter(self):
+        logout_user()
+
+    @property
+    def is_active(self):
+        """Flask-Login refuse les sessions des comptes désactivés."""
+        return self.actif
+
+    # ------------------------------------------------------------------- rôle
+    def est_administrateur(self):
+        return False
+
+    def __repr__(self):
+        return f"<Utilisateur {self.email}>"
+
+
+class Administrateur(Utilisateur):
+    """Compte chargé de la gestion des comptes. Hérite de tout le comportement de Utilisateur."""
+
+    __mapper_args__ = {"polymorphic_identity": "administrateur"}
+
+    def est_administrateur(self):
+        return True
+
+    def __repr__(self):
+        return f"<Administrateur {self.email}>"
+
+
+@login_manager.user_loader
+def charger_utilisateur(identifiant):
+    """Recharge l'utilisateur de la session à chaque requête."""
+    return db.session.get(Utilisateur, int(identifiant))

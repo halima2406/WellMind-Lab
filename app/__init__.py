@@ -16,11 +16,6 @@ def create_app(config_class=Config):
     db.init_app(app)
     login_manager.init_app(app)
 
-    @login_manager.user_loader
-    def charger_utilisateur(identifiant):
-        """Recharge l'utilisateur de la session ; remplacé par la classe Utilisateur (branche authentification)."""
-        return None
-
     from app import models  # noqa: F401  (enregistre les tables auprès de SQLAlchemy)
     from app.routes import enregistrer_blueprints
 
