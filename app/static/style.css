@@ -41,7 +41,7 @@ th { color: var(--texte-doux); font-size: 13px; text-transform: uppercase; lette
 .question { border: 1px solid var(--ligne); border-radius: 8px; padding: 14px 16px; margin: 0; }
 .question legend { font-weight: 600; padding: 0 6px; }
 .numero { color: var(--accent); margin-right: 4px; }
-.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
 .option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 6px; background: var(--fond); font-weight: 400; cursor: pointer; }
 .option:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); }
 .option .valeur { margin-left: auto; color: var(--texte-doux); font-size: 13px; }
