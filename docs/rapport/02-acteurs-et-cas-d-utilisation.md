@@ -1,0 +1,96 @@
+# 2. Acteurs et cas d'utilisation
+
+La modélisation a été réalisée avec StarUML (fichier `docs/uml/WellMind-Lab.mdj`). Elle part
+du cahier des charges : chaque fonctionnalité demandée devient un cas d'utilisation, et chaque
+cas d'utilisation est ensuite réalisé par une méthode d'une classe (voir partie 3 et
+`docs/correspondance.md`). Le modèle comporte un diagramme de contexte et deux diagrammes de
+cas d'utilisation, un par acteur principal.
+
+## 2.1 Les acteurs
+
+| Acteur | Rôle | Type |
+|---|---|---|
+| **Utilisateur** | Personne qui crée un compte, répond au questionnaire WHO-5, consulte son score, son plan et son historique. | principal |
+| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive ou supprime un compte. Il hérite de l'Utilisateur (généralisation). | principal |
+| **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
+
+Le LLM est un acteur **secondaire** : il est dessiné à droite du système et relié uniquement au
+cas d'utilisation « Générer l'explication et le plan 7 jours ». Ce choix traduit le sujet, qui
+présente le modèle de langage comme un composant externe au service de l'application, et non
+comme un utilisateur.
+
+## 2.2 Le diagramme de contexte
+
+![Diagramme de contexte](../uml/images/contexte.png)
+
+Le diagramme de contexte situe le système WellMind-Lab entre ses trois acteurs. L'Utilisateur
+et l'Administrateur sont à gauche : ils utilisent le système. Le LLM est à droite : le système
+dépend de lui pour une seule fonctionnalité. Ce diagramme répond à la première exigence du
+sujet (représenter les acteurs et le système) et fixe le périmètre : tout ce qui n'y figure pas
+n'est pas développé.
+
+## 2.3 Cas d'utilisation de l'Utilisateur
+
+![Cas d'utilisation de l'utilisateur](../uml/images/cas-utilisation-utilisateur.png)
+
+| Cas d'utilisation | Exigence du sujet | Relation |
+|---|---|---|
+| Créer un compte | inscription | — |
+| Se connecter | connexion, sessions | inclus par tous les cas protégés |
+| Se déconnecter | sessions | — |
+| Répondre au questionnaire WHO-5 | questionnaire officiel, score = 4 × somme | `<<include>>` Se connecter, `<<include>>` Générer l'explication et le plan 7 jours |
+| Consulter ses résultats | page résultats | `<<include>>` Se connecter |
+| Consulter l'historique de ses évaluations | historique | `<<include>>` Se connecter |
+| Générer l'explication et le plan 7 jours | LLM | relié à l'acteur LLM ; `<<extend>>` Fournir la réponse de secours |
+| Fournir la réponse de secours | LLM indisponible | étend le cas précédent |
+
+Deux conventions UML structurent ce diagramme :
+
+- **`<<include>>`** exprime une étape obligatoire. Répondre au questionnaire inclut toujours la
+  connexion (seul un utilisateur authentifié peut répondre) et inclut toujours la génération du
+  plan : dans l'application, le plan est produit immédiatement après le calcul du score, dans la
+  même action.
+- **`<<extend>>`** exprime un comportement optionnel qui ne se déclenche que sous condition. La
+  réponse de secours n'intervient que si le LLM est indisponible, s'il répond de façon
+  inexploitable ou si sa réponse franchit la limite médicale. Dans le code, cette condition est
+  portée par `ServiceLLM.generer_plan()`, qui appelle `reponse_de_secours()` dans ces trois cas.
+
+## 2.4 Cas d'utilisation de l'Administrateur
+
+![Cas d'utilisation de l'administrateur](../uml/images/cas-utilisation-administrateur.png)
+
+| Cas d'utilisation | Exigence du sujet | Relation |
+|---|---|---|
+| Se connecter / Se déconnecter | hérités de l'Utilisateur | — |
+| Consulter la liste des comptes | gestion des comptes | `<<include>>` Se connecter |
+| Filtrer par compte actif | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
+| Filtrer par compte désactivé | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
+| Désactiver un compte | gestion des comptes | `<<include>>` Se connecter |
+| Supprimer un compte | gestion des comptes | `<<include>>` Se connecter |
+
+Le sujet demande une « gestion des comptes » sans la détailler. Nous l'avons décomposée en
+quatre actions concrètes, chacune vérifiable : lister, filtrer, désactiver, supprimer. Les
+filtres sont des extensions de la consultation (ils sont facultatifs), tandis que la connexion
+est incluse partout : aucune action d'administration n'est possible sans authentification, et
+le code refuse l'accès (erreur 403) à un utilisateur connecté qui n'est pas administrateur.
+
+La désactivation est distincte de la suppression : un compte désactivé conserve ses données
+mais ne peut plus se connecter (`Utilisateur.se_connecter()` refuse un compte dont l'attribut
+`actif` est faux), alors que la suppression efface le compte et, par composition, toutes ses
+évaluations.
+
+## 2.5 Du diagramme au code
+
+Chaque cas d'utilisation correspond à une méthode d'une classe et à une page de l'application.
+Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'essentiel :
+
+| Cas d'utilisation | Méthode | Page |
+|---|---|---|
+| Créer un compte | `Utilisateur.creer_compte()` | `/inscription` |
+| Se connecter | `Utilisateur.se_connecter()` | `/connexion` |
+| Répondre au questionnaire WHO-5 | `Utilisateur.repondre_questionnaire()` | `/questionnaire` |
+| Générer l'explication et le plan 7 jours | `Evaluation.generer_plan()`, `ServiceLLM.generer_plan()` | `/resultats/<id>` |
+| Fournir la réponse de secours | `ServiceLLM.reponse_de_secours()` | `/resultats/<id>` |
+| Consulter ses résultats | `Utilisateur.consulter_resultat()` | `/resultats/<id>` |
+| Consulter l'historique | `Utilisateur.consulter_historique()` | `/historique` |
+| Gestion des comptes | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `/admin/comptes` |
