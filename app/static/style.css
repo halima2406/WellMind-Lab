@@ -53,3 +53,9 @@ th { color: var(--texte-doux); font-size: 13px; text-transform: uppercase; lette
 .origine { margin-top: 14px; }
 .avertissement { margin: 10px 0 0; padding: 10px 14px; border-radius: 6px; background: var(--alerte-doux); color: var(--alerte); font-size: 14px; }
 .actions .aide { margin-left: 12px; }
+.lecture { margin: 6px 0 10px; padding: 10px 14px; border-radius: 6px; font-size: 15px; }
+.lecture-faible { background: var(--alerte-doux); color: var(--alerte); }
+.lecture-satisfaisant { background: var(--ok-doux); color: var(--ok); }
+.etiquette { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.etiquette-faible { background: var(--alerte-doux); color: var(--alerte); }
+.etiquette-satisfaisant { background: var(--ok-doux); color: var(--ok); }
