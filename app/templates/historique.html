@@ -5,12 +5,14 @@
   <h1>Historique de mes évaluations</h1>
   {% if evaluations %}
   <table>
-    <thead><tr><th>Date</th><th>Score</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Score</th><th>Lecture OMS</th><th></th></tr></thead>
     <tbody>
       {% for evaluation in evaluations %}
       <tr>
         <td>{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</td>
         <td><strong>{{ evaluation.score }}</strong> / 100</td>
+        {% set lecture = evaluation.lecture_score() %}
+        <td><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span></td>
         <td><a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail</a></td>
       </tr>
       {% endfor %}

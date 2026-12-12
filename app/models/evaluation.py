@@ -10,6 +10,7 @@ class Evaluation(db.Model):
 
     __tablename__ = "evaluation"
     COEFFICIENT = 4  # Score = 4 × somme des cinq réponses (0 à 25) -> 0 à 100
+    SEUIL_OMS = 50  # l'OMS considère un score inférieur à 50 comme le signe d'un bien-être faible
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
@@ -34,6 +35,23 @@ class Evaluation(db.Model):
             raise ValueError("Une évaluation doit contenir cinq réponses valides (0 à 5).")
         self.score = self.COEFFICIENT * sum(r.valeur for r in self.reponses)
         return self.score
+
+    def lecture_score(self):
+        """Lecture officielle du score selon l'OMS : sous 50, bien-être faible. Jamais un diagnostic."""
+        if self.score < self.SEUIL_OMS:
+            return {
+                "niveau": "faible",
+                "libelle": "Bien-être faible",
+                "message": (
+                    f"Selon l'OMS, un score inférieur à {self.SEUIL_OMS} signale un bien-être faible. Ce n'est pas un "
+                    "avis médical : c'est une invitation à en parler à un professionnel de santé ou à une personne de confiance."
+                ),
+            }
+        return {
+            "niveau": "satisfaisant",
+            "libelle": "Bien-être satisfaisant",
+            "message": f"Selon l'OMS, un score de {self.SEUIL_OMS} ou plus ne signale pas de bien-être faible.",
+        }
 
     def generer_plan(self, service):
         """Demande au service LLM l'explication du score et le plan 7 jours, puis les enregistre avec l'évaluation."""
