@@ -3,17 +3,18 @@
 {% block contenu %}
 <section class="carte">
   <h1>Questionnaire {{ questionnaire.nom }}</h1>
-  <p>{{ questionnaire.consigne }}</p>
-  <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="formulaire-large">
+  <p class="sous-titre">{{ questionnaire.consigne }}</p>
+  <div class="progression" aria-live="polite"><span id="compteur">0 / {{ questionnaire.NB_QUESTIONS }} réponses</span><div class="barre"><i id="barre"></i></div></div>
+  <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="formulaire-large" id="formulaire">
     {% for question in questionnaire.questions %}
     <fieldset class="question">
-      <legend><span class="numero">{{ question.numero }}.</span> {{ question.libelle }}</legend>
+      <legend><span class="numero">{{ question.numero }}</span> {{ question.libelle }}</legend>
       <div class="options">
         {% for valeur, libelle in questionnaire.ECHELLE %}
         <label class="option">
           <input type="radio" name="q{{ question.numero }}" value="{{ valeur }}" required
                  {% if saisie.get('q' ~ question.numero) == valeur|string %}checked{% endif %}>
-          <span>{{ libelle }}</span><span class="valeur">{{ valeur }}</span>
+          <span class="valeur">{{ valeur }}</span><span>{{ libelle }}</span>
         </label>
         {% endfor %}
       </div>
@@ -25,10 +26,21 @@
     </div>
   </form>
   <script>
-    document.querySelector('form').addEventListener('submit', function () {
-      document.getElementById('envoyer').disabled = true;
-      document.getElementById('patience').hidden = false;
-    });
+    (function () {
+      var form = document.getElementById('formulaire'), total = {{ questionnaire.NB_QUESTIONS }};
+      function maj() {
+        var noms = {}, inputs = form.querySelectorAll('input[type=radio]:checked');
+        inputs.forEach(function (i) { noms[i.name] = true; });
+        var n = Object.keys(noms).length;
+        document.getElementById('compteur').textContent = n + ' / ' + total + ' réponses';
+        document.getElementById('barre').style.width = (100 * n / total) + '%';
+      }
+      form.addEventListener('change', maj); maj();
+      form.addEventListener('submit', function () {
+        document.getElementById('envoyer').disabled = true;
+        document.getElementById('patience').hidden = false;
+      });
+    })();
   </script>
 </section>
 {% endblock %}

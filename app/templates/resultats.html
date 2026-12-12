@@ -3,44 +3,53 @@
 {% block contenu %}
 <section class="carte">
   <h1>Votre score de bien-être</h1>
-  <p class="score"><span class="score-valeur">{{ evaluation.score }}</span><span class="score-sur"> / 100</span></p>
   {% set lecture = evaluation.lecture_score() %}
-  <p class="lecture lecture-{{ lecture.niveau }}"><strong>{{ lecture.libelle }}</strong> · {{ lecture.message }}</p>
-  <p class="aide">Évaluation du {{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }} · score = 4 × somme des cinq réponses.
-    Plus le score est élevé, meilleur est le bien-être ressenti sur les deux dernières semaines.</p>
-  <h2>Vos réponses</h2>
-  <table>
-    <thead><tr><th>Question</th><th>Réponse</th></tr></thead>
-    <tbody>
-      {% for reponse in evaluation.reponses %}
-      <tr><td>{{ reponse.question.libelle }}</td><td>{{ reponse.valeur }} / 5</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="resume-score">
+    <div class="anneau" role="img" aria-label="Score {{ evaluation.score }} sur 100" style="--cible: {{ (339.3 * (1 - evaluation.score / 100))|round(1) }}">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+        <circle class="fond" cx="60" cy="60" r="54"/>
+        <circle class="trait" cx="60" cy="60" r="54"/>
+      </svg>
+      <div class="centre"><div><span class="score-valeur">{{ evaluation.score }}</span><span class="score-sur">sur 100</span></div></div>
+    </div>
+    <div>
+      <p class="lecture lecture-{{ lecture.niveau }}"><strong>{{ lecture.libelle }}</strong> · {{ lecture.message }}</p>
+      <p class="aide">Évaluation du {{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }} · score = 4 × somme des cinq réponses.
+        Plus le score est élevé, meilleur est le bien-être ressenti sur les deux dernières semaines.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:28px">Vos réponses</h2>
+  <div class="reponses-barres">
+    {% for reponse in evaluation.reponses %}
+    <div class="ligne">
+      <div>{{ reponse.question.libelle }}<div class="piste"><i style="width: {{ reponse.valeur * 20 }}%"></i></div></div>
+      <div class="note">{{ reponse.valeur }} / 5</div>
+    </div>
+    {% endfor %}
+  </div>
 </section>
 {% if evaluation.plan %}
 <section class="carte plan">
   <h2>Explication de votre score</h2>
-  <p>{{ evaluation.plan.explication }}</p>
+  <p class="explication">{{ evaluation.plan.explication }}</p>
   <h2>Votre plan de bien-être sur 7 jours</h2>
   <ol class="jours">
     {% for jour in evaluation.plan.liste_jours %}
     <li>{{ jour }}</li>
     {% endfor %}
   </ol>
-  <p class="aide origine">
-    {% if evaluation.plan.genere_par_llm %}
-      Explication et plan générés par le modèle de langage local ({{ config.OLLAMA_MODELE }}).
-    {% else %}
-      Le modèle de langage n'était pas disponible : voici l'explication et le plan de secours de l'application.
-    {% endif %}
-  </p>
+  {% if evaluation.plan.genere_par_llm %}
+  <p class="origine">✦ Explication et plan générés par le modèle de langage local ({{ config.OLLAMA_MODELE }}).</p>
+  {% else %}
+  <p class="origine secours">Le modèle de langage n'était pas disponible : voici l'explication et le plan de secours de l'application.</p>
+  {% endif %}
   <p class="avertissement">Ce plan est un outil éducatif de bien-être, fondé sur des données fictives : il ne constitue
     ni un diagnostic ni un traitement. En cas de mal-être persistant, parlez-en à un professionnel de santé.</p>
 </section>
 {% endif %}
 <p class="actions">
   <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
-  <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.questionnaire') }}">Refaire le questionnaire</a>
+  <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Refaire le questionnaire</a>
 </p>
 {% endblock %}

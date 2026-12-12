@@ -4,22 +4,23 @@
 <section class="carte">
   <h1>Historique de mes évaluations</h1>
   {% if evaluations %}
-  <table>
-    <thead><tr><th>Date</th><th>Score</th><th>Lecture OMS</th><th></th></tr></thead>
-    <tbody>
-      {% for evaluation in evaluations %}
-      <tr>
-        <td>{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</td>
-        <td><strong>{{ evaluation.score }}</strong> / 100</td>
-        {% set lecture = evaluation.lecture_score() %}
-        <td><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span></td>
-        <td><a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail</a></td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <p class="sous-titre">{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }}, de la plus récente à la plus ancienne.</p>
+  <div class="evaluations">
+    {% for evaluation in evaluations %}
+    {% set lecture = evaluation.lecture_score() %}
+    <article class="evaluation">
+      <span class="date">{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</span>
+      <span class="grand"><strong>{{ evaluation.score }}</strong> <small>/ 100</small></span>
+      <span><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span></span>
+      <a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail →</a>
+    </article>
+    {% endfor %}
+  </div>
   {% else %}
-  <p>Vous n'avez pas encore répondu au questionnaire.</p>
+  <div class="vide">
+    <div class="illustration" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></div>
+    <p>Vous n'avez pas encore répondu au questionnaire.</p>
+  </div>
   {% endif %}
   <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a></p>
 </section>

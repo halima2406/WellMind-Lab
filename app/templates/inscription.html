@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block titre %}Inscription · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="carte">
+<section class="carte carte-etroite">
   <h1>Créer un compte</h1>
+  <p class="sous-titre">Une minute suffit. Vos données restent fictives et locales.</p>
   <form method="post" action="{{ url_for('auth.inscription') }}">
-    <div><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" required maxlength="80" value="{{ saisie.get('prenom', '') }}"></div>
-    <div><label for="nom">Nom</label><input id="nom" name="nom" type="text" required maxlength="80" value="{{ saisie.get('nom', '') }}"></div>
-    <div><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required maxlength="120" value="{{ saisie.get('email', '') }}"></div>
-    <div><label for="mot_de_passe">Mot de passe</label><input id="mot_de_passe" name="mot_de_passe" type="password" required minlength="8">
+    <div class="champ"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" required maxlength="80" autocomplete="given-name" value="{{ saisie.get('prenom', '') }}"></div>
+    <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" type="text" required maxlength="80" autocomplete="family-name" value="{{ saisie.get('nom', '') }}"></div>
+    <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ saisie.get('email', '') }}"></div>
+    <div class="champ"><label for="mot_de_passe">Mot de passe</label><input id="mot_de_passe" name="mot_de_passe" type="password" required minlength="8" autocomplete="new-password">
       <p class="aide">Au moins 8 caractères. Il est stocké sous forme hachée, jamais en clair.</p></div>
-    <p class="aide">Les données sont fictives et servent uniquement à un projet pédagogique.</p>
-    <div class="actions"><button class="bouton" type="submit">Créer mon compte</button></div>
+    <button class="bouton bouton-large" type="submit">Créer mon compte</button>
   </form>
-  <p>Déjà inscrit ? <a href="{{ url_for('auth.connexion') }}">Se connecter</a></p>
+  <p class="lien-bas">Déjà inscrit(e) ? <a href="{{ url_for('auth.connexion') }}">Se connecter</a></p>
 </section>
 {% endblock %}

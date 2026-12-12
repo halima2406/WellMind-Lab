@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 {% block titre %}Accueil · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="carte">
+<section class="heros">
+  <span class="etiquette-heros">Questionnaire WHO-5 · OMS</span>
   <h1>Prendre soin de son bien-être, en cinq questions</h1>
-  <p>WellMind-Lab vous propose le questionnaire <strong>WHO-5</strong> de l'Organisation mondiale de la santé :
-    cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
-    de bien-être sur sept jours.</p>
-  <p>Vous pouvez consulter l'historique de vos évaluations à tout moment.</p>
+  <p>Cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
+    de bien-être sur sept jours, expliqué par un modèle de langage qui tourne sur cette machine.</p>
   {% if current_user.is_authenticated %}
-  <p>Bonjour {{ current_user.prenom }}.</p>
+  <p>Bonjour {{ current_user.prenom }}, prêt(e) pour une nouvelle évaluation ?</p>
   <p class="actions">
     <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
     <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
@@ -20,4 +19,17 @@
   </p>
   {% endif %}
 </section>
+
+<div class="etapes">
+  <article class="etape"><div class="pastille">1</div><h3>Répondre</h3><p>Les cinq questions officielles du WHO-5, chacune notée de 0 (jamais) à 5 (tout le temps).</p></article>
+  <article class="etape"><div class="pastille">2</div><h3>Comprendre</h3><p>Un score sur 100 (4 × la somme des réponses), avec la lecture officielle de l'OMS et une explication en français.</p></article>
+  <article class="etape"><div class="pastille">3</div><h3>Agir</h3><p>Un plan de bien-être sur sept jours, concret et bienveillant, et l'historique de vos évaluations.</p></article>
+</div>
+
+<div class="garanties">
+  <span>Mots de passe hachés, jamais en clair</span>
+  <span>Chaque utilisateur ne voit que ses données</span>
+  <span>Modèle de langage local : rien ne quitte la machine</span>
+  <span>Ni diagnostic, ni traitement</span>
+</div>
 {% endblock %}
