@@ -35,7 +35,7 @@
       {% if messages %}
         <ul class="messages">
           {% for categorie, message in messages %}
-            <li class="message message-{{ categorie }}">{{ message }}</li>
+            <li class="message message-{{ categorie }}">{{ message }}<button type="button" class="fermer" aria-label="Fermer">×</button></li>
           {% endfor %}
         </ul>
       {% endif %}
@@ -44,9 +44,19 @@
   </main>
 
   <footer class="pied">
-    <p><strong>Avertissement :</strong> application réalisée uniquement à des fins éducatives, avec des données fictives.
-    Elle n'établit aucun diagnostic et ne propose aucun traitement médical. En cas de difficulté, parlez-en à un professionnel de santé.</p>
-    <p>WellMind-Lab · TP2 Système de santé · Master 1 · Questionnaire WHO-5 de l'OMS · Modèle de langage exécuté localement</p>
+    <p>Application à des fins éducatives, avec des données fictives : elle n'établit aucun diagnostic et ne propose aucun traitement.
+      En cas de difficulté, parlez-en à un professionnel de santé.</p>
+    <p>WellMind-Lab · TP2 Système de santé · Master 1 · Questionnaire WHO-5 de l'OMS</p>
   </footer>
+  <script>
+    (function () {
+      var messages = document.querySelectorAll('.message');
+      function retirer(m) { m.classList.add('message-sortie'); setTimeout(function () { m.remove(); }, 400); }
+      messages.forEach(function (m) {
+        m.querySelector('.fermer').addEventListener('click', function () { retirer(m); });
+        setTimeout(function () { retirer(m); }, 4000);
+      });
+    })();
+  </script>
 </body>
 </html>
