@@ -75,25 +75,38 @@ nav a.bouton:hover { background: var(--degrade); color: #fff; }
 .message-info { background: var(--accent-doux); color: var(--accent-encre); border-color: #b7dfdb; }
 
 /* ---------------------------------------------------------------- connexion et inscription */
-.page-auth { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: stretch; min-height: 600px; animation: apparaitre .5s ease both; }
-.volet-illustration {
-  position: relative; overflow: hidden; border-radius: 28px; padding: 36px 40px 36px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
-  background: linear-gradient(160deg, #ffffff 0%, #e6f7f5 55%, #ebe9fe 100%); border: 1px solid var(--ligne); box-shadow: var(--ombre);
+.page-auth { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: stretch; height: calc(100vh - 236px); min-height: 500px; max-height: 760px; animation: apparaitre .5s ease both; }
+.volet-produit {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 28px 32px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  background: #0b2a2c radial-gradient(700px 420px at 85% 110%, rgba(79, 70, 229, .45), transparent 60%);
 }
-.volet-illustration::before { content: ""; position: absolute; width: 420px; height: 420px; left: 50%; top: 44px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(15, 118, 110, .16), rgba(79, 70, 229, .06) 60%, transparent 72%); }
-.volet-illustration > * { position: relative; }
-.volet-scene { display: grid; place-items: center; flex: 1; }
-.volet-scene img { width: 100%; max-width: 500px; height: auto; filter: drop-shadow(0 18px 24px rgba(15, 118, 110, .16)); animation: flotter 7s ease-in-out infinite; }
-.volet-etiquette { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.volet-texte h2 { font-size: clamp(22px, 2.3vw, 28px); margin: 0 0 16px; max-width: 24ch; color: var(--texte); }
-.volet-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.volet-points li { display: flex; gap: 12px; align-items: center; }
-.volet-points div { display: grid; line-height: 1.35; }
-.volet-points strong { font-size: 15px; color: var(--texte); }
-.volet-points span:not(.volet-num) { font-size: 14px; color: var(--texte-doux); }
-.volet-num { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-family: var(--police-titres); font-weight: 700; font-size: 14px; color: #fff; background: var(--degrade); box-shadow: 0 6px 14px rgba(14, 116, 144, .28); }
-.carte-auth { margin: 0; display: flex; flex-direction: column; justify-content: center; padding: 44px 48px; position: relative; overflow: hidden; }
-.carte-auth::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--degrade); }
+.volet-haut { display: flex; justify-content: space-between; align-items: center; }
+.volet-marque { display: inline-flex; align-items: center; gap: 10px; font-family: var(--police-titres); font-weight: 700; font-size: 17px; }
+.volet-marque .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--degrade); display: grid; place-items: center; }
+.volet-marque .logo svg { width: 17px; height: 17px; }
+.volet-badge { font-size: 12px; font-weight: 600; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); color: rgba(255, 255, 255, .85); }
+.volet-bas h2 { font-size: clamp(20px, 2vw, 26px); margin: 0 0 8px; color: #fff; max-width: 24ch; }
+.volet-bas p { margin: 0; font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, .72); max-width: 46ch; }
+.apercu { width: min(100%, 400px); margin: 0 auto; background: #fff; color: var(--texte); border-radius: 16px; box-shadow: 0 30px 60px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08); overflow: hidden; font-size: 12.5px; transform: rotate(-1.5deg); }
+.apercu-fenetre { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #f3f7f8; border-bottom: 1px solid var(--ligne); }
+.apercu-fenetre i { width: 9px; height: 9px; border-radius: 50%; background: #d7e0e2; }
+.apercu-fenetre span { margin-left: 8px; color: var(--texte-doux); font-size: 11px; }
+.apercu-corps { padding: 14px 16px 12px; display: grid; gap: 10px; }
+.apercu-score { display: flex; align-items: center; gap: 14px; }
+.apercu-anneau { width: 76px; height: 76px; flex: none; }
+.apercu-score div { display: grid; gap: 4px; justify-items: start; }
+.apercu-titre { font-family: var(--police-titres); font-weight: 700; font-size: 15px; }
+.apercu-chip { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--ok-doux); color: var(--ok); }
+.apercu-var { font-size: 11.5px; color: var(--texte-doux); }
+.apercu-courbe { width: 100%; height: 52px; display: block; }
+.apercu-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.apercu-plan li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--ligne); border-radius: 9px; color: var(--texte); }
+.apercu-plan i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #cfd9db; flex: none; }
+.apercu-plan i.fait { border: 0; background: var(--ok); position: relative; }
+.apercu-plan i.fait::after { content: ""; position: absolute; left: 4px; top: 2px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.carte-auth { margin: 0; display: flex; flex-direction: column; justify-content: center; padding: 36px 44px; overflow: auto; }
+.carte-auth h1 { font-size: 28px; }
+@media (max-height: 760px) { .apercu-courbe, .apercu-plan li:nth-child(3) { display: none; } .volet-produit { padding: 22px 26px; } }
 
 /* ---------------------------------------------------------------- formulaires */
 form { display: grid; gap: 16px; }
@@ -240,14 +253,13 @@ tbody tr:last-child td { border-bottom: 0; }
 /* ---------------------------------------------------------------- animations et écrans */
 @keyframes apparaitre { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes remplir { from { stroke-dashoffset: 339.3; } }
-@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes pulser { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes ondoyer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
   .deux-colonnes, .heros, .page-auth { grid-template-columns: 1fr; }
-  .volet-illustration { padding: 24px; }
-  .volet-scene img { max-width: 260px; }
+  .page-auth { height: auto; max-height: none; }
+  .apercu { transform: none; }
   .colonne-fixe { position: static; margin-bottom: 20px; }
   .heros { gap: 24px; }
   .options { grid-template-columns: repeat(3, 1fr); }
