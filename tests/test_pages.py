@@ -77,11 +77,11 @@ def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
 def test_le_rythme_conseille_est_affiche(client, utilisateur):
     connecter(client, COMPTE)
     html = client.get("/").get_data(as_text=True)
-    assert "première évaluation" in html and "Les cinq questions" in html
+    assert "première évaluation" in html and "<h2>Les cinq questions</h2>" in html
     client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
     html = client.get("/").get_data(as_text=True)
     assert "Prochain point : <strong>" in html and "Rappel dans mon agenda" in html
-    assert "Ma dernière évaluation" in html and "Les cinq questions" not in html
+    assert "Ma dernière évaluation" in html and "<h2>Les cinq questions</h2>" not in html
     assert "ajouter à mon agenda" in client.get("/historique").get_data(as_text=True)
 
 
