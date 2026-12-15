@@ -33,6 +33,9 @@ class ServiceLLM:
     # le modèle Qwen glisse parfois un mot chinois dans un texte français, ce qui rend la réponse inexploitable.
     ECRITURES_ETRANGERES = re.compile(r"[\u0400-\u06ff\u0e00-\u0e7f\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]")
 
+    # Pronoms du tutoiement : la personne doit être vouvoyée ; un texte qui tutoie est redemandé une fois.
+    TUTOIEMENT = re.compile(r"\b(tu|te|toi|ton|ta|tes)\b", re.IGNORECASE)
+
     # Nombre d'essais auprès du modèle avant de passer à la réponse de secours.
     NB_ESSAIS = 2
 
@@ -52,15 +55,19 @@ class ServiceLLM:
         if not self.est_disponible():
             return self.reponse_de_secours(score)
         prompt = self.construire_prompt(score)
-        for _ in range(self.NB_ESSAIS):
+        for essai in range(self.NB_ESSAIS):
             try:
                 plan = self._interpreter(self.appeler_modele(prompt))
             except requests.RequestException:
                 return self.reponse_de_secours(score)  # réseau : inutile de réessayer
             except (ValueError, LookupError):
                 continue  # réponse mal formée ou dans une autre langue : on redemande une fois
-            if not self.contient_recommandation_medicale(plan.explication + " " + " ".join(plan.liste_jours)):
-                return plan
+            texte = plan.explication + " " + " ".join(plan.liste_jours)
+            if self.contient_recommandation_medicale(texte):
+                continue  # limite médicale franchie : on redemande, puis secours
+            if self.TUTOIEMENT.search(texte) and essai < self.NB_ESSAIS - 1:
+                continue  # tutoiement : on redemande une fois, le plan reste acceptable sinon
+            return plan
         return self.reponse_de_secours(score)
 
     # ------------------------------------------------------------ dialogue avec Ollama
@@ -79,6 +86,7 @@ class ServiceLLM:
         """Le texte envoyé au modèle : contexte, score, format JSON attendu, interdits."""
         return (
             "Tu es un assistant de bien-être pour une application éducative (données fictives). "
+            "Tu t'adresses à la personne en la VOUVOYANT toujours (« vous », « votre »), jamais « tu ». "
             f"Une personne a obtenu un score de {score} sur 100 à l'indice de bien-être WHO-5 de l'OMS "
             "(cinq questions sur les deux dernières semaines ; plus le score est élevé, meilleur est le bien-être ressenti).\n"
             "Réponds UNIQUEMENT avec un objet JSON de la forme :\n"

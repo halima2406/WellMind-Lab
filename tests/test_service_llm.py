@@ -105,9 +105,23 @@ def test_un_texte_mele_d_une_autre_langue_est_ecarte(app):
     assert plan.genere_par_llm is True and "安定" not in plan.explication
 
 
+REPONSE_TUTOIEMENT = json.dumps({
+    "explication": "Ton score montre que tu vas bien.",
+    "jours": [f"Jour {i} : marche vingt minutes dehors." for i in range(1, 8)],
+}, ensure_ascii=False)
+
+
+def test_un_texte_qui_tutoie_est_redemande_puis_accepte(app):
+    service = ServiceFactice(texte=[REPONSE_TUTOIEMENT, REPONSE_CORRECTE])
+    assert service.generer_plan(40).explication.startswith("Votre score")
+    service = ServiceFactice(texte=REPONSE_TUTOIEMENT)  # tutoie deux fois : le plan reste accepté
+    plan = service.generer_plan(40)
+    assert plan.genere_par_llm is True and len(service.prompts) == 2
+
+
 def test_le_prompt_exige_le_francais_et_des_textes_courts():
     prompt = ServiceLLM().construire_prompt(60)
-    assert "alphabet latin" in prompt and "25 mots" in prompt
+    assert "alphabet latin" in prompt and "25 mots" in prompt and "VOUVOYANT" in prompt
 
 
 def test_erreur_reseau_donne_le_secours(app):

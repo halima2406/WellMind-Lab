@@ -55,6 +55,9 @@ class Evaluation(db.Model):
 
     def generer_plan(self, service):
         """Demande au service LLM l'explication du score et le plan 7 jours, puis les enregistre avec l'évaluation."""
+        if self.plan is not None:  # régénération : l'ancien plan est remplacé (un seul plan par évaluation)
+            db.session.delete(self.plan)
+            db.session.flush()
         self.plan = service.generer_plan(self.score)
         db.session.commit()
         return self.plan
