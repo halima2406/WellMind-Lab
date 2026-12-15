@@ -179,15 +179,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .squelette li span { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #e9f0f1, #f6f9fa, #e9f0f1); background-size: 200% 100%; animation: ondoyer 1.4s linear infinite; }
 .squelette li span:nth-child(2) { width: 85%; } .squelette li span:nth-child(3) { width: 60%; }
 .squelette li::before { opacity: .05; }
-.transparence { margin-top: 16px; border: 1px solid var(--ligne); border-radius: var(--rayon-petit); background: #fbfdfd; }
-.transparence summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--accent-encre); list-style: none; display: flex; align-items: center; gap: 8px; }
-.transparence summary::before { content: "▸"; transition: transform .2s; }
-.transparence[open] summary::before { transform: rotate(90deg); }
-.transparence-corps { padding: 0 16px 16px; font-size: 14px; color: var(--texte); }
-.transparence dl { display: grid; grid-template-columns: 110px 1fr; gap: 10px 14px; margin: 0; }
-.transparence dt { font-weight: 600; color: var(--texte-doux); } .transparence dd { margin: 0; }
-.transparence ul { margin: 0; padding-left: 18px; }
-.prompt { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; background: #0b2a2c; color: #d6e6e7; padding: 12px 14px; border-radius: 10px; margin: 0; max-height: 240px; overflow: auto; }
 .evolution { margin: 0 0 22px; padding: 18px 20px 10px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: linear-gradient(180deg, #fbfdfd, #fff); }
 .evolution-entete { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
 .evolution-entete h2 { margin: 0; font-size: 18px; }

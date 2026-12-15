@@ -39,12 +39,6 @@ def _evaluation_ou_404(id_evaluation):
         abort(404)
 
 
-def _contexte_plan(evaluation):
-    """Ce que la page des résultats montre sur la production du plan (modèle, garde-fous, prompt)."""
-    service = ServiceLLM.depuis_config(current_app.config)
-    return {"service": service, "prompt": service.construire_prompt(evaluation.score)}
-
-
 @bp.route("/resultats/<int:id_evaluation>")
 @login_required
 def resultats(id_evaluation):
@@ -52,9 +46,7 @@ def resultats(id_evaluation):
     historique = current_user.consulter_historique()  # de la plus récente à la plus ancienne
     anterieures = [e for e in historique if e.date < evaluation.date]
     precedente = anterieures[0] if anterieures else None
-    return render_template(
-        "resultats.html", evaluation=evaluation, questionnaire=WHO5, precedente=precedente, **_contexte_plan(evaluation)
-    )
+    return render_template("resultats.html", evaluation=evaluation, questionnaire=WHO5, precedente=precedente)
 
 
 @bp.route("/resultats/<int:id_evaluation>/plan", methods=["GET", "POST"])
@@ -74,7 +66,7 @@ def plan(id_evaluation):
                     _generations_en_cours.discard(id_evaluation)
     if evaluation.plan is None:
         return "", 202
-    return render_template("_plan.html", evaluation=evaluation, **_contexte_plan(evaluation))
+    return render_template("_plan.html", evaluation=evaluation)
 
 
 @bp.route("/historique")

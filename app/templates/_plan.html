@@ -1,4 +1,4 @@
-{# Fragment : explication, plan 7 jours, origine et transparence. Inséré dans la page ou renvoyé par /resultats/<id>/plan. #}
+{# Fragment : explication, plan 7 jours et origine. Inséré dans la page ou renvoyé par /resultats/<id>/plan. #}
 <section class="carte plan" id="zone-plan">
   <h2>Explication de votre score</h2>
   <p class="explication">{{ evaluation.plan.explication }}</p>
@@ -9,28 +9,7 @@
     {% endfor %}
   </ol>
   <p class="origine{% if not evaluation.plan.genere_par_llm %} secours{% endif %}">
-    {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage local ({{ service.modele }}).{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
+    {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage local ({{ config.OLLAMA_MODELE }}).{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
     · Outil éducatif de bien-être : ni un diagnostic ni un traitement.
   </p>
-  <details class="transparence">
-    <summary>Comment ce plan a été produit</summary>
-    <div class="transparence-corps">
-      <dl>
-        <dt>Modèle</dt><dd>{{ service.modele }}, exécuté localement par Ollama ({{ service.url }}) : rien ne quitte cette machine.</dd>
-        <dt>Réglages</dt><dd>température {{ service.TEMPERATURE }}, {{ service.LONGUEUR_MAX }} jetons au maximum, réponse exigée au format JSON, {{ service.NB_ESSAIS }} essais au plus.</dd>
-        <dt>Garde-fous</dt>
-        <dd>
-          <ul>
-            <li>Exactement sept jours, chacun non vide, sinon la réponse est refusée.</li>
-            <li>Filtre médical : tout texte qui nomme un diagnostic, une maladie, un médicament ou un traitement est écarté.</li>
-            <li>Langue : français uniquement, alphabet latin, vouvoiement.</li>
-            <li>Si le modèle est absent ou si ses {{ service.NB_ESSAIS }} réponses sont refusées, l'application fournit son plan de secours, écrit à la main.</li>
-          </ul>
-        </dd>
-        <dt>Résultat</dt>
-        <dd>{% if evaluation.plan.genere_par_llm %}Réponse du modèle acceptée : les garde-fous ci-dessus ont été passés.{% else %}Plan de secours utilisé : le modèle ne répondait pas, ou ses réponses ont été refusées par un garde-fou.{% endif %}</dd>
-        <dt>Prompt envoyé</dt><dd><pre class="prompt">{{ prompt }}</pre></dd>
-      </dl>
-    </div>
-  </details>
 </section>

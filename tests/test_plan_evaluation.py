@@ -73,15 +73,6 @@ def test_le_plan_d_un_autre_utilisateur_est_introuvable(client, app):
     assert client.post(f"/resultats/{evaluation.id}/plan").status_code == 404
 
 
-def test_le_panneau_de_transparence_montre_le_modele_et_le_prompt(client, app):
-    url = connecter_et_repondre(client, [2, 2, 2, 2, 2])
-    html = client.post(url + "/plan").get_data(as_text=True)
-    assert "Comment ce plan a été produit" in html
-    assert app.config["OLLAMA_MODELE"] in html and "Filtre médical" in html
-    assert "score de 40 sur 100" in html  # le prompt réellement envoyé au modèle est affiché
-    assert "Plan de secours utilisé" in html
-
-
 def test_la_variation_par_rapport_a_l_evaluation_precedente(client, app):
     premiere = connecter_et_repondre(client, [2, 2, 2, 2, 2])
     assert "Première évaluation" in client.get(premiere).get_data(as_text=True)
