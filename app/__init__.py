@@ -1,5 +1,6 @@
 """WellMind-Lab : application web de bien-être psychologique (fins éducatives uniquement)."""
 import os
+from datetime import datetime, timezone
 
 from flask import Flask
 
@@ -20,6 +21,11 @@ def create_app(config_class=Config):
     from app.routes import enregistrer_blueprints
 
     enregistrer_blueprints(app)
+
+    @app.context_processor
+    def variables_globales():
+        """La date et l'heure courantes (UTC, comme les évaluations) pour tous les gabarits."""
+        return {"now": datetime.now(timezone.utc).replace(tzinfo=None)}
 
     with app.app_context():
         db.create_all()

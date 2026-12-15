@@ -19,8 +19,9 @@
       {% set variation = evaluation.score - precedente.score %}
       <p class="variation {{ 'hausse' if variation > 0 else 'baisse' if variation < 0 else 'stable' }}">
         {% if variation > 0 %}▲ +{{ variation }} points{% elif variation < 0 %}▼ {{ variation }} points{% else %}■ Score identique{% endif %}
-        par rapport à votre évaluation du {{ precedente.date.strftime('%d/%m') }} ({{ precedente.score }}) ·
-        <a href="{{ url_for('questionnaire.historique') }}">voir l'évolution</a>
+        par rapport à votre évaluation du {{ precedente.date.strftime('%d/%m') }} ({{ precedente.score }}).
+        {% if variation|abs >= evaluation.VARIATION_NOTABLE %}C'est une évolution notable : les auteurs du WHO-5 retiennent 10 points comme écart significatif.{% else %}Un écart de moins de 10 points reste dans les variations habituelles d'une passation à l'autre.{% endif %}
+        <a href="{{ url_for('questionnaire.historique') }}">Voir l'évolution</a>
       </p>
     {% else %}
       <p class="aide">Première évaluation : répondez à nouveau dans quelques jours pour suivre votre évolution.</p>
@@ -34,6 +35,7 @@
       </div>
       {% endfor %}
     </div>
+    {% if lecture.niveau == 'faible' %}{% with compact = True %}{% include "_ressources.html" %}{% endwith %}{% endif %}
     <p class="actions">
       <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Refaire le questionnaire</a>
       <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Mon historique</a>

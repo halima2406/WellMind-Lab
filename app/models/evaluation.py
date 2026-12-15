@@ -11,6 +11,8 @@ class Evaluation(db.Model):
     __tablename__ = "evaluation"
     COEFFICIENT = 4  # Score = 4 × somme des cinq réponses (0 à 25) -> 0 à 100
     SEUIL_OMS = 50  # l'OMS considère un score inférieur à 50 comme le signe d'un bien-être faible
+    VARIATION_NOTABLE = 10  # d'après les auteurs du WHO-5, un écart d'au moins 10 points est une évolution notable
+    INTERVALLE_JOURS = 14  # le questionnaire porte sur deux semaines : on conseille de le repasser tous les 14 jours
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

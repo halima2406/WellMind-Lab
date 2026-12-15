@@ -5,6 +5,7 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 from flask_login import current_user, login_required
 
 from app.models import WHO5
+from app.routes.principal import prochain_point
 from app.services import ServiceLLM
 
 bp = Blueprint("questionnaire", __name__)
@@ -73,7 +74,8 @@ def plan(id_evaluation):
 @login_required
 def historique():
     evaluations = current_user.consulter_historique()
-    return render_template("historique.html", evaluations=evaluations, courbe=_courbe(evaluations))
+    return render_template("historique.html", evaluations=evaluations, courbe=_courbe(evaluations),
+                           prochain=prochain_point(evaluations))
 
 
 def _courbe(evaluations, largeur=640, hauteur=200, marge=28):

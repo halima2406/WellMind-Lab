@@ -72,3 +72,26 @@ def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
     html = client.get("/historique").get_data(as_text=True)
     assert "<svg class=\"courbe\"" in html and "seuil OMS" in html
     assert "▲ +40" in html
+
+
+def test_le_rythme_conseille_est_affiche(client, utilisateur):
+    connecter(client, COMPTE)
+    assert "première évaluation" in client.get("/").get_data(as_text=True)
+    client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
+    html = client.get("/").get_data(as_text=True)
+    assert "prochain point conseillé le" in html
+    assert "Prochain point conseillé le" in client.get("/historique").get_data(as_text=True)
+
+
+def test_les_lignes_d_ecoute_sont_proposees_si_le_score_est_faible(client, utilisateur):
+    connecter(client, COMPTE)
+    url = client.post("/questionnaire", data={"q1": "1", "q2": "1", "q3": "1", "q4": "1", "q5": "1"}).headers["Location"]
+    html = client.get(url).get_data(as_text=True)
+    assert "Besoin d'en parler" in html and "3114" in html and "Service de santé étudiante" in html
+    url = client.post("/questionnaire", data={"q1": "4", "q2": "4", "q3": "4", "q4": "4", "q5": "4"}).headers["Location"]
+    assert "3114" not in client.get(url).get_data(as_text=True)
+
+
+def test_la_page_ressources_est_publique(client):
+    html = client.get("/ressources").get_data(as_text=True)
+    assert "3114" in html and "0 800 235 236" in html and "pas un diagnostic" in html

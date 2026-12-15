@@ -78,6 +78,8 @@ def test_la_variation_par_rapport_a_l_evaluation_precedente(client, app):
     assert "Première évaluation" in client.get(premiere).get_data(as_text=True)
     seconde = connecter_et_repondre(client, [4, 4, 4, 4, 4])
     html = client.get(seconde).get_data(as_text=True)
-    assert "+40 points" in html and "(40)" in html
+    assert "+40 points" in html and "(40)" in html and "évolution notable" in html
     troisieme = connecter_et_repondre(client, [3, 3, 3, 3, 3])
     assert "-20 points" in client.get(troisieme).get_data(as_text=True)
+    quatrieme = connecter_et_repondre(client, [3, 3, 3, 3, 4])
+    assert "variations habituelles" in client.get(quatrieme).get_data(as_text=True)  # +4 points seulement

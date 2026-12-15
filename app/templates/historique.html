@@ -49,6 +49,7 @@
     <p>Vous n'avez pas encore répondu au questionnaire.</p>
   </div>
   {% endif %}
-  <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a></p>
+  <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
+    {% if prochain %}<span class="aide">{% if prochain <= now %}Prochain point conseillé : dès maintenant.{% else %}Prochain point conseillé le {{ prochain.strftime('%d/%m/%Y') }} (le WHO-5 porte sur deux semaines).{% endif %}</span>{% endif %}</p>
 </section>
 {% endblock %}

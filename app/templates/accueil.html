@@ -8,7 +8,12 @@
     <p>Cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
       sur sept jours, expliqué par un modèle de langage qui tourne sur cette machine.</p>
     {% if current_user.is_authenticated %}
-    <p>Bonjour {{ current_user.prenom }}, prêt(e) pour une nouvelle évaluation ?</p>
+    {% if prochain %}
+    <p class="rendez-vous">Bonjour {{ current_user.prenom }}. Le WHO-5 porte sur deux semaines :
+      {% if prochain <= now %}votre prochain point est conseillé dès maintenant.{% else %}prochain point conseillé le <strong>{{ prochain.strftime('%d/%m') }}</strong>.{% endif %}</p>
+    {% else %}
+    <p>Bonjour {{ current_user.prenom }}, prêt(e) pour une première évaluation ?</p>
+    {% endif %}
     <p class="actions">
       <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
       <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
