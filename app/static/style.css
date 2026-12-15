@@ -51,8 +51,6 @@ nav a.bouton:hover { background: var(--degrade); color: #fff; }
 .contenu:has(> .heros) { display: grid; align-content: center; }
 .carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 26px 28px; margin-bottom: 20px; box-shadow: var(--ombre); animation: apparaitre .5s ease both; }
 .carte + .carte { animation-delay: .08s; }
-.carte-etroite { max-width: 540px; margin-inline: auto; margin-top: 4vh; position: relative; overflow: hidden; }
-.carte-etroite::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--degrade); }
 .sous-titre { color: var(--texte-doux); margin: 0 0 18px; font-size: 16px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
 .bouton {
@@ -75,6 +73,23 @@ nav a.bouton:hover { background: var(--degrade); color: #fff; }
 .message-succes { background: var(--ok-doux); color: var(--ok); border-color: #bfe3c8; }
 .message-erreur { background: var(--alerte-doux); color: var(--alerte); border-color: #f3cfae; }
 .message-info { background: var(--accent-doux); color: var(--accent-encre); border-color: #b7dfdb; }
+
+/* ---------------------------------------------------------------- connexion et inscription */
+.page-auth { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: stretch; min-height: 560px; animation: apparaitre .5s ease both; }
+.volet-illustration { position: relative; overflow: hidden; border-radius: 28px; background: var(--degrade); color: #fff; padding: 28px 32px 32px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--ombre-forte); }
+.volet-illustration::before { content: ""; position: absolute; width: 340px; height: 340px; right: -120px; top: -140px; border-radius: 50%; background: #a5f3fc; opacity: .28; filter: blur(12px); }
+.volet-illustration::after { content: ""; position: absolute; width: 260px; height: 260px; left: -90px; bottom: -120px; border-radius: 50%; background: #c7d2fe; opacity: .3; filter: blur(12px); }
+.volet-illustration > * { position: relative; }
+.illustration { width: 100%; max-width: 460px; height: auto; margin: 0 auto; display: block; }
+.volet-texte .etiquette-heros { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 12px; }
+.volet-texte h2 { font-size: clamp(22px, 2.4vw, 28px); margin: 0 0 12px; max-width: 22ch; }
+.volet-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: rgba(255, 255, 255, .92); }
+.volet-points li::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, .22); margin-right: 10px; font-size: 12px; font-weight: 700; }
+.carte-auth { margin: 0; display: flex; flex-direction: column; justify-content: center; padding: 40px 44px; position: relative; overflow: hidden; }
+.carte-auth::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--degrade); }
+.flotte { animation: flotter 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.flotte.lent { animation-duration: 7s; animation-delay: -2s; }
+.bat { animation: battre 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
 /* ---------------------------------------------------------------- formulaires */
 form { display: grid; gap: 16px; }
@@ -221,11 +236,15 @@ tbody tr:last-child td { border-bottom: 0; }
 /* ---------------------------------------------------------------- animations et écrans */
 @keyframes apparaitre { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes remplir { from { stroke-dashoffset: 339.3; } }
+@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes battre { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.18); } }
 @keyframes pulser { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes ondoyer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
-  .deux-colonnes, .heros { grid-template-columns: 1fr; }
+  .deux-colonnes, .heros, .page-auth { grid-template-columns: 1fr; }
+  .volet-illustration { padding: 20px; }
+  .illustration { max-width: 300px; }
   .colonne-fixe { position: static; margin-bottom: 20px; }
   .heros { gap: 24px; }
   .options { grid-template-columns: repeat(3, 1fr); }
