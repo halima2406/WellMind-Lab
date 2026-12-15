@@ -38,7 +38,8 @@
     <article class="evaluation">
       <span class="date">{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</span>
       <span class="grand"><strong>{{ evaluation.score }}</strong> <small>/ 100</small></span>
-      <span><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span></span>
+      <span><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
+        {% if evaluation.plan %}<span class="etiquette etiquette-plan">{{ evaluation.plan.nb_jours_realises() }}/{{ evaluation.plan.NB_JOURS }} jours du plan</span>{% endif %}</span>
       <a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail →</a>
     </article>
     {% endfor %}

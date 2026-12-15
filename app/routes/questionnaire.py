@@ -70,6 +70,24 @@ def plan(id_evaluation):
     return render_template("_plan.html", evaluation=evaluation)
 
 
+@bp.route("/resultats/<int:id_evaluation>/plan/jour/<int:numero>", methods=["POST"])
+@login_required
+def cocher_jour(id_evaluation, numero):
+    """Coche ou décoche une journée du plan. Renvoie le compteur en JSON (appel fetch) ou revient à la page."""
+    evaluation = _evaluation_ou_404(id_evaluation)
+    if evaluation.plan is None:
+        abort(404)
+    realise = request.form.get("realise", "1") == "1"
+    try:
+        evaluation.plan.cocher_jour(numero, realise)
+    except LookupError:
+        abort(404)
+    if request.headers.get("X-Requested-With") == "fetch":
+        return {"numero": numero, "realise": realise, "nb_realises": evaluation.plan.nb_jours_realises(),
+                "nb_jours": evaluation.plan.NB_JOURS}
+    return redirect(url_for("questionnaire.resultats", id_evaluation=id_evaluation) + "#zone-plan")
+
+
 @bp.route("/historique")
 @login_required
 def historique():

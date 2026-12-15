@@ -25,6 +25,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | *Ajout au-delà du sujet* : évolution du bien-être (courbe des scores, variation depuis l'évaluation précédente) | Consulter l'historique de ses évaluations | routes `historique` et `resultats` (calcul de la courbe et de la variation) | `tests/test_pages.py`, `tests/test_plan_evaluation.py` | `/historique`, `/resultats/<id>` |
 | *Ajout au-delà du sujet* : lecture des écarts (10 points = évolution notable, d'après les auteurs du WHO-5) et rythme conseillé (tous les 14 jours) | Consulter ses résultats, Consulter l'historique | `Evaluation.VARIATION_NOTABLE`, `Evaluation.INTERVALLE_JOURS`, `principal.prochain_point()` | `tests/test_pages.py`, `tests/test_plan_evaluation.py` | `/`, `/resultats/<id>`, `/historique` |
 | *Ajout au-delà du sujet* : lignes d'écoute (3114, Fil Santé Jeunes, SOS Amitié, service de santé étudiante), proposées si le score est faible, et page publique | Consulter ses résultats | gabarit `_ressources.html`, route `principal.ressources` | `tests/test_pages.py` | `/resultats/<id>` (score < 50), `/ressources`, pied de page |
+| *Ajout au-delà du sujet* : suivi du plan (cocher les journées réalisées, taux affiché sur les résultats et l'historique) | Générer l'explication et le plan 7 jours | `PlanBienEtre.jours_realises`, `cocher_jour()`, `nb_jours_realises()` ; route `/resultats/<id>/plan/jour/<n>` | `tests/test_plan_evaluation.py` | `/resultats/<id>`, `/historique` |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
 

@@ -13868,6 +13868,27 @@
 							"visibility": "public",
 							"type": "list",
 							"isDerived": true
+						},
+						{
+							"_type": "UMLAttribute",
+							"_id": "UdHZ1S5gQ97tbFZJsUIF",
+							"_parent": {
+								"$ref": "AAAAAAKFduEgATksbm0="
+							},
+							"name": "jours_realises",
+							"visibility": "private",
+							"type": "int[0..7]"
+						},
+						{
+							"_type": "UMLAttribute",
+							"_id": "Wmc2u9DlBrGHzmGq1fjv",
+							"_parent": {
+								"$ref": "AAAAAAKFduEgATksbm0="
+							},
+							"name": "liste_jours_realises",
+							"visibility": "public",
+							"type": "int[0..7]",
+							"isDerived": true
 						}
 					],
 					"operations": [
@@ -13895,6 +13916,62 @@
 										"$ref": "AAAAAAI3yL7fm/VNTv8="
 									},
 									"type": "str",
+									"direction": "return"
+								}
+							]
+						},
+						{
+							"_type": "UMLOperation",
+							"_id": "fpfgVYslbtHSZNbvs/5m",
+							"_parent": {
+								"$ref": "AAAAAAKFduEgATksbm0="
+							},
+							"name": "cocher_jour",
+							"parameters": [
+								{
+									"_type": "UMLParameter",
+									"_id": "gs0ZGjsvJ00bSnM98GIV",
+									"_parent": {
+										"$ref": "fpfgVYslbtHSZNbvs/5m"
+									},
+									"name": "numero",
+									"type": "int"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "2Abs/PzIhqrrLS2VS/L+",
+									"_parent": {
+										"$ref": "fpfgVYslbtHSZNbvs/5m"
+									},
+									"name": "realise",
+									"type": "bool"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "aZCamHxJjHU3V4Kz73ZI",
+									"_parent": {
+										"$ref": "fpfgVYslbtHSZNbvs/5m"
+									},
+									"type": "bool",
+									"direction": "return"
+								}
+							]
+						},
+						{
+							"_type": "UMLOperation",
+							"_id": "QSlcv8bRgHHwZX325ol+",
+							"_parent": {
+								"$ref": "AAAAAAKFduEgATksbm0="
+							},
+							"name": "nb_jours_realises",
+							"parameters": [
+								{
+									"_type": "UMLParameter",
+									"_id": "Rs7qCZ2MLmMliBqKAdEP",
+									"_parent": {
+										"$ref": "QSlcv8bRgHHwZX325ol+"
+									},
+									"type": "int",
 									"direction": "return"
 								}
 							]

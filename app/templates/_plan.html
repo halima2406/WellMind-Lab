@@ -2,12 +2,43 @@
 <section class="carte plan" id="zone-plan">
   <h2>Explication de votre score</h2>
   <p class="explication">{{ evaluation.plan.explication }}</p>
-  <h2>Votre plan de bien-être sur 7 jours</h2>
-  <ol class="jours">
+  {% set realises = evaluation.plan.liste_jours_realises %}
+  <div class="plan-entete">
+    <h2>Votre plan de bien-être sur 7 jours</h2>
+    <span class="suivi" id="suivi-plan" data-total="{{ evaluation.plan.NB_JOURS }}"><strong id="suivi-nombre">{{ realises|length }}</strong> / {{ evaluation.plan.NB_JOURS }} jours réalisés</span>
+  </div>
+  <div class="suivi-barre" aria-hidden="true"><i id="suivi-barre" style="width: {{ (100 * realises|length / evaluation.plan.NB_JOURS)|round(1) }}%"></i></div>
+  <ol class="jours" id="jours">
     {% for jour in evaluation.plan.liste_jours %}
-    <li>{{ jour }}</li>
+    <li class="jour{% if loop.index in realises %} realise{% endif %}">
+      <form method="post" action="{{ url_for('questionnaire.cocher_jour', id_evaluation=evaluation.id, numero=loop.index) }}" class="coche-form">
+        <input type="hidden" name="realise" value="{{ '0' if loop.index in realises else '1' }}">
+        <button type="submit" class="coche" aria-pressed="{{ 'true' if loop.index in realises else 'false' }}" title="{{ 'Marquer comme non réalisé' if loop.index in realises else 'Marquer comme réalisé' }}"><span class="coche-icone" aria-hidden="true"></span><span class="coche-texte">{{ 'Réalisé' if loop.index in realises else 'À faire' }}</span></button>
+      </form>
+      <span class="jour-texte">{{ jour }}</span>
+    </li>
     {% endfor %}
   </ol>
+  <script>
+    (function () {
+      var liste = document.getElementById('jours'); if (!liste) return;
+      liste.addEventListener('submit', function (e) {
+        var form = e.target; if (!form.classList.contains('coche-form')) return;
+        e.preventDefault();
+        var champ = form.querySelector('input[name=realise]');
+        fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'realise=' + champ.value })
+          .then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (d) {
+            var li = form.closest('li'), bouton = form.querySelector('.coche');
+            li.classList.toggle('realise', d.realise); champ.value = d.realise ? '0' : '1';
+            bouton.setAttribute('aria-pressed', d.realise); bouton.querySelector('.coche-texte').textContent = d.realise ? 'Réalisé' : 'À faire';
+            document.getElementById('suivi-nombre').textContent = d.nb_realises;
+            document.getElementById('suivi-barre').style.width = (100 * d.nb_realises / d.nb_jours) + '%';
+          })
+          .catch(function () { form.submit(); });
+      });
+    })();
+  </script>
   <p class="origine{% if not evaluation.plan.genere_par_llm %} secours{% endif %}">
     {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage local ({{ config.OLLAMA_MODELE }}).{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
     · Outil éducatif de bien-être : ni un diagnostic ni un traitement.

@@ -159,6 +159,23 @@ tbody tr:last-child td { border-bottom: 0; }
 .reponses-barres .note { font-family: var(--police-titres); font-weight: 700; color: var(--accent-encre); text-align: right; }
 .plan h2 { display: flex; align-items: center; gap: 10px; }
 .explication { font-size: 16px; line-height: 1.65; padding: 14px 20px; border-left: 4px solid; border-image: var(--degrade) 1; background: linear-gradient(90deg, rgba(15, 118, 110, .06), transparent); border-radius: 0 var(--rayon-petit) var(--rayon-petit) 0; margin: 0 0 22px; }
+.plan-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.plan-entete h2 { margin-bottom: 6px; }
+.suivi { font-size: 14px; color: var(--texte-doux); }
+.suivi strong { font-family: var(--police-titres); font-size: 18px; color: var(--accent-encre); }
+.suivi-barre { height: 8px; border-radius: 999px; background: var(--accent-doux); overflow: hidden; margin: 0 0 14px; }
+.suivi-barre i { display: block; height: 100%; width: 0; background: var(--degrade); border-radius: 999px; transition: width .35s ease; }
+.jours .jour { display: grid; gap: 8px; }
+.jours .jour.realise { background: var(--ok-doux); border-color: #bfe3c8; }
+.jours .jour.realise .jour-texte { color: #166534; }
+.coche-form { display: block; margin: 0; }
+.coche { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 5px; border-radius: 999px; border: 1.5px solid var(--ligne); background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--texte-doux); cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.coche:hover { border-color: var(--accent); color: var(--accent-encre); }
+.coche-icone { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cfd9db; display: grid; place-items: center; position: relative; }
+.coche[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.coche[aria-pressed="true"] .coche-icone { border-color: #fff; }
+.coche[aria-pressed="true"] .coche-icone::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -2px; }
+.etiquette-plan { background: var(--accent-doux); color: var(--accent-encre); margin-left: 6px; }
 .jours { list-style: none; counter-reset: jour; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .jours li { counter-increment: jour; position: relative; padding: 14px 16px 14px 18px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface); font-size: 15px; line-height: 1.55; box-shadow: var(--ombre); overflow: hidden; transition: transform .2s; animation: apparaitre .5s ease both; animation-delay: calc(var(--i, 0) * 70ms); }
 .jours li:hover { transform: translateY(-3px); }
