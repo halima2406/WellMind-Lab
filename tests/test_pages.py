@@ -70,7 +70,7 @@ def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
     assert "courbe de votre évolution apparaîtra" in html and "<svg class=\"courbe\"" not in html
     client.post("/questionnaire", data={"q1": "4", "q2": "4", "q3": "4", "q4": "4", "q5": "4"})
     html = client.get("/historique").get_data(as_text=True)
-    assert "<svg class=\"courbe\"" in html and "seuil OMS" in html
+    assert "<svg class=\"courbe\"" in html and "seuil de l'OMS" in html
     assert "▲ +40" in html
 
 
@@ -82,7 +82,7 @@ def test_le_rythme_conseille_est_affiche(client, utilisateur):
     html = client.get("/").get_data(as_text=True)
     assert "Prochain point : <strong>" in html and "Rappel dans mon agenda" in html
     assert "Ma dernière évaluation" in html and "<h2>Les cinq questions</h2>" not in html
-    assert "ajouter à mon agenda" in client.get("/historique").get_data(as_text=True)
+    assert "dans mon agenda" in client.get("/historique").get_data(as_text=True)
 
 
 def test_les_lignes_d_ecoute_sont_proposees_si_le_score_est_faible(client, utilisateur):

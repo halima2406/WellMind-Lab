@@ -121,22 +121,34 @@ def historique():
                            prochain=prochain_point(evaluations))
 
 
-def _courbe(evaluations, largeur=640, hauteur=200, marge=28):
-    """Points de la courbe d'évolution des scores (SVG), de la plus ancienne à la plus récente ; None s'il en faut plus."""
+def _courbe(evaluations, largeur=360, hauteur=230):
+    """Données de la courbe d'évolution des scores (SVG) et quelques repères chiffrés ; None s'il faut plus d'une évaluation."""
     if len(evaluations) < 2:
         return None
+    gauche, droite, haut, bas = 36, 16, 20, 30
     serie = sorted(evaluations, key=lambda e: e.date)
-    pas = (largeur - 2 * marge) / (len(serie) - 1)
-    echelle = (hauteur - 2 * marge) / 100
+    pas = (largeur - gauche - droite) / (len(serie) - 1)
+    echelle = (hauteur - haut - bas) / 100
+
+    def y(score):
+        return round(hauteur - bas - score * echelle, 1)
+
+    # Les dates ne sont écrites que si elles ne se chevauchent pas : toutes jusqu'à 5 points, sinon une sur n.
+    saut = max(1, -(-len(serie) // 5))
     points = [
-        {"x": round(marge + i * pas, 1), "y": round(hauteur - marge - e.score * echelle, 1),
-         "score": e.score, "date": e.date.strftime("%d/%m"), "id": e.id}
+        {"x": round(gauche + i * pas, 1), "y": y(e.score), "score": e.score, "id": e.id,
+         "date": e.date.strftime("%d/%m"), "afficher_date": i % saut == 0 or i == len(serie) - 1}
         for i, e in enumerate(serie)
     ]
+    scores = [e.score for e in serie]
+    ecart = serie[-1].score - serie[0].score
     return {
-        "largeur": largeur, "hauteur": hauteur, "points": points,
+        "largeur": largeur, "hauteur": hauteur, "points": points, "x0": gauche, "x1": largeur - droite,
         "trace": " ".join(f"{p['x']},{p['y']}" for p in points),
-        "y_oms": round(hauteur - marge - serie[0].SEUIL_OMS * echelle, 1),
-        "y_bas": hauteur - marge,
+        "graduations": [{"valeur": v, "y": y(v)} for v in (0, 25, 50, 75, 100)],
+        "y_oms": y(Evaluation.SEUIL_OMS), "y_bas": y(0),
         "variation": serie[-1].score - serie[-2].score,
+        "premiere": serie[0], "derniere": serie[-1], "ecart": ecart,
+        "notable": abs(ecart) >= Evaluation.VARIATION_NOTABLE,
+        "meilleur": max(scores), "moyenne": round(sum(scores) / len(scores)),
     }
