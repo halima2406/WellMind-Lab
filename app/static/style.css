@@ -222,6 +222,15 @@ tbody tr:last-child td { border-bottom: 0; }
 .carte-ressources .ressources { margin-top: 0; }
 .pied a { color: #fff; }
 
+.champ-note { margin-top: 6px; }
+.champ-note textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--ligne); border-radius: 12px; font: inherit; font-size: 14px; background: #fbfdfd; resize: vertical; min-height: 72px; }
+.champ-note textarea:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 118, 110, .15); }
+.champ-note .aide { font-size: 12.5px; text-align: right; }
+.facultatif { font-weight: 400; color: var(--texte-doux); font-size: 13px; margin-left: 4px; }
+.note-perso { font-style: italic; color: var(--texte-doux); font-size: 14px; margin: 0 0 8px; }
+.bilan { margin: 8px 0 0; padding: 10px 14px; border-radius: var(--rayon-petit); background: var(--violet-doux); color: #3730a3; font-size: 14px; }
+.lien-clair { color: #fff; }
+
 /* ---------------------------------------------------------------- historique */
 .etiquette { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .etiquette-faible { background: var(--alerte-doux); color: var(--alerte); }

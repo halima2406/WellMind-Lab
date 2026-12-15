@@ -69,7 +69,22 @@ Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
 
 ## Lancement
 
-*(à compléter avec le squelette de l'application)*
+```bash
+source .venv/bin/activate
+python run.py
+```
+
+L'application répond sur http://127.0.0.1:5000. La base SQLite `instance/wellmind.db` est créée
+automatiquement au premier lancement.
+
+**Base locale déjà existante** : les tables sont créées, mais pas modifiées, par l'application.
+Après une mise à jour qui ajoute une colonne, le plus simple est de supprimer sa base de test
+(`rm instance/wellmind.db`, elle sera recréée vide). Pour la garder, ajouter les colonnes à la main :
+
+```bash
+sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realises TEXT NOT NULL DEFAULT '[]';"
+sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
+```
 
 ## Tests
 

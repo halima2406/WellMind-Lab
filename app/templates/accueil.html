@@ -9,8 +9,10 @@
       sur sept jours, expliqué par un modèle de langage qui tourne sur cette machine.</p>
     {% if current_user.is_authenticated %}
     {% if prochain %}
-    <p class="rendez-vous">Bonjour {{ current_user.prenom }}. Le WHO-5 porte sur deux semaines :
-      {% if prochain <= now %}votre prochain point est conseillé dès maintenant.{% else %}prochain point conseillé le <strong>{{ prochain.strftime('%d/%m') }}</strong>.{% endif %}</p>
+    <p class="rendez-vous">Bonjour {{ current_user.prenom }}.
+      {% if bilan %}Votre plan de 7 jours est terminé : <strong>{{ bilan.plan.nb_jours_realises() }} / {{ bilan.plan.NB_JOURS }}</strong> jours réalisés.{% endif %}
+      {% if prochain <= now %}Votre prochain point est conseillé dès maintenant : repassez le questionnaire pour faire le bilan.{% else %}Le WHO-5 porte sur deux semaines : prochain point conseillé le <strong>{{ prochain.strftime('%d/%m') }}</strong>
+      · <a class="lien-clair" href="{{ url_for('questionnaire.rappel_calendrier') }}">ajouter le rappel à mon agenda</a>.{% endif %}</p>
     {% else %}
     <p>Bonjour {{ current_user.prenom }}, prêt(e) pour une première évaluation ?</p>
     {% endif %}

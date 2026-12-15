@@ -95,3 +95,19 @@ def test_les_lignes_d_ecoute_sont_proposees_si_le_score_est_faible(client, utili
 def test_la_page_ressources_est_publique(client):
     html = client.get("/ressources").get_data(as_text=True)
     assert "3114" in html and "0 800 235 236" in html and "pas un diagnostic" in html
+
+
+def test_le_bilan_du_plan_termine_sur_l_accueil(client, utilisateur, app):
+    from datetime import datetime, timedelta
+    from app.extensions import db
+    from app.models import Evaluation
+    from app.services import ServiceLLM
+    connecter(client, COMPTE)
+    assert "plan de 7 jours est terminé" not in client.get("/").get_data(as_text=True)
+    evaluation = utilisateur.repondre_questionnaire([3, 3, 3, 3, 3])
+    evaluation.generer_plan(ServiceLLM.depuis_config(app.config))
+    evaluation.plan.cocher_jour(1); evaluation.plan.cocher_jour(2)
+    evaluation.date = datetime.utcnow() - timedelta(days=8)
+    db.session.commit()
+    html = client.get("/").get_data(as_text=True)
+    assert "plan de 7 jours est terminé" in html and "2 / 7" in html

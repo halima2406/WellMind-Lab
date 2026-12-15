@@ -13118,6 +13118,15 @@
 								},
 								{
 									"_type": "UMLParameter",
+									"_id": "rqzxINzEmGGafN/qEdMY",
+									"_parent": {
+										"$ref": "AAAAAAIWgwZeACTdtKU="
+									},
+									"name": "commentaire",
+									"type": "str[0..1]"
+								},
+								{
+									"_type": "UMLParameter",
 									"_id": "AAAAAALZk8IRBJx15WA=",
 									"_parent": {
 										"$ref": "AAAAAAIWgwZeACTdtKU="
@@ -13372,6 +13381,16 @@
 							"name": "score",
 							"visibility": "private",
 							"type": "int"
+						},
+						{
+							"_type": "UMLAttribute",
+							"_id": "wNk6GWQ88GRipRYjv2Iv",
+							"_parent": {
+								"$ref": "AAAAAAIMw3ooq52RIJs="
+							},
+							"name": "commentaire",
+							"visibility": "private",
+							"type": "str[0..1]"
 						}
 					],
 					"operations": [
@@ -13471,6 +13490,35 @@
 										"$ref": "HrmD5849xpTn5ge1budF"
 									},
 									"type": "dict",
+									"direction": "return"
+								}
+							]
+						},
+						{
+							"_type": "UMLOperation",
+							"_id": "lCamUbYDH9qA4KS65Ir9",
+							"_parent": {
+								"$ref": "AAAAAAIMw3ooq52RIJs="
+							},
+							"name": "nettoyer_commentaire",
+							"isStatic": true,
+							"parameters": [
+								{
+									"_type": "UMLParameter",
+									"_id": "1ayLwgzCUDzpKQU9ffmn",
+									"_parent": {
+										"$ref": "lCamUbYDH9qA4KS65Ir9"
+									},
+									"name": "texte",
+									"type": "str"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "pIpfVdkP5SW88CZ34S3L",
+									"_parent": {
+										"$ref": "lCamUbYDH9qA4KS65Ir9"
+									},
+									"type": "str[0..1]",
 									"direction": "return"
 								}
 							]
@@ -14037,6 +14085,15 @@
 								},
 								{
 									"_type": "UMLParameter",
+									"_id": "zoIUyt9zE5KH/pZs8cmW",
+									"_parent": {
+										"$ref": "AAAAAALxkNaBxw+j4nc="
+									},
+									"name": "commentaire",
+									"type": "str[0..1]"
+								},
+								{
+									"_type": "UMLParameter",
 									"_id": "AAAAAAK7+DVSjW8dPRo=",
 									"_parent": {
 										"$ref": "AAAAAALxkNaBxw+j4nc="
@@ -14142,6 +14199,15 @@
 									},
 									"name": "score",
 									"type": "int"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "a6sZrkhqgOuhTp35ywHU",
+									"_parent": {
+										"$ref": "AAAAAAIsOngB+l+uL3Q="
+									},
+									"name": "commentaire",
+									"type": "str[0..1]"
 								},
 								{
 									"_type": "UMLParameter",

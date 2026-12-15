@@ -37,6 +37,7 @@
     {% set lecture = evaluation.lecture_score() %}
     <article class="evaluation">
       <span class="date">{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</span>
+      {% if evaluation.commentaire %}<span class="note-perso">« {{ evaluation.commentaire|truncate(90) }} »</span>{% endif %}
       <span class="grand"><strong>{{ evaluation.score }}</strong> <small>/ 100</small></span>
       <span><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
         {% if evaluation.plan %}<span class="etiquette etiquette-plan">{{ evaluation.plan.nb_jours_realises() }}/{{ evaluation.plan.NB_JOURS }} jours du plan</span>{% endif %}</span>
@@ -51,6 +52,6 @@
   </div>
   {% endif %}
   <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
-    {% if prochain %}<span class="aide">{% if prochain <= now %}Prochain point conseillé : dès maintenant.{% else %}Prochain point conseillé le {{ prochain.strftime('%d/%m/%Y') }} (le WHO-5 porte sur deux semaines).{% endif %}</span>{% endif %}</p>
+    {% if prochain %}<span class="aide">{% if prochain <= now %}Prochain point conseillé : dès maintenant.{% else %}Prochain point conseillé le {{ prochain.strftime('%d/%m/%Y') }} (le WHO-5 porte sur deux semaines) · <a href="{{ url_for('questionnaire.rappel_calendrier') }}">ajouter à mon agenda</a>.{% endif %}</span>{% endif %}</p>
 </section>
 {% endblock %}

@@ -1,10 +1,11 @@
 """Pages du questionnaire WHO-5, des résultats et de l'historique."""
 import threading
+from datetime import datetime, timezone
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from app.models import WHO5
+from app.models import WHO5, Evaluation
 from app.routes.principal import prochain_point
 from app.services import ServiceLLM
 
@@ -26,11 +27,15 @@ def questionnaire():
             valeurs.append(int(brut) if brut is not None and brut.isdigit() else None)
         if not WHO5.valider_reponses(valeurs):
             flash("Veuillez répondre aux cinq questions.", "erreur")
-            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
-        evaluation = current_user.repondre_questionnaire(valeurs)
+            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form, longueur_max=Evaluation.LONGUEUR_MAX_COMMENTAIRE), 400
+        try:
+            evaluation = current_user.repondre_questionnaire(valeurs, request.form.get("commentaire"))
+        except ValueError as erreur:
+            flash(str(erreur), "erreur")
+            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form, longueur_max=Evaluation.LONGUEUR_MAX_COMMENTAIRE), 400
         # Le score s'affiche tout de suite ; le plan est demandé au modèle depuis la page des résultats.
         return redirect(url_for("questionnaire.resultats", id_evaluation=evaluation.id))
-    return render_template("questionnaire.html", questionnaire=WHO5, saisie={})
+    return render_template("questionnaire.html", questionnaire=WHO5, saisie={}, longueur_max=Evaluation.LONGUEUR_MAX_COMMENTAIRE)
 
 
 def _evaluation_ou_404(id_evaluation):
@@ -86,6 +91,26 @@ def cocher_jour(id_evaluation, numero):
         return {"numero": numero, "realise": realise, "nb_realises": evaluation.plan.nb_jours_realises(),
                 "nb_jours": evaluation.plan.NB_JOURS}
     return redirect(url_for("questionnaire.resultats", id_evaluation=id_evaluation) + "#zone-plan")
+
+
+@bp.route("/historique/rappel.ics")
+@login_required
+def rappel_calendrier():
+    """Fichier calendrier (.ics) avec le prochain point conseillé, à ajouter à son agenda."""
+    prochain = prochain_point(current_user.consulter_historique())
+    if prochain is None:
+        abort(404)
+    horodatage = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lignes = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WellMind-Lab//Rappel WHO-5//FR", "BEGIN:VEVENT",
+        f"UID:wellmind-{current_user.id}-{prochain.strftime('%Y%m%d')}@wellmind-lab", f"DTSTAMP:{horodatage}",
+        f"DTSTART;VALUE=DATE:{prochain.strftime('%Y%m%d')}",
+        "SUMMARY:Point bien-être WHO-5 (WellMind-Lab)",
+        "DESCRIPTION:Deux semaines se sont écoulées : répondez à nouveau aux cinq questions du WHO-5 pour suivre votre évolution.",
+        "END:VEVENT", "END:VCALENDAR",
+    ]
+    return Response("\r\n".join(lignes) + "\r\n", mimetype="text/calendar",
+                    headers={"Content-Disposition": "attachment; filename=rappel-wellmind-lab.ics"})
 
 
 @bp.route("/historique")
