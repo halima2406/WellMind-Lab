@@ -48,7 +48,7 @@ nav a.bouton:hover { background: var(--degrade); color: #fff; }
 .deux-colonnes { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 22px; align-items: start; }
 .colonne-fixe { position: sticky; top: 76px; margin-bottom: 0; }
 .colonne-fixe h2 { font-size: 17px; margin-top: 18px; }
-.contenu:has(> .heros) { display: grid; align-content: center; }
+.contenu:has(> .accueil) { display: grid; align-content: center; }
 .carte { background: var(--surface); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 26px 28px; margin-bottom: 20px; box-shadow: var(--ombre); animation: apparaitre .5s ease both; }
 .carte + .carte { animation-delay: .08s; }
 .carte-etroite { max-width: 540px; margin-inline: auto; margin-top: 4vh; position: relative; overflow: hidden; }
@@ -101,27 +101,34 @@ tbody tr:last-child td { border-bottom: 0; }
 .pied strong { color: #fff; }
 
 /* ---------------------------------------------------------------- accueil */
-.heros {
-  position: relative; overflow: hidden; border-radius: 28px; padding: 48px 44px; color: #fff; background: var(--degrade);
-  box-shadow: var(--ombre-forte); margin-bottom: 0; animation: apparaitre .6s ease both;
-  display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center;
-}
-.heros::before, .heros::after { content: ""; position: absolute; border-radius: 50%; filter: blur(10px); opacity: .35; }
-.heros::before { width: 320px; height: 320px; right: -80px; top: -120px; background: #a5f3fc; }
-.heros::after { width: 260px; height: 260px; left: 40%; bottom: -160px; background: #c7d2fe; }
-.heros > * { position: relative; }
-.heros .etiquette-heros { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 18px; }
-.heros h1 { font-size: clamp(30px, 4vw, 46px); max-width: 16ch; margin-bottom: 14px; }
-.heros p { font-size: 17px; max-width: 52ch; margin: 0 0 8px; color: rgba(255, 255, 255, .92); }
-.heros .bouton { background: #fff; color: var(--accent-encre); box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
-.heros .bouton-secondaire { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .7); }
-.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.etape { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: apparaitre .6s ease both; transition: background .2s, transform .2s; }
-.etape:hover { background: rgba(255, 255, 255, .22); transform: translateX(4px); }
-.etape:nth-child(2) { animation-delay: .1s; } .etape:nth-child(3) { animation-delay: .2s; }
-.etape .pastille { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-family: var(--police-titres); font-weight: 700; color: var(--accent-encre); background: #fff; }
-.etape h3 { margin: 0 0 2px; font-size: 17px; color: #fff; }
-.etape p { margin: 0; font-size: 14px; color: rgba(255, 255, 255, .86); max-width: none; }
+.accueil { display: grid; gap: 28px; animation: apparaitre .6s ease both; }
+.heros { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; padding: 16px 0 0; }
+.surtitre { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+.surtitre::before { content: ""; width: 26px; height: 2px; background: var(--accent); border-radius: 2px; }
+.heros h1 { font-size: clamp(34px, 4.2vw, 54px); font-weight: 800; max-width: 15ch; margin-bottom: 16px; letter-spacing: -.02em; }
+.heros h1::first-line { color: var(--texte); }
+.heros-intro { font-size: 18px; max-width: 46ch; margin: 0 0 10px; color: var(--texte-doux); }
+.salut { margin: 10px 0 0; font-size: 16px; color: var(--texte); }
+.salut strong { color: var(--accent-encre); }
+.heros .actions { margin-top: 22px; }
+.heros-carte { margin: 0; animation-delay: .15s; }
+.heros-carte h2 { font-size: 18px; margin-bottom: 4px; }
+.questions-apercu { margin: 12px 0 14px; padding: 0; list-style: none; counter-reset: q; display: grid; gap: 8px; }
+.questions-apercu li { counter-increment: q; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; font-size: 15px; }
+.questions-apercu li::before { content: counter(q); width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-family: var(--police-titres); font-weight: 700; font-size: 13px; color: var(--accent-encre); background: var(--accent-doux); }
+.espace-entete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.espace-score { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; margin: 10px 0 16px; }
+.espace-score .aide { margin: 8px 0 0; }
+.anneau-petit { width: 124px; height: 124px; margin: 0; }
+.anneau-petit .score-valeur { font-size: 34px; }
+.anneau-petit .score-sur { font-size: 12px; }
+.etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.etape { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: var(--rayon); background: var(--surface); border: 1px solid var(--ligne); box-shadow: var(--ombre); animation: apparaitre .6s ease both; transition: transform .2s; }
+.etape:hover { transform: translateY(-3px); }
+.etape:nth-child(1) { animation-delay: .2s; } .etape:nth-child(2) { animation-delay: .3s; } .etape:nth-child(3) { animation-delay: .4s; }
+.etape .pastille { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-family: var(--police-titres); font-weight: 700; color: #fff; background: var(--degrade); }
+.etape h3 { margin: 0 0 2px; font-size: 16px; }
+.etape p { margin: 0; font-size: 14px; color: var(--texte-doux); }
 
 /* ---------------------------------------------------------------- questionnaire */
 .progression { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 14px; color: var(--texte-doux); }
@@ -209,11 +216,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .courbe .score-point { font-size: 13px; font-weight: 700; fill: var(--accent-encre); }
 .courbe .date-point { font-size: 11px; fill: var(--texte-doux); }
 
-.rdv { display: inline-grid; gap: 4px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); font-size: 15px; margin: 4px 0 6px; }
-.rdv-cle { font-weight: 600; }
 .bouton-agenda .icone { width: 18px; height: 18px; }
-.heros .bouton-agenda { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .7); }
-.heros .bouton-agenda:hover { background: rgba(255, 255, 255, .26); }
 .ressources { margin-top: 18px; padding: 16px 18px; border-radius: var(--rayon); background: #fff7ed; border: 1px solid #fed7aa; }
 .ressources h2 { font-size: 17px; margin: 0 0 6px; color: #9a3412; }
 .ressources p { margin: 0 0 10px; font-size: 14px; color: #7c2d12; }
@@ -268,14 +271,15 @@ tbody tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
   .deux-colonnes, .heros { grid-template-columns: 1fr; }
+  .etapes { grid-template-columns: 1fr; }
   .colonne-fixe { position: static; margin-bottom: 20px; }
-  .heros { gap: 24px; }
+  .heros { gap: 24px; padding-top: 0; }
   .options { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 700px) {
   .entete { flex-direction: column; align-items: flex-start; padding: 12px 16px; }
   .contenu { padding: 16px 16px 40px; }
-  .carte, .heros { padding: 22px 18px; }
+  .carte { padding: 22px 18px; }
   .deux-champs { grid-template-columns: 1fr; }
   .options { grid-template-columns: repeat(2, 1fr); }
 }

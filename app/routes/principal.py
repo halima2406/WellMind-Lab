@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from flask import Blueprint, render_template
 from flask_login import current_user
 
-from app.models import Evaluation
+from app.models import WHO5, Evaluation
 
 bp = Blueprint("principal", __name__)
 
@@ -28,7 +28,13 @@ def plan_termine(evaluations):
 @bp.route("/")
 def accueil():
     evaluations = current_user.consulter_historique() if current_user.is_authenticated else []
-    return render_template("accueil.html", prochain=prochain_point(evaluations), bilan=plan_termine(evaluations))
+    return render_template(
+        "accueil.html",
+        derniere=evaluations[0] if evaluations else None,
+        prochain=prochain_point(evaluations),
+        bilan=plan_termine(evaluations),
+        questions=WHO5.questions,
+    )
 
 
 @bp.route("/ressources")
