@@ -21,6 +21,9 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
 | Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py` | `/admin/comptes` |
 | *Ajout au-delà du sujet* : lecture officielle OMS du score (sous 50, bien-être faible, orientation sans diagnostic) | Consulter ses résultats | `Evaluation.lecture_score()` | `tests/test_lecture_score.py` | `/resultats/<id>`, `/historique` |
+| *Ajout au-delà du sujet* : score affiché immédiatement, plan généré en arrière-plan | Générer l'explication et le plan 7 jours | route `/resultats/<id>/plan` (POST génère, GET interroge), `Evaluation.generer_plan()` | `tests/test_plan_evaluation.py` | `/resultats/<id>` |
+| *Ajout au-delà du sujet* : évolution du bien-être (courbe des scores, variation depuis l'évaluation précédente) | Consulter l'historique de ses évaluations | routes `historique` et `resultats` (calcul de la courbe et de la variation) | `tests/test_pages.py`, `tests/test_plan_evaluation.py` | `/historique`, `/resultats/<id>` |
+| *Ajout au-delà du sujet* : transparence du LLM (modèle, réglages, garde-fous, prompt envoyé) | Générer l'explication et le plan 7 jours | `ServiceLLM.construire_prompt()`, constantes `TEMPERATURE`, `LONGUEUR_MAX`, `NB_ESSAIS` | `tests/test_plan_evaluation.py` | `/resultats/<id>` (panneau « Comment ce plan a été produit ») |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
 

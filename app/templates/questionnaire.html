@@ -8,7 +8,7 @@
     <div class="progression" aria-live="polite"><span id="compteur">0 / {{ questionnaire.NB_QUESTIONS }} réponses</span><div class="barre"><i id="barre"></i></div></div>
     <p class="aide">Échelle de 0 (jamais) à 5 (tout le temps). Le score final vaut 4 × la somme de vos cinq réponses.</p>
     <button class="bouton bouton-large" type="submit" form="formulaire" id="envoyer">Calculer mon score</button>
-    <p class="aide" id="patience" hidden>Calcul du score et génération de votre plan par le modèle de langage : cela peut prendre une minute.</p>
+    <p class="aide" id="patience" hidden>Calcul de votre score…</p>
   </aside>
   <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="carte formulaire-large" id="formulaire">
     {% for question in questionnaire.questions %}

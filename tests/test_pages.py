@@ -61,3 +61,14 @@ def test_historique_liste_les_evaluations(client, utilisateur):
     html = client.get("/historique").get_data(as_text=True)
     assert "<strong>100</strong>" in html and "<strong>0</strong>" in html
     assert html.count("Voir le détail") == 2
+
+
+def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
+    connecter(client, COMPTE)
+    client.post("/questionnaire", data={"q1": "2", "q2": "2", "q3": "2", "q4": "2", "q5": "2"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert "courbe de votre évolution apparaîtra" in html and "<svg class=\"courbe\"" not in html
+    client.post("/questionnaire", data={"q1": "4", "q2": "4", "q3": "4", "q4": "4", "q5": "4"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert "<svg class=\"courbe\"" in html and "seuil OMS" in html
+    assert "▲ +40" in html

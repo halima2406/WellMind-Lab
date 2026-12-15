@@ -39,6 +39,10 @@ class ServiceLLM:
     # Nombre d'essais auprès du modèle avant de passer à la réponse de secours.
     NB_ESSAIS = 2
 
+    # Réglages de la génération : peu de créativité, réponse courte (le modèle écrit ~30 jetons par seconde).
+    TEMPERATURE = 0.6
+    LONGUEUR_MAX = 600
+
     def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120):
         self.modele = modele
         self.url = url.rstrip("/")
@@ -114,7 +118,7 @@ class ServiceLLM:
             json={
                 "model": self.modele, "prompt": prompt, "stream": False, "format": "json", "think": False,
                 "keep_alive": "30m",  # garde le modèle chargé en mémoire entre deux questionnaires
-                "options": {"temperature": 0.6, "num_predict": 600},
+                "options": {"temperature": self.TEMPERATURE, "num_predict": self.LONGUEUR_MAX},
             },
             timeout=self.delai_max,
         )

@@ -5,6 +5,33 @@
   <h1>Historique de mes évaluations</h1>
   {% if evaluations %}
   <p class="sous-titre">{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }}, de la plus récente à la plus ancienne.</p>
+  {% if courbe %}
+  <div class="evolution">
+    <div class="evolution-entete">
+      <h2>Évolution de votre bien-être</h2>
+      <span class="variation {{ 'hausse' if courbe.variation > 0 else 'baisse' if courbe.variation < 0 else 'stable' }}">
+        {% if courbe.variation > 0 %}▲ +{{ courbe.variation }}{% elif courbe.variation < 0 %}▼ {{ courbe.variation }}{% else %}■ stable{% endif %} depuis l'évaluation précédente
+      </span>
+    </div>
+    <svg class="courbe" viewBox="0 0 {{ courbe.largeur }} {{ courbe.hauteur }}" role="img" aria-label="Courbe des scores WHO-5 dans le temps">
+      <defs><linearGradient id="degrade-courbe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+        <linearGradient id="aire-courbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".18"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></linearGradient></defs>
+      <line class="seuil" x1="{{ courbe.points[0].x }}" x2="{{ courbe.points[-1].x }}" y1="{{ courbe.y_oms }}" y2="{{ courbe.y_oms }}"/>
+      <text class="seuil-texte" x="{{ courbe.points[0].x }}" y="{{ courbe.y_oms - 6 }}" text-anchor="start">seuil OMS · 50</text>
+      <polygon class="aire" points="{{ courbe.points[0].x }},{{ courbe.y_bas }} {{ courbe.trace }} {{ courbe.points[-1].x }},{{ courbe.y_bas }}"/>
+      <polyline class="trace" points="{{ courbe.trace }}"/>
+      {% for p in courbe.points %}
+      <a href="{{ url_for('questionnaire.resultats', id_evaluation=p.id) }}">
+        <circle class="point" cx="{{ p.x }}" cy="{{ p.y }}" r="6"/>
+        <text class="score-point" x="{{ p.x }}" y="{{ p.y - 12 }}" text-anchor="middle">{{ p.score }}</text>
+        <text class="date-point" x="{{ p.x }}" y="{{ courbe.hauteur - 8 }}" text-anchor="middle">{{ p.date }}</text>
+      </a>
+      {% endfor %}
+    </svg>
+  </div>
+  {% else %}
+  <p class="aide">Répondez une nouvelle fois dans quelques jours : la courbe de votre évolution apparaîtra ici.</p>
+  {% endif %}
   <div class="evaluations">
     {% for evaluation in evaluations %}
     {% set lecture = evaluation.lecture_score() %}

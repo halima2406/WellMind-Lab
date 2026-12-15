@@ -169,6 +169,39 @@ tbody tr:last-child td { border-bottom: 0; }
 .origine.secours { background: var(--alerte-doux); color: var(--alerte); }
 .actions .aide { margin-left: 4px; }
 
+.variation { margin: 6px 0 0; padding: 8px 12px; border-radius: var(--rayon-petit); font-size: 14px; font-weight: 500; background: var(--accent-doux); color: var(--accent-encre); }
+.variation.hausse { background: var(--ok-doux); color: var(--ok); }
+.variation.baisse { background: var(--alerte-doux); color: var(--alerte); }
+.variation a { color: inherit; }
+.attente .attente-message { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 500; margin: 0 0 6px; color: var(--accent-encre); }
+.pulsation { width: 14px; height: 14px; border-radius: 50%; background: var(--degrade); flex: none; animation: pulser 1.2s ease-in-out infinite; }
+.squelette li { min-height: 96px; display: grid; gap: 8px; align-content: center; }
+.squelette li span { display: block; height: 10px; border-radius: 6px; background: linear-gradient(90deg, #e9f0f1, #f6f9fa, #e9f0f1); background-size: 200% 100%; animation: ondoyer 1.4s linear infinite; }
+.squelette li span:nth-child(2) { width: 85%; } .squelette li span:nth-child(3) { width: 60%; }
+.squelette li::before { opacity: .05; }
+.transparence { margin-top: 16px; border: 1px solid var(--ligne); border-radius: var(--rayon-petit); background: #fbfdfd; }
+.transparence summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--accent-encre); list-style: none; display: flex; align-items: center; gap: 8px; }
+.transparence summary::before { content: "▸"; transition: transform .2s; }
+.transparence[open] summary::before { transform: rotate(90deg); }
+.transparence-corps { padding: 0 16px 16px; font-size: 14px; color: var(--texte); }
+.transparence dl { display: grid; grid-template-columns: 110px 1fr; gap: 10px 14px; margin: 0; }
+.transparence dt { font-weight: 600; color: var(--texte-doux); } .transparence dd { margin: 0; }
+.transparence ul { margin: 0; padding-left: 18px; }
+.prompt { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; background: #0b2a2c; color: #d6e6e7; padding: 12px 14px; border-radius: 10px; margin: 0; max-height: 240px; overflow: auto; }
+.evolution { margin: 0 0 22px; padding: 18px 20px 10px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: linear-gradient(180deg, #fbfdfd, #fff); }
+.evolution-entete { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.evolution-entete h2 { margin: 0; font-size: 18px; }
+.evolution-entete .variation { margin: 0; }
+.courbe { width: 100%; height: auto; display: block; font-family: var(--police); }
+.courbe .seuil { stroke: var(--alerte); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: .7; }
+.courbe .seuil-texte { font-size: 11px; fill: var(--alerte); }
+.courbe .aire { fill: url(#aire-courbe); }
+.courbe .trace { fill: none; stroke: url(#degrade-courbe); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.courbe .point { fill: #fff; stroke: var(--accent-3); stroke-width: 3; transition: r .15s; }
+.courbe a:hover .point { r: 8; }
+.courbe .score-point { font-size: 13px; font-weight: 700; fill: var(--accent-encre); }
+.courbe .date-point { font-size: 11px; fill: var(--texte-doux); }
+
 /* ---------------------------------------------------------------- historique */
 .etiquette { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .etiquette-faible { background: var(--alerte-doux); color: var(--alerte); }
@@ -188,6 +221,8 @@ tbody tr:last-child td { border-bottom: 0; }
 /* ---------------------------------------------------------------- animations et écrans */
 @keyframes apparaitre { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes remplir { from { stroke-dashoffset: 339.3; } }
+@keyframes pulser { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes ondoyer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
   .deux-colonnes, .heros { grid-template-columns: 1fr; }
