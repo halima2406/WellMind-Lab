@@ -79,8 +79,8 @@ def test_le_rythme_conseille_est_affiche(client, utilisateur):
     assert "première évaluation" in client.get("/").get_data(as_text=True)
     client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
     html = client.get("/").get_data(as_text=True)
-    assert "prochain point conseillé le" in html
-    assert "Prochain point conseillé le" in client.get("/historique").get_data(as_text=True)
+    assert "Prochain point : <strong>" in html and "Rappel dans mon agenda" in html
+    assert "ajouter à mon agenda" in client.get("/historique").get_data(as_text=True)
 
 
 def test_les_lignes_d_ecoute_sont_proposees_si_le_score_est_faible(client, utilisateur):
@@ -103,11 +103,11 @@ def test_le_bilan_du_plan_termine_sur_l_accueil(client, utilisateur, app):
     from app.models import Evaluation
     from app.services import ServiceLLM
     connecter(client, COMPTE)
-    assert "plan de 7 jours est terminé" not in client.get("/").get_data(as_text=True)
+    assert "Plan terminé" not in client.get("/").get_data(as_text=True)
     evaluation = utilisateur.repondre_questionnaire([3, 3, 3, 3, 3])
     evaluation.generer_plan(ServiceLLM.depuis_config(app.config))
     evaluation.plan.cocher_jour(1); evaluation.plan.cocher_jour(2)
     evaluation.date = datetime.utcnow() - timedelta(days=8)
     db.session.commit()
     html = client.get("/").get_data(as_text=True)
-    assert "plan de 7 jours est terminé" in html and "2 / 7" in html
+    assert "Plan terminé" in html and "2 / 7" in html

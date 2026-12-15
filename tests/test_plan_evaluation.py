@@ -113,7 +113,7 @@ def test_la_page_permet_de_cocher_un_jour(client, app):
     assert reponse.get_json() == {"numero": 5, "realise": True, "nb_realises": 2, "nb_jours": 7}
     html = client.get(url).get_data(as_text=True)
     assert "<strong id=\"suivi-nombre\">2</strong>" in html and html.count("aria-pressed=\"true\"") == 2
-    assert "2/7 jours du plan" in client.get("/historique").get_data(as_text=True)
+    assert "<strong>2</strong>/7 réalisés" in client.get("/historique").get_data(as_text=True)
     assert client.post(url + "/plan/jour/9", data={"realise": "1"}).status_code == 404
 
 
@@ -173,4 +173,4 @@ def test_le_rappel_calendrier(client, app):
     contenu = reponse.get_data(as_text=True)
     attendu = (Evaluation.query.first().date + __import__("datetime").timedelta(days=Evaluation.INTERVALLE_JOURS)).strftime("%Y%m%d")
     assert "BEGIN:VEVENT" in contenu and f"DTSTART;VALUE=DATE:{attendu}" in contenu and "WHO-5" in contenu
-    assert "ajouter le rappel à mon agenda" in client.get("/").get_data(as_text=True)
+    assert "Rappel dans mon agenda" in client.get("/").get_data(as_text=True)

@@ -36,12 +36,24 @@
     {% for evaluation in evaluations %}
     {% set lecture = evaluation.lecture_score() %}
     <article class="evaluation">
-      <span class="date">{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</span>
-      {% if evaluation.commentaire %}<span class="note-perso">« {{ evaluation.commentaire|truncate(90) }} »</span>{% endif %}
-      <span class="grand"><strong>{{ evaluation.score }}</strong> <small>/ 100</small></span>
-      <span><span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
-        {% if evaluation.plan %}<span class="etiquette etiquette-plan">{{ evaluation.plan.nb_jours_realises() }}/{{ evaluation.plan.NB_JOURS }} jours du plan</span>{% endif %}</span>
-      <a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail →</a>
+      <header class="evaluation-haut">
+        <time datetime="{{ evaluation.date.isoformat() }}">{{ evaluation.date.strftime('%d/%m/%Y') }}<small>{{ evaluation.date.strftime('%H:%M') }}</small></time>
+        <span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
+      </header>
+      <div class="evaluation-score">
+        <strong>{{ evaluation.score }}</strong><span class="sur">/ 100</span>
+        <div class="evaluation-jauge" aria-hidden="true"><i style="width: {{ evaluation.score }}%"></i></div>
+      </div>
+      {% if evaluation.commentaire %}<p class="note-perso">« {{ evaluation.commentaire|truncate(80) }} »</p>{% endif %}
+      {% if evaluation.plan %}
+      {% set realises = evaluation.plan.nb_jours_realises() %}
+      <div class="evaluation-plan">
+        <span>Plan sur 7 jours</span>
+        <span class="evaluation-plan-compte"><strong>{{ realises }}</strong>/{{ evaluation.plan.NB_JOURS }} réalisés</span>
+        <div class="evaluation-plan-jours" aria-hidden="true">{% for i in range(evaluation.plan.NB_JOURS) %}<i{% if (i + 1) in evaluation.plan.liste_jours_realises %} class="fait"{% endif %}></i>{% endfor %}</div>
+      </div>
+      {% endif %}
+      <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail →</a>
     </article>
     {% endfor %}
   </div>
@@ -52,6 +64,7 @@
   </div>
   {% endif %}
   <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
-    {% if prochain %}<span class="aide">{% if prochain <= now %}Prochain point conseillé : dès maintenant.{% else %}Prochain point conseillé le {{ prochain.strftime('%d/%m/%Y') }} (le WHO-5 porte sur deux semaines) · <a href="{{ url_for('questionnaire.rappel_calendrier') }}">ajouter à mon agenda</a>.{% endif %}</span>{% endif %}</p>
+    {% if prochain and prochain > now %}<a class="bouton bouton-secondaire bouton-agenda" href="{{ url_for('questionnaire.rappel_calendrier') }}">{% include "_icone_agenda.html" %}Rappel le {{ prochain.strftime('%d/%m') }} · ajouter à mon agenda</a>
+    {% elif prochain %}<span class="aide">Prochain point : dès maintenant.</span>{% endif %}</p>
 </section>
 {% endblock %}

@@ -5,20 +5,23 @@
   <div class="heros-texte">
     <span class="etiquette-heros">Questionnaire WHO-5 · OMS</span>
     <h1>Prendre soin de son bien-être, en cinq questions</h1>
-    <p>Cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
-      sur sept jours, expliqué par un modèle de langage qui tourne sur cette machine.</p>
+    <p>Cinq questions, un score sur 100, un plan de bien-être sur sept jours.</p>
     {% if current_user.is_authenticated %}
     {% if prochain %}
-    <p class="rendez-vous">Bonjour {{ current_user.prenom }}.
-      {% if bilan %}Votre plan de 7 jours est terminé : <strong>{{ bilan.plan.nb_jours_realises() }} / {{ bilan.plan.NB_JOURS }}</strong> jours réalisés.{% endif %}
-      {% if prochain <= now %}Votre prochain point est conseillé dès maintenant : repassez le questionnaire pour faire le bilan.{% else %}Le WHO-5 porte sur deux semaines : prochain point conseillé le <strong>{{ prochain.strftime('%d/%m') }}</strong>
-      · <a class="lien-clair" href="{{ url_for('questionnaire.rappel_calendrier') }}">ajouter le rappel à mon agenda</a>.{% endif %}</p>
+    <div class="rdv">
+      <span class="rdv-ligne"><span class="rdv-cle">Bonjour {{ current_user.prenom }}</span>{% if bilan %} · Plan terminé : <strong>{{ bilan.plan.nb_jours_realises() }} / {{ bilan.plan.NB_JOURS }}</strong> jours réalisés{% endif %}</span>
+      <span class="rdv-ligne">{% if prochain <= now %}Prochain point : <strong>dès maintenant</strong>{% else %}Prochain point : <strong>{{ prochain.strftime('%d/%m') }}</strong>{% endif %}</span>
+    </div>
     {% else %}
     <p>Bonjour {{ current_user.prenom }}, prêt(e) pour une première évaluation ?</p>
     {% endif %}
     <p class="actions">
       <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
+      {% if prochain and prochain > now %}
+      <a class="bouton bouton-secondaire bouton-agenda" href="{{ url_for('questionnaire.rappel_calendrier') }}">{% include "_icone_agenda.html" %}Rappel dans mon agenda</a>
+      {% else %}
       <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
+      {% endif %}
     </p>
     {% else %}
     <p class="actions">
@@ -28,9 +31,9 @@
     {% endif %}
   </div>
   <ol class="etapes">
-    <li class="etape"><span class="pastille">1</span><div><h3>Répondre</h3><p>Les cinq questions officielles du WHO-5, chacune notée de 0 (jamais) à 5 (tout le temps).</p></div></li>
-    <li class="etape"><span class="pastille">2</span><div><h3>Comprendre</h3><p>Un score sur 100 (4 × la somme des réponses), la lecture de l'OMS et une explication en français.</p></div></li>
-    <li class="etape"><span class="pastille">3</span><div><h3>Agir</h3><p>Un plan de bien-être sur sept jours, concret et bienveillant, et l'historique de vos évaluations.</p></div></li>
+    <li class="etape"><span class="pastille">1</span><div><h3>Répondre</h3><p>Les cinq questions officielles du WHO-5, notées de 0 à 5.</p></div></li>
+    <li class="etape"><span class="pastille">2</span><div><h3>Comprendre</h3><p>Un score sur 100, la lecture de l'OMS, une explication claire.</p></div></li>
+    <li class="etape"><span class="pastille">3</span><div><h3>Agir</h3><p>Un plan sur sept jours, et votre évolution au fil du temps.</p></div></li>
   </ol>
 </section>
 {% endblock %}

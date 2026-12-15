@@ -175,7 +175,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .coche[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 .coche[aria-pressed="true"] .coche-icone { border-color: #fff; }
 .coche[aria-pressed="true"] .coche-icone::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -2px; }
-.etiquette-plan { background: var(--accent-doux); color: var(--accent-encre); margin-left: 6px; }
 .jours { list-style: none; counter-reset: jour; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .jours li { counter-increment: jour; position: relative; padding: 14px 16px 14px 18px; border: 1px solid var(--ligne); border-radius: var(--rayon); background: var(--surface); font-size: 15px; line-height: 1.55; box-shadow: var(--ombre); overflow: hidden; transition: transform .2s; animation: apparaitre .5s ease both; animation-delay: calc(var(--i, 0) * 70ms); }
 .jours li:hover { transform: translateY(-3px); }
@@ -210,7 +209,11 @@ tbody tr:last-child td { border-bottom: 0; }
 .courbe .score-point { font-size: 13px; font-weight: 700; fill: var(--accent-encre); }
 .courbe .date-point { font-size: 11px; fill: var(--texte-doux); }
 
-.rendez-vous { font-size: 17px; }
+.rdv { display: inline-grid; gap: 4px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); font-size: 15px; margin: 4px 0 6px; }
+.rdv-cle { font-weight: 600; }
+.bouton-agenda .icone { width: 18px; height: 18px; }
+.heros .bouton-agenda { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .7); }
+.heros .bouton-agenda:hover { background: rgba(255, 255, 255, .26); }
 .ressources { margin-top: 18px; padding: 16px 18px; border-radius: var(--rayon); background: #fff7ed; border: 1px solid #fed7aa; }
 .ressources h2 { font-size: 17px; margin: 0 0 6px; color: #9a3412; }
 .ressources p { margin: 0 0 10px; font-size: 14px; color: #7c2d12; }
@@ -229,21 +232,31 @@ tbody tr:last-child td { border-bottom: 0; }
 .facultatif { font-weight: 400; color: var(--texte-doux); font-size: 13px; margin-left: 4px; }
 .note-perso { font-style: italic; color: var(--texte-doux); font-size: 14px; margin: 0 0 8px; }
 .bilan { margin: 8px 0 0; padding: 10px 14px; border-radius: var(--rayon-petit); background: var(--violet-doux); color: #3730a3; font-size: 14px; }
-.lien-clair { color: #fff; }
 
 /* ---------------------------------------------------------------- historique */
 .etiquette { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .etiquette-faible { background: var(--alerte-doux); color: var(--alerte); }
 .etiquette-satisfaisant { background: var(--ok-doux); color: var(--ok); }
-.evaluations { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.evaluation { border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 16px 18px; background: var(--surface); box-shadow: var(--ombre); display: grid; gap: 10px; transition: transform .2s; animation: apparaitre .5s ease both; }
-.evaluation:hover { transform: translateY(-3px); }
-.evaluation .date { color: var(--texte-doux); font-size: 14px; }
-.evaluation .grand { font-family: var(--police-titres); font-size: 34px; line-height: 1; }
-.evaluation .grand strong { background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.evaluation .grand small { font-size: 14px; color: var(--texte-doux); font-family: var(--police); }
-.evaluation a { font-weight: 600; text-decoration: none; }
-.evaluation a:hover { text-decoration: underline; }
+.evaluations { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 16px; }
+.evaluation { border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 18px 18px 0; background: var(--surface); box-shadow: var(--ombre); display: flex; flex-direction: column; gap: 12px; transition: transform .2s, box-shadow .2s; animation: apparaitre .5s ease both; }
+.evaluation:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); }
+.evaluation-haut { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.evaluation-haut time { font-weight: 600; font-size: 14px; }
+.evaluation-haut time small { margin-left: 6px; font-weight: 400; color: var(--texte-doux); }
+.evaluation-score { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; }
+.evaluation-score strong { font-family: var(--police-titres); font-size: 40px; line-height: 1; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.evaluation-score .sur { font-size: 14px; color: var(--texte-doux); }
+.evaluation-jauge { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--accent-doux); overflow: hidden; margin-top: 8px; }
+.evaluation-jauge i { display: block; height: 100%; background: var(--degrade); border-radius: 999px; }
+.evaluation .note-perso { margin: 0; font-size: 13.5px; }
+.evaluation-plan { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; padding: 10px 12px; border-radius: var(--rayon-petit); background: #f6f9fa; font-size: 13px; color: var(--texte-doux); }
+.evaluation-plan-compte { color: var(--texte); }
+.evaluation-plan-compte strong { font-family: var(--police-titres); color: var(--accent-encre); }
+.evaluation-plan-jours { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.evaluation-plan-jours i { height: 8px; border-radius: 4px; background: #dde6e8; }
+.evaluation-plan-jours i.fait { background: var(--ok); }
+.evaluation-lien { margin-top: auto; display: block; padding: 12px 0 14px; border-top: 1px solid var(--ligne); font-weight: 600; text-decoration: none; }
+.evaluation-lien:hover { text-decoration: underline; }
 .vide { text-align: center; padding: 30px 10px; color: var(--texte-doux); }
 .vide .illustration { width: 90px; height: 90px; margin: 0 auto 14px; border-radius: 28px; background: var(--accent-doux); display: grid; place-items: center; }
 
