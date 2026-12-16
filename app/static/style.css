@@ -41,10 +41,15 @@ th { color: var(--texte-doux); font-size: 13px; text-transform: uppercase; lette
 .question { border: 1px solid var(--ligne); border-radius: 8px; padding: 14px 16px; margin: 0; }
 .question legend { font-weight: 600; padding: 0 6px; }
 .numero { color: var(--accent); margin-right: 4px; }
-.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 8px; }
 .option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 6px; background: var(--fond); font-weight: 400; cursor: pointer; }
 .option:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); }
 .option .valeur { margin-left: auto; color: var(--texte-doux); font-size: 13px; }
 .score { margin: 8px 0 4px; }
 .score-valeur { font-size: 56px; font-weight: 700; color: var(--accent); line-height: 1; }
 .score-sur { font-size: 20px; color: var(--texte-doux); }
+.jours { padding-left: 22px; display: grid; gap: 8px; }
+.jours li::marker { color: var(--accent); font-weight: 600; }
+.origine { margin-top: 14px; }
+.avertissement { margin: 10px 0 0; padding: 10px 14px; border-radius: 6px; background: var(--alerte-doux); color: var(--alerte); font-size: 14px; }
+.actions .aide { margin-left: 12px; }

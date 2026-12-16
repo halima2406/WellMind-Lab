@@ -20,6 +20,8 @@ class Evaluation(db.Model):
     reponses = db.relationship(
         "Reponse", back_populates="evaluation", cascade="all, delete-orphan", order_by="Reponse.numero_question"
     )
+    # Composition : au plus un plan par évaluation, supprimé avec elle.
+    plan = db.relationship("PlanBienEtre", back_populates="evaluation", uselist=False, cascade="all, delete-orphan")
 
     def ajouter_reponse(self, question, valeur):
         reponse = Reponse(numero_question=question.numero, valeur=valeur)
@@ -32,6 +34,12 @@ class Evaluation(db.Model):
             raise ValueError("Une évaluation doit contenir cinq réponses valides (0 à 5).")
         self.score = self.COEFFICIENT * sum(r.valeur for r in self.reponses)
         return self.score
+
+    def generer_plan(self, service):
+        """Demande au service LLM l'explication du score et le plan 7 jours, puis les enregistre avec l'évaluation."""
+        self.plan = service.generer_plan(self.score)
+        db.session.commit()
+        return self.plan
 
     def __repr__(self):
         return f"<Evaluation {self.id} score={self.score}>"

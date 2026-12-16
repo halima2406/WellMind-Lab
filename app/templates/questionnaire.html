@@ -19,7 +19,16 @@
       </div>
     </fieldset>
     {% endfor %}
-    <div class="actions"><button class="bouton" type="submit">Calculer mon score</button></div>
+    <div class="actions">
+      <button class="bouton" type="submit" id="envoyer">Calculer mon score</button>
+      <span class="aide" id="patience" hidden>Calcul du score et génération de votre plan par le modèle de langage : cela peut prendre une minute.</span>
+    </div>
   </form>
+  <script>
+    document.querySelector('form').addEventListener('submit', function () {
+      document.getElementById('envoyer').disabled = true;
+      document.getElementById('patience').hidden = false;
+    });
+  </script>
 </section>
 {% endblock %}

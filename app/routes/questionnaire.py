@@ -1,8 +1,9 @@
 """Pages du questionnaire WHO-5, des résultats et de l'historique."""
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from app.models import WHO5
+from app.services import ServiceLLM
 
 bp = Blueprint("questionnaire", __name__)
 
@@ -19,6 +20,7 @@ def questionnaire():
             flash("Veuillez répondre aux cinq questions.", "erreur")
             return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
         evaluation = current_user.repondre_questionnaire(valeurs)
+        evaluation.generer_plan(ServiceLLM.depuis_config(current_app.config))
         return redirect(url_for("questionnaire.resultats", id_evaluation=evaluation.id))
     return render_template("questionnaire.html", questionnaire=WHO5, saisie={})
 

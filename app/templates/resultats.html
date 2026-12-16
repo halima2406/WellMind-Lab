@@ -16,7 +16,27 @@
     </tbody>
   </table>
 </section>
-{% block plan %}{% endblock %}
+{% if evaluation.plan %}
+<section class="carte plan">
+  <h2>Explication de votre score</h2>
+  <p>{{ evaluation.plan.explication }}</p>
+  <h2>Votre plan de bien-être sur 7 jours</h2>
+  <ol class="jours">
+    {% for jour in evaluation.plan.liste_jours %}
+    <li>{{ jour }}</li>
+    {% endfor %}
+  </ol>
+  <p class="aide origine">
+    {% if evaluation.plan.genere_par_llm %}
+      Explication et plan générés par le modèle de langage local ({{ config.OLLAMA_MODELE }}).
+    {% else %}
+      Le modèle de langage n'était pas disponible : voici l'explication et le plan de secours de l'application.
+    {% endif %}
+  </p>
+  <p class="avertissement">Ce plan est un outil éducatif de bien-être, fondé sur des données fictives : il ne constitue
+    ni un diagnostic ni un traitement. En cas de mal-être persistant, parlez-en à un professionnel de santé.</p>
+</section>
+{% endif %}
 <p class="actions">
   <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
   <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.questionnaire') }}">Refaire le questionnaire</a>
