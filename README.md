@@ -84,7 +84,12 @@ Après une mise à jour qui ajoute une colonne, le plus simple est de supprimer 
 ```bash
 sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realises TEXT NOT NULL DEFAULT '[]';"
 sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
+sqlite3 instance/wellmind.db "ALTER TABLE utilisateur ADD COLUMN demande_reactivation DATETIME;"
 ```
+
+**Sessions** : le cookie de session est `HttpOnly`, `SameSite=Lax`, expire après trente minutes
+sans activité et n'est valable que depuis le navigateur qui l'a ouvert. Si l'application est servie
+en HTTPS, définir `WELLMIND_HTTPS=1` pour que le cookie soit aussi marqué `Secure`.
 
 ### Créer un compte administrateur
 

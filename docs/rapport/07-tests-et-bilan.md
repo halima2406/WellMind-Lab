@@ -2,7 +2,7 @@
 
 ## 7.1 Les tests Pytest
 
-La suite compte **140 tests**, répartis en onze fichiers, un par classe du modèle ou par groupe
+La suite compte **145 tests**, répartis en douze fichiers, un par classe du modèle ou par groupe
 de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytest -q`.
 
 | Fichier | Tests | Ce qui est vérifié |
@@ -18,6 +18,7 @@ de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytes
 | `test_administrateur.py` | 9 | lister, filtrer, désactiver, réactiver, supprimer, refus sur son propre compte, cascade |
 | `test_pages_admin.py` | 13 | accès (redirection, 403), filtres, actions, demande de réactivation affichée puis effacée, erreurs 404 |
 | `test_roles.py` | 7 | un administrateur ne répond pas au questionnaire, pages de bien-être fermées (403), menus distincts |
+| `test_sessions.py` | 5 | cookie `HttpOnly`/`SameSite` à durée limitée, pages jamais en cache, session refusée depuis un autre navigateur, bouton « retour » après déconnexion, session vierge à chaque connexion |
 
 Trois principes ont guidé l'écriture des tests :
 
@@ -44,12 +45,12 @@ la version livrée passe tous les tests, sans rien installer.
 | Application Flask orientée objet | huit classes du diagramme = huit classes Python, routes sans logique métier | `app/models/`, `app/services/` |
 | Pages demandées | inscription, connexion, questionnaire, résultats, historique, plus administration et ressources | captures en partie 4 |
 | Base relationnelle | SQLite via SQLAlchemy, quatre tables, cascades | partie 3.2 |
-| Sécurité | PBKDF2-SHA256, Flask-Login, validation côté serveur, données par utilisateur, 403 pour les rôles | partie 5 |
+| Sécurité | PBKDF2-SHA256, Flask-Login, sessions liées au navigateur et à durée limitée, pages jamais en cache, validation côté serveur, données par utilisateur, 403 pour les rôles | partie 5 |
 | WHO-5 officiel et score | cinq questions mot pour mot, score = 4 × somme, seuil OMS à 50 | partie 3, `test_evaluation.py` |
 | LLM local, plan sur sept jours | Qwen3-4B via Ollama, JSON strict, sept journées | partie 6 |
 | Réponse de secours | plan générique adapté au niveau du score, annoncé comme tel | partie 6.4 |
 | Aucune recommandation médicale | prompt, filtre, deux essais puis secours, avertissement sur chaque page | partie 6.5 |
-| Tests Pytest | 140 tests, intégration continue | partie 7.1 |
+| Tests Pytest | 145 tests, intégration continue | partie 7.1 |
 | GitHub et documentation | une branche par partie, pull requests, correspondance UML ↔ code | partie 4.7 |
 
 Toutes les exigences du sujet sont réalisées et testées.

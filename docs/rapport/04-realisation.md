@@ -180,7 +180,7 @@ Pour créer le premier administrateur, une commande dédiée est fournie, `flask
 python -m pytest -q
 ```
 
-Au 16 décembre : 140 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
+Au 16 décembre : 145 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
 mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
 soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
 `.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull

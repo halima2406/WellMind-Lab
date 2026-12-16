@@ -46,9 +46,53 @@ def se_connecter(self, mot_de_passe):
     """Ouvre la session si le mot de passe est bon et le compte actif."""
     if not self.actif or not self.verifier_mot_de_passe(mot_de_passe):
         return False
+    session.clear()  # nouvelle session à chaque connexion : rien de l'ancienne ne survit
+    session.permanent = True  # la durée de vie configurée (30 minutes) s'applique
+    session["navigateur"] = empreinte_navigateur()  # valable seulement depuis ce navigateur
     login_user(self)
     return True
 ```
+
+### Sessions durcies
+
+Une session n'est pas qu'un cookie signé. Quatre règles, toutes testées dans `tests/test_sessions.py`,
+ferment les failles classiques :
+
+- **Le cookie est protégé** : `HttpOnly` (inaccessible au JavaScript de la page), `SameSite=Lax`
+  (jamais envoyé depuis un autre site), `Secure` dès que l'application est servie en HTTPS
+  (variable `WELLMIND_HTTPS=1`), et **expiré après trente minutes sans activité** ; chaque page
+  visitée prolonge la session.
+- **La session est liée au navigateur qui l'a ouverte.** À la connexion, une empreinte hachée de
+  l'adresse et du navigateur est enregistrée dans la session. À chaque requête, le chargeur
+  d'utilisateur la recalcule : si elle diffère (cookie copié dans un autre navigateur ou sur une
+  autre machine, lien partagé avec son cookie), la session est vidée et la personne est renvoyée
+  vers la connexion. La protection « strong » de Flask-Login ne s'applique pas aux sessions à durée
+  limitée ; le contrôle est donc fait dans notre code, dans `charger_utilisateur()`.
+- **La session est renouvelée à la connexion et vidée à la déconnexion** (`session.clear()`
+  dans `se_connecter()` et `se_deconnecter()`) : rien d'une session antérieure ne survit (fixation
+  de session), et un ancien cookie ne vaut plus rien.
+- **Aucune page n'est mise en cache par le navigateur** (`Cache-Control: no-store`, posé par
+  `after_request` sur toutes les pages). Après une déconnexion, le bouton « retour » redemande la
+  page au serveur, qui renvoie vers la connexion au lieu d'afficher une copie de l'historique.
+
+```python
+# app/models/utilisateur.py
+def empreinte_navigateur():
+    """Empreinte (hachée) de l'adresse et du navigateur qui ont ouvert la session ; jamais le mot de passe."""
+    return hashlib.sha256(f"{request.remote_addr}|{request.user_agent.string}".encode()).hexdigest()
+
+
+@login_manager.user_loader
+def charger_utilisateur(identifiant):
+    if session.get("navigateur") != empreinte_navigateur():
+        session.clear()
+        return None
+    return db.session.get(Utilisateur, int(identifiant))
+```
+
+Un lien copié dans un autre navigateur n'ouvre donc jamais la page protégée : sans cookie, la
+requête est redirigée vers la connexion ; avec un cookie volé, l'empreinte ne correspond pas et la
+session est fermée.
 
 Un compte désactivé par un administrateur ne peut plus se connecter : la condition
 `not self.actif` refuse la connexion même si le mot de passe est correct. De plus, la
@@ -219,7 +263,7 @@ chaque utilisateur demandée par le sujet. Tests : `tests/test_roles.py`.
 | Exigence du sujet | Mécanisme | Vérifié par |
 |---|---|---|
 | Mots de passe hachés | PBKDF2-SHA256 salé, `definir_mot_de_passe()` | `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` |
-| Sessions | Flask-Login, `@login_required`, cookie signé | `test_connexion_et_deconnexion` |
+| Sessions | Flask-Login, `@login_required`, cookie signé, `HttpOnly`, `SameSite`, 30 minutes, liée au navigateur, vidée à la déconnexion, pages jamais en cache | `test_connexion_et_deconnexion`, `tests/test_sessions.py` |
 | Validation des saisies | `creer_compte()`, `valider_reponses()`, `calculer_score()` | `test_saisies_invalides_refusees`, `test_valider_reponses_*` |
 | Protection des données | `consulter_resultat()` vérifie `utilisateur_id` ; page 404 | `test_consulter_resultat_protege_les_donnees_de_chacun`, `test_resultats_d_un_autre_utilisateur_introuvables` |
 | Gestion des comptes | `Administrateur`, décorateur `administrateur_requis`, 403 | `test_administrateur.py`, `test_pages_admin.py` |
