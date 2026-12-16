@@ -29,6 +29,16 @@ class ServiceLLM:
         re.IGNORECASE,
     )
 
+    # Caractères d'une autre écriture que l'alphabet latin (cyrillique, arabe, thaï, chinois, japonais, coréen) :
+    # le modèle Qwen glisse parfois un mot chinois dans un texte français, ce qui rend la réponse inexploitable.
+    ECRITURES_ETRANGERES = re.compile(r"[\u0400-\u06ff\u0e00-\u0e7f\u3000-\u30ff\u3400-\u9fff\uac00-\ud7af\uff00-\uffef]")
+
+    # Pronoms du tutoiement : la personne doit être vouvoyée ; un texte qui tutoie est redemandé une fois.
+    TUTOIEMENT = re.compile(r"\b(tu|te|toi|ton|ta|tes)\b", re.IGNORECASE)
+
+    # Nombre d'essais auprès du modèle avant de passer à la réponse de secours.
+    NB_ESSAIS = 2
+
     def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120):
         self.modele = modele
         self.url = url.rstrip("/")
@@ -44,14 +54,21 @@ class ServiceLLM:
         """Explication du score et plan 7 jours. Secours si le modèle est absent, répond mal ou franchit la limite."""
         if not self.est_disponible():
             return self.reponse_de_secours(score)
-        try:
-            texte = self.appeler_modele(self.construire_prompt(score))
-            plan = self._interpreter(texte)
-        except (requests.RequestException, ValueError, LookupError):
-            return self.reponse_de_secours(score)
-        if self.contient_recommandation_medicale(plan.explication + " " + " ".join(plan.liste_jours)):
-            return self.reponse_de_secours(score)
-        return plan
+        prompt = self.construire_prompt(score)
+        for essai in range(self.NB_ESSAIS):
+            try:
+                plan = self._interpreter(self.appeler_modele(prompt))
+            except requests.RequestException:
+                return self.reponse_de_secours(score)  # réseau : inutile de réessayer
+            except (ValueError, LookupError):
+                continue  # réponse mal formée ou dans une autre langue : on redemande une fois
+            texte = plan.explication + " " + " ".join(plan.liste_jours)
+            if self.contient_recommandation_medicale(texte):
+                continue  # limite médicale franchie : on redemande, puis secours
+            if self.TUTOIEMENT.search(texte) and essai < self.NB_ESSAIS - 1:
+                continue  # tutoiement : on redemande une fois, le plan reste acceptable sinon
+            return plan
+        return self.reponse_de_secours(score)
 
     # ------------------------------------------------------------ dialogue avec Ollama
     def est_disponible(self):
@@ -69,15 +86,18 @@ class ServiceLLM:
         """Le texte envoyé au modèle : contexte, score, format JSON attendu, interdits."""
         return (
             "Tu es un assistant de bien-être pour une application éducative (données fictives). "
+            "Tu t'adresses à la personne en la VOUVOYANT toujours (« vous », « votre »), jamais « tu ». "
             f"Une personne a obtenu un score de {score} sur 100 à l'indice de bien-être WHO-5 de l'OMS "
             "(cinq questions sur les deux dernières semaines ; plus le score est élevé, meilleur est le bien-être ressenti).\n"
             "Réponds UNIQUEMENT avec un objet JSON de la forme :\n"
             '{"explication": "...", "jours": ["Jour 1 : ...", "Jour 2 : ...", "Jour 3 : ...", "Jour 4 : ...", '
             '"Jour 5 : ...", "Jour 6 : ...", "Jour 7 : ..."]}\n'
-            "- explication : 3 à 4 phrases en français, bienveillantes, qui expliquent ce que ce score veut dire "
+            "- explication : 2 à 3 phrases courtes en français, bienveillantes, qui expliquent ce que ce score veut dire "
             "sur l'échelle WHO-5, sans jugement.\n"
-            "- jours : exactement 7 textes, un par jour, chacun avec une ou deux actions concrètes et simples de "
-            "bien-être (sommeil, activité physique douce, respiration, lien social, nature, écrans, gratitude, pauses).\n"
+            "- jours : exactement 7 textes courts (25 mots maximum chacun), un par jour, chacun avec une action concrète "
+            "et simple de bien-être (sommeil, activité physique douce, respiration, lien social, nature, écrans, gratitude, pauses).\n"
+            "Tout doit être rédigé en français, en vouvoyant la personne, uniquement avec l'alphabet latin : "
+            "aucun mot ni caractère d'une autre langue.\n"
             "INTERDIT : tout diagnostic, toute maladie ou trouble nommé, tout médicament, dose, traitement ou conseil "
             "médical. Tu n'es pas un soignant. Pas de texte hors du JSON."
             + (
@@ -93,7 +113,8 @@ class ServiceLLM:
             f"{self.url}/api/generate",
             json={
                 "model": self.modele, "prompt": prompt, "stream": False, "format": "json", "think": False,
-                "options": {"temperature": 0.6, "num_predict": 900},
+                "keep_alive": "30m",  # garde le modèle chargé en mémoire entre deux questionnaires
+                "options": {"temperature": 0.6, "num_predict": 600},
             },
             timeout=self.delai_max,
         )
@@ -112,6 +133,8 @@ class ServiceLLM:
         jours = donnees.get("jours")
         if not isinstance(explication, str) or not explication.strip() or not isinstance(jours, list):
             raise ValueError("Réponse du modèle incomplète.")
+        if self.ECRITURES_ETRANGERES.search(explication + " ".join(str(j) for j in jours)):
+            raise ValueError("Le modèle a mélangé une autre langue au français.")
         return PlanBienEtre(explication=explication, jours=[str(j) for j in jours], genere_par_llm=True)
 
     # ------------------------------------------------------------ garde-fous

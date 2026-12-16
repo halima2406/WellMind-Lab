@@ -28,6 +28,8 @@ class ServiceFactice(ServiceLLM):
         self.prompts.append(prompt)
         if self.erreur:
             raise self.erreur
+        if isinstance(self.texte, list):  # une réponse différente à chaque appel
+            return self.texte.pop(0)
         return self.texte
 
 
@@ -77,6 +79,49 @@ def test_reponse_correcte_du_modele(app):
                                    json.dumps({"explication": "ok", "jours": ["a", "b"]})])
 def test_reponse_inexploitable_donne_le_secours(app, texte):
     assert ServiceFactice(texte=texte).generer_plan(40).genere_par_llm is False
+
+
+def test_reponse_inexploitable_est_redemandee_une_fois(app):
+    service = ServiceFactice(texte="pas du json")
+    assert service.generer_plan(40).genere_par_llm is False
+    assert len(service.prompts) == ServiceLLM.NB_ESSAIS
+
+
+def test_une_bonne_reponse_au_second_essai_est_acceptee(app):
+    service = ServiceFactice(texte=["pas du json", REPONSE_CORRECTE])
+    assert service.generer_plan(40).genere_par_llm is True
+    assert len(service.prompts) == 2
+
+
+REPONSE_AVEC_CHINOIS = json.dumps({
+    "explication": "Votre score montre de 安定 dans votre quotidien.",
+    "jours": [f"Jour {i} : marcher vingt minutes dehors." for i in range(1, 8)],
+}, ensure_ascii=False)
+
+
+def test_un_texte_mele_d_une_autre_langue_est_ecarte(app):
+    assert ServiceFactice(texte=REPONSE_AVEC_CHINOIS).generer_plan(40).genere_par_llm is False
+    plan = ServiceFactice(texte=[REPONSE_AVEC_CHINOIS, REPONSE_CORRECTE]).generer_plan(40)
+    assert plan.genere_par_llm is True and "安定" not in plan.explication
+
+
+REPONSE_TUTOIEMENT = json.dumps({
+    "explication": "Ton score montre que tu vas bien.",
+    "jours": [f"Jour {i} : marche vingt minutes dehors." for i in range(1, 8)],
+}, ensure_ascii=False)
+
+
+def test_un_texte_qui_tutoie_est_redemande_puis_accepte(app):
+    service = ServiceFactice(texte=[REPONSE_TUTOIEMENT, REPONSE_CORRECTE])
+    assert service.generer_plan(40).explication.startswith("Votre score")
+    service = ServiceFactice(texte=REPONSE_TUTOIEMENT)  # tutoie deux fois : le plan reste accepté
+    plan = service.generer_plan(40)
+    assert plan.genere_par_llm is True and len(service.prompts) == 2
+
+
+def test_le_prompt_exige_le_francais_et_des_textes_courts():
+    prompt = ServiceLLM().construire_prompt(60)
+    assert "alphabet latin" in prompt and "25 mots" in prompt and "VOUVOYANT" in prompt
 
 
 def test_erreur_reseau_donne_le_secours(app):

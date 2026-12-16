@@ -1,34 +1,47 @@
 {% extends "base.html" %}
 {% block titre %}Questionnaire WHO-5 · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="carte">
-  <h1>Questionnaire {{ questionnaire.nom }}</h1>
-  <p>{{ questionnaire.consigne }}</p>
-  <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="formulaire-large">
+<div class="deux-colonnes">
+  <aside class="carte colonne-fixe">
+    <h1>Questionnaire {{ questionnaire.nom }}</h1>
+    <p class="sous-titre">{{ questionnaire.consigne }}</p>
+    <div class="progression" aria-live="polite"><span id="compteur">0 / {{ questionnaire.NB_QUESTIONS }} réponses</span><div class="barre"><i id="barre"></i></div></div>
+    <p class="aide">Échelle de 0 (jamais) à 5 (tout le temps). Le score final vaut 4 × la somme de vos cinq réponses.</p>
+    <button class="bouton bouton-large" type="submit" form="formulaire" id="envoyer">Calculer mon score</button>
+    <p class="aide" id="patience" hidden>Calcul du score et génération de votre plan par le modèle de langage : cela peut prendre une minute.</p>
+  </aside>
+  <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="carte formulaire-large" id="formulaire">
     {% for question in questionnaire.questions %}
     <fieldset class="question">
-      <legend><span class="numero">{{ question.numero }}.</span> {{ question.libelle }}</legend>
+      <legend><span class="numero">{{ question.numero }}</span> {{ question.libelle }}</legend>
       <div class="options">
         {% for valeur, libelle in questionnaire.ECHELLE %}
         <label class="option">
           <input type="radio" name="q{{ question.numero }}" value="{{ valeur }}" required
                  {% if saisie.get('q' ~ question.numero) == valeur|string %}checked{% endif %}>
-          <span>{{ libelle }}</span><span class="valeur">{{ valeur }}</span>
+          <span class="valeur">{{ valeur }}</span><span>{{ libelle }}</span>
         </label>
         {% endfor %}
       </div>
     </fieldset>
     {% endfor %}
-    <div class="actions">
-      <button class="bouton" type="submit" id="envoyer">Calculer mon score</button>
-      <span class="aide" id="patience" hidden>Calcul du score et génération de votre plan par le modèle de langage : cela peut prendre une minute.</span>
-    </div>
   </form>
-  <script>
-    document.querySelector('form').addEventListener('submit', function () {
+</div>
+<script>
+  (function () {
+    var form = document.getElementById('formulaire'), total = {{ questionnaire.NB_QUESTIONS }};
+    function maj() {
+      var noms = {}, inputs = form.querySelectorAll('input[type=radio]:checked');
+      inputs.forEach(function (i) { noms[i.name] = true; });
+      var n = Object.keys(noms).length;
+      document.getElementById('compteur').textContent = n + ' / ' + total + ' réponses';
+      document.getElementById('barre').style.width = (100 * n / total) + '%';
+    }
+    form.addEventListener('change', maj); maj();
+    form.addEventListener('submit', function () {
       document.getElementById('envoyer').disabled = true;
       document.getElementById('patience').hidden = false;
     });
-  </script>
-</section>
+  })();
+</script>
 {% endblock %}

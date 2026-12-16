@@ -18,6 +18,18 @@ def test_generer_plan_enregistre_le_plan_avec_l_evaluation(app):
     assert PlanBienEtre.query.count() == 0  # composition : le plan part avec l'évaluation
 
 
+def test_regenerer_le_plan_remplace_l_ancien(app):
+    from app.models import PlanBienEtre, Utilisateur
+    from app.services import ServiceLLM
+    utilisateur = Utilisateur.creer_compte("Dupont", "Marie", "marie@example.org", "Exemple2026!")
+    evaluation = utilisateur.repondre_questionnaire([3, 3, 3, 3, 3])
+    service = ServiceLLM.depuis_config(app.config)
+    premier = evaluation.generer_plan(service)
+    second = evaluation.generer_plan(service)
+    assert second is not premier
+    assert PlanBienEtre.query.count() == 1
+
+
 def test_la_page_resultats_affiche_le_plan(client, app):
     Utilisateur.creer_compte(**COMPTE)
     client.post("/connexion", data={"email": COMPTE["email"], "mot_de_passe": COMPTE["mot_de_passe"]})
