@@ -1,0 +1,27 @@
+# Correspondance sujet → UML → code → tests
+
+Ce tableau montre, pour chaque exigence du cahier des charges, le cas d'utilisation
+qui la modélise, la classe et la méthode qui la réalisent, le test qui la vérifie et
+la page qui l'affiche. Il est tenu à jour à chaque pull request.
+
+| Exigence du sujet | Cas d'utilisation | Classe et méthode | Test | Page |
+|---|---|---|---|---|
+| Créer un compte | Créer un compte | `Utilisateur.creer_compte()`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | `/inscription` |
+| Se connecter, sessions | Se connecter, Se déconnecter | `Utilisateur.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()` | `tests/test_utilisateur.py` | `/connexion` |
+| Mots de passe hachés | Se connecter | `Utilisateur.mot_de_passe_hash`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | — |
+| Validation des saisies | Répondre au questionnaire WHO-5 | `Questionnaire.valider_reponses()`, `Reponse.est_valide()` | `tests/test_questionnaire.py` | `/questionnaire` |
+| Questionnaire WHO-5 officiel (5 questions, deux dernières semaines) | Répondre au questionnaire WHO-5 | `Questionnaire`, `Question` | `tests/test_questionnaire.py` | `/questionnaire` |
+| Score = 4 × somme des cinq réponses | Répondre au questionnaire WHO-5 | `Evaluation.calculer_score()` | `tests/test_evaluation.py` | `/resultats` |
+| Enregistrer utilisateurs, réponses et scores | Répondre au questionnaire WHO-5 | `Utilisateur`, `Evaluation`, `Reponse` (tables SQLite) | `tests/test_evaluation.py` | — |
+| LLM : expliquer le score, plan sur 7 jours | Générer l'explication et le plan 7 jours | `ServiceLLM.generer_plan()`, `Evaluation.generer_plan()`, `PlanBienEtre` | `tests/test_service_llm.py` | `/resultats` |
+| Réponse de secours si le LLM est indisponible | Fournir la réponse de secours | `ServiceLLM.est_disponible()`, `reponse_de_secours()` | `tests/test_service_llm.py` | `/resultats` |
+| Empêcher les recommandations médicales | Générer l'explication et le plan 7 jours | `ServiceLLM.contient_recommandation_medicale()` | `tests/test_service_llm.py` | `/resultats` |
+| Consulter ses résultats | Consulter ses résultats | `Utilisateur.consulter_resultat()` | `tests/test_pages.py` | `/resultats/<id>` |
+| Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
+| Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
+| Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py` | `/admin/comptes` |
+| Tests Pytest | — | — | `tests/` | — |
+| Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
+
+Les colonnes *Test* et *Page* indiquent où chaque élément sera implémenté ; elles sont
+mises à jour quand la branche correspondante est fusionnée.

@@ -1,1 +1,17 @@
+# Système
 .DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Application
+instance/
+*.db
+*.sqlite3
+.env

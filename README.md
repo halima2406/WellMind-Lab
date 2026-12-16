@@ -1,0 +1,84 @@
+# WellMind-Lab
+
+Application web de bien-être psychologique réalisée pour le TP2 du cours
+*Système de santé* (Master 1, Université Marie et Louis Pasteur, UFR Sciences de la santé).
+
+L'utilisateur crée un compte, répond au questionnaire **WHO-5** de l'OMS, obtient
+un score de bien-être sur 100, puis un plan pédagogique de bien-être sur sept jours
+généré par un modèle de langage open source (Qwen3-4B via Ollama). Il peut consulter
+l'historique de ses évaluations. Un administrateur gère les comptes.
+
+> **Avertissement** : application réalisée uniquement à des fins éducatives, avec des
+> données fictives. Elle n'établit aucun diagnostic et ne propose aucun traitement médical.
+
+## Équipe
+
+- Halima Lena Camara
+- Auryl
+
+## Organisation du dépôt
+
+```
+app/                 code de l'application (Python, programmation orientée objet, Flask)
+  models/            une classe du diagramme UML = une classe Python, même nom
+  services/          ServiceLLM : appel à Ollama, réponse de secours, filtre médical
+  routes/            pages : inscription, connexion, questionnaire, résultats, historique, administration
+  templates/         pages HTML
+  static/            feuilles de style
+tests/               tests Pytest, un fichier par classe
+docs/
+  sujet/             énoncé du TP
+  uml/               modèle StarUML (WellMind-Lab.mdj) et images des diagrammes
+  rapport/           rapport final (PDF)
+  correspondance.md  tableau de correspondance sujet → UML → code → tests
+```
+
+## Branches
+
+| Branche | Partie du sujet |
+|---|---|
+| `main` | version stable, livrable |
+| `conception` | diagrammes UML |
+| `structure` | squelette de l'application, base de données, README |
+| `authentification` | inscription, connexion, sessions, hachage, validation des saisies |
+| `questionnaire` | WHO-5, score, résultats, historique |
+| `llm` | plan sur 7 jours, réponse de secours, limites médicales |
+| `administration` | gestion des comptes |
+| `rapport` | rapport final |
+
+Chaque branche est fusionnée dans `main` par une pull request relue par l'autre membre.
+
+## Installation
+
+```bash
+git clone https://github.com/halima2406/WellMind-Lab.git
+cd WellMind-Lab
+python3 -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Modèle de langage (facultatif pour lancer l'application)
+
+```bash
+# installer Ollama : https://ollama.com
+ollama pull qwen3:4b
+```
+
+Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
+
+## Lancement
+
+*(à compléter avec le squelette de l'application)*
+
+## Tests
+
+```bash
+pytest
+```
+
+## Documentation
+
+- Diagrammes UML : `docs/uml/`
+- Correspondance sujet → UML → code → tests : `docs/correspondance.md`
+- Rapport : `docs/rapport/`
