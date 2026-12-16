@@ -120,6 +120,27 @@ class Administrateur(Utilisateur):
     def est_administrateur(self):
         return True
 
+    def lister_comptes(self, actif=None):
+        """Liste des utilisateurs triée par nom. Filtre optionnel sur le statut actif."""
+        requete = Utilisateur.query.order_by(Utilisateur.nom, Utilisateur.prenom)
+        if actif is not None:
+            requete = requete.filter_by(actif=actif)
+        return requete.all()
+
+    def desactiver_compte(self, compte):
+        """Passe le compte en inactif. Un administrateur ne peut pas se désactiver lui-même."""
+        if compte.id == self.id:
+            raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
+        compte.actif = False
+        db.session.commit()
+
+    def supprimer_compte(self, compte):
+        """Supprime le compte et, par composition, ses évaluations et réponses."""
+        if compte.id == self.id:
+            raise ValueError("Un administrateur ne peut pas supprimer son propre compte.")
+        db.session.delete(compte)
+        db.session.commit()
+
     def __repr__(self):
         return f"<Administrateur {self.email}>"
 
