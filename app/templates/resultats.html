@@ -4,6 +4,8 @@
 <section class="carte">
   <h1>Votre score de bien-être</h1>
   <p class="score"><span class="score-valeur">{{ evaluation.score }}</span><span class="score-sur"> / 100</span></p>
+  {% set lecture = evaluation.lecture_score() %}
+  <p class="lecture lecture-{{ lecture.niveau }}"><strong>{{ lecture.libelle }}</strong> · {{ lecture.message }}</p>
   <p class="aide">Évaluation du {{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }} · score = 4 × somme des cinq réponses.
     Plus le score est élevé, meilleur est le bien-être ressenti sur les deux dernières semaines.</p>
   <h2>Vos réponses</h2>

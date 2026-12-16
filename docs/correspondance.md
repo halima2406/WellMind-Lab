@@ -20,6 +20,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
 | Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py` | `/admin/comptes` |
+| *Ajout au-delà du sujet* : lecture officielle OMS du score (sous 50, bien-être faible, orientation sans diagnostic) | Consulter ses résultats | `Evaluation.lecture_score()` | `tests/test_lecture_score.py` | `/resultats/<id>`, `/historique` |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
 
