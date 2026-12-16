@@ -8,6 +8,8 @@ body { margin: 0; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 1
 .entete { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--ligne); }
 .marque { font-weight: 700; font-size: 20px; color: var(--accent); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.nav-form { display: inline; }
+.nav-form .bouton { padding: 6px 12px; }
 nav a { color: var(--texte); text-decoration: none; }
 nav a:hover, nav a:focus-visible { text-decoration: underline; }
 .nav-utilisateur { color: var(--texte-doux); }

@@ -10,11 +10,15 @@
   <header class="entete">
     <a class="marque" href="{{ url_for('principal.accueil') }}">WellMind-Lab</a>
     <nav aria-label="Navigation principale">
+      <a href="{{ url_for('principal.accueil') }}">Accueil</a>
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('principal.accueil') }}">Accueil</a>
         <span class="nav-utilisateur">{{ current_user.prenom }} {{ current_user.nom }}</span>
+        <form class="nav-form" method="post" action="{{ url_for('auth.deconnexion') }}">
+          <button class="bouton bouton-secondaire" type="submit">Se déconnecter</button>
+        </form>
       {% else %}
-        <a href="{{ url_for('principal.accueil') }}">Accueil</a>
+        <a href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+        <a class="bouton" href="{{ url_for('auth.connexion') }}">Se connecter</a>
       {% endif %}
     </nav>
   </header>

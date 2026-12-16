@@ -7,9 +7,13 @@
     cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
     de bien-être sur sept jours.</p>
   <p>Vous pouvez consulter l'historique de vos évaluations à tout moment.</p>
+  {% if current_user.is_authenticated %}
+  <p>Bonjour {{ current_user.prenom }}. Vous êtes connecté.</p>
+  {% else %}
   <p class="actions">
-    <a class="bouton" href="#">Créer un compte</a>
-    <a class="bouton bouton-secondaire" href="#">Se connecter</a>
+    <a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+    <a class="bouton bouton-secondaire" href="{{ url_for('auth.connexion') }}">Se connecter</a>
   </p>
+  {% endif %}
 </section>
 {% endblock %}
