@@ -1,23 +1,85 @@
 {% extends "base.html" %}
 {% block titre %}Accueil · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="carte">
-  <h1>Prendre soin de son bien-être, en cinq questions</h1>
-  <p>WellMind-Lab vous propose le questionnaire <strong>WHO-5</strong> de l'Organisation mondiale de la santé :
-    cinq questions sur les deux dernières semaines, un score de bien-être sur 100, puis un plan pédagogique
-    de bien-être sur sept jours.</p>
-  <p>Vous pouvez consulter l'historique de vos évaluations à tout moment.</p>
-  {% if current_user.is_authenticated %}
-  <p>Bonjour {{ current_user.prenom }}.</p>
-  <p class="actions">
-    <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
-    <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
-  </p>
-  {% else %}
-  <p class="actions">
-    <a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
-    <a class="bouton bouton-secondaire" href="{{ url_for('auth.connexion') }}">Se connecter</a>
-  </p>
-  {% endif %}
+<section class="accueil">
+  <div class="heros">
+    <div class="heros-texte">
+      <span class="surtitre">Questionnaire WHO-5 de l'OMS</span>
+      <h1>Prendre soin de son bien-être, en cinq questions</h1>
+      <p class="heros-intro">Cinq questions sur les deux dernières semaines, un score sur 100 et un plan de bien-être sur sept jours.</p>
+      {% if current_user.is_authenticated %}
+        {% if derniere %}
+        <p class="salut">Bonjour {{ current_user.prenom }} · Prochain point : <strong>{% if prochain <= now %}dès maintenant{% else %}{{ prochain.strftime('%d/%m') }}{% endif %}</strong></p>
+        {% else %}
+        <p class="salut">Bonjour {{ current_user.prenom }}, prêt(e) pour une première évaluation ?</p>
+        {% endif %}
+        <p class="actions">
+          <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
+          {% if prochain and prochain > now %}
+          <a class="bouton bouton-secondaire bouton-agenda" href="{{ url_for('questionnaire.rappel_calendrier') }}">{% include "_icone_agenda.html" %}Rappel dans mon agenda</a>
+          {% else %}
+          <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
+          {% endif %}
+        </p>
+      {% else %}
+        <p class="actions">
+          <a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+          <a class="bouton bouton-secondaire" href="{{ url_for('auth.connexion') }}">Se connecter</a>
+        </p>
+      {% endif %}
+    </div>
+
+    {% if derniere %}
+    {% set lecture = derniere.lecture_score() %}
+    <aside class="carte heros-carte espace" aria-label="Ma dernière évaluation">
+      <div class="espace-entete">
+        <h2>Ma dernière évaluation</h2>
+        <span class="aide">{{ derniere.date.strftime('%d/%m/%Y') }}</span>
+      </div>
+      <div class="espace-score">
+        <div class="anneau anneau-petit" role="img" aria-label="Score {{ derniere.score }} sur 100" style="--cible: {{ (339.3 * (1 - derniere.score / 100))|round(1) }}">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+            <circle class="fond" cx="60" cy="60" r="54"/>
+            <circle class="trait" cx="60" cy="60" r="54"/>
+          </svg>
+          <div class="centre"><div><span class="score-valeur">{{ derniere.score }}</span><span class="score-sur">sur 100</span></div></div>
+        </div>
+        <div>
+          <span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
+          <p class="aide">Lecture de l'OMS : sous 50, le bien-être est considéré comme faible.</p>
+        </div>
+      </div>
+      {% if derniere.plan %}
+      {% set realises = derniere.plan.nb_jours_realises() %}
+      <div class="evaluation-plan">
+        <span class="evaluation-plan-compte">{% if bilan %}Plan terminé : <strong>{{ realises }} / {{ derniere.plan.NB_JOURS }}</strong> jours réalisés{% else %}Plan de 7 jours · <strong>{{ realises }}</strong>/{{ derniere.plan.NB_JOURS }} réalisés{% endif %}</span>
+        <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir le plan →</a>
+        <span class="evaluation-plan-jours" aria-hidden="true">{% for j in range(1, derniere.plan.NB_JOURS + 1) %}<i class="{{ 'fait' if j in derniere.plan.liste_jours_realises }}"></i>{% endfor %}</span>
+      </div>
+      {% else %}
+      <div class="evaluation-plan">
+        <span class="evaluation-plan-compte">Plan de 7 jours à générer</span>
+        <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir les résultats →</a>
+      </div>
+      {% endif %}
+    </aside>
+    {% else %}
+    <aside class="carte heros-carte" aria-label="Les cinq questions du WHO-5">
+      <h2>Les cinq questions</h2>
+      <p class="aide">Au cours des deux dernières semaines…</p>
+      <ol class="questions-apercu">
+        {% for question in questions %}<li>{{ question.libelle }}</li>{% endfor %}
+      </ol>
+      <p class="aide">Chaque réponse va de 0 (jamais) à 5 (tout le temps). Le score est la somme multipliée par 4.</p>
+    </aside>
+    {% endif %}
+  </div>
+
+  <ol class="etapes">
+    <li class="etape"><span class="pastille">1</span><div><h3>Répondre</h3><p>Les cinq questions officielles, notées de 0 à 5. Deux minutes suffisent.</p></div></li>
+    <li class="etape"><span class="pastille">2</span><div><h3>Comprendre</h3><p>Un score sur 100, la lecture de l'OMS et une explication en français.</p></div></li>
+    <li class="etape"><span class="pastille">3</span><div><h3>Agir</h3><p>Un plan sur sept jours à cocher, et votre évolution au fil du temps.</p></div></li>
+  </ol>
 </section>
 {% endblock %}

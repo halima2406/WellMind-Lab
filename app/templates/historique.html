@@ -1,24 +1,88 @@
 {% extends "base.html" %}
 {% block titre %}Historique · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="carte">
-  <h1>Historique de mes évaluations</h1>
-  {% if evaluations %}
-  <table>
-    <thead><tr><th>Date</th><th>Score</th><th></th></tr></thead>
-    <tbody>
-      {% for evaluation in evaluations %}
-      <tr>
-        <td>{{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</td>
-        <td><strong>{{ evaluation.score }}</strong> / 100</td>
-        <td><a href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail</a></td>
-      </tr>
+{% if evaluations %}
+<div class="deux-colonnes">
+  <aside class="carte colonne-fixe evolution">
+    <h1>Mon évolution</h1>
+    {% if courbe %}
+    <p class="aide">{{ evaluations|length }} évaluations, du {{ courbe.premiere.date.strftime('%d/%m/%Y') }} au {{ courbe.derniere.date.strftime('%d/%m/%Y') }}.</p>
+    <svg class="courbe" viewBox="0 0 {{ courbe.largeur }} {{ courbe.hauteur }}" role="img" aria-label="Courbe des scores WHO-5 dans le temps">
+      <defs><linearGradient id="degrade-courbe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+        <linearGradient id="aire-courbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5" stop-opacity=".16"/><stop offset="1" stop-color="#0f766e" stop-opacity="0"/></linearGradient></defs>
+      {% for g in courbe.graduations %}
+      <line class="grille" x1="{{ courbe.x0 }}" x2="{{ courbe.x1 }}" y1="{{ g.y }}" y2="{{ g.y }}"/>
+      <text class="axe{{ ' axe-oms' if g.valeur == 50 }}" x="{{ courbe.x0 - 8 }}" y="{{ g.y + 4 }}" text-anchor="end">{{ g.valeur }}</text>
       {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p>Vous n'avez pas encore répondu au questionnaire.</p>
-  {% endif %}
+      <line class="seuil" x1="{{ courbe.x0 }}" x2="{{ courbe.x1 }}" y1="{{ courbe.y_oms }}" y2="{{ courbe.y_oms }}"/>
+      <polygon class="aire" points="{{ courbe.points[0].x }},{{ courbe.y_bas }} {{ courbe.trace }} {{ courbe.points[-1].x }},{{ courbe.y_bas }}"/>
+      <polyline class="trace" points="{{ courbe.trace }}"/>
+      {% for p in courbe.points %}
+      <a href="{{ url_for('questionnaire.resultats', id_evaluation=p.id) }}" aria-label="Évaluation du {{ p.date }} : score {{ p.score }}">
+        <circle class="point" cx="{{ p.x }}" cy="{{ p.y }}" r="5"/>
+        <text class="score-point" x="{{ p.x }}" y="{{ p.y - 11 }}" text-anchor="middle">{{ p.score }}</text>
+        {% if p.afficher_date %}<text class="date-point" x="{{ p.x }}" y="{{ courbe.hauteur - 8 }}" text-anchor="middle">{{ p.date }}</text>{% endif %}
+      </a>
+      {% endfor %}
+    </svg>
+    <p class="legende">Chaque point est une évaluation (score sur 100), cliquez dessus pour revoir le détail.
+      La ligne orange en pointillés est le seuil de l'OMS (50) : au-dessus, le bien-être est considéré comme satisfaisant.</p>
+    <dl class="reperes">
+      <div><dt>Dernier score</dt><dd>{{ courbe.derniere.score }}</dd></div>
+      <div><dt>Meilleur score</dt><dd>{{ courbe.meilleur }}</dd></div>
+      <div><dt>Moyenne</dt><dd>{{ courbe.moyenne }}</dd></div>
+    </dl>
+    <p class="variation {{ 'hausse' if courbe.ecart > 0 else 'baisse' if courbe.ecart < 0 else 'stable' }}">
+      {% if courbe.ecart > 0 %}▲ +{{ courbe.ecart }} points{% elif courbe.ecart < 0 %}▼ {{ courbe.ecart }} points{% else %}■ Score identique{% endif %}
+      entre la première et la dernière évaluation.
+      {% if courbe.notable %}Un écart d'au moins 10 points est une évolution notable selon les auteurs du WHO-5.{% else %}Un écart de moins de 10 points reste dans les variations habituelles.{% endif %}
+    </p>
+    {% else %}
+    <p class="aide">Une seule évaluation pour l'instant. Répondez une nouvelle fois dans quelques jours : la courbe de votre évolution apparaîtra ici.</p>
+    {% endif %}
+    <p class="actions"><a class="bouton bouton-large" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a></p>
+    {% if prochain and prochain > now %}<p class="actions"><a class="bouton bouton-secondaire bouton-agenda bouton-large" href="{{ url_for('questionnaire.rappel_calendrier') }}">{% include "_icone_agenda.html" %}Rappel du {{ prochain.strftime('%d/%m') }} dans mon agenda</a></p>
+    {% elif prochain %}<p class="aide">Prochain point : dès maintenant.</p>{% endif %}
+  </aside>
+
+  <section class="carte">
+    <h1>Mes évaluations</h1>
+    <p class="sous-titre">{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }}, de la plus récente à la plus ancienne.</p>
+    <div class="evaluations">
+      {% for evaluation in evaluations %}
+      {% set lecture = evaluation.lecture_score() %}
+      <article class="evaluation">
+        <header class="evaluation-haut">
+          <time datetime="{{ evaluation.date.isoformat() }}">{{ evaluation.date.strftime('%d/%m/%Y') }}<small>{{ evaluation.date.strftime('%H:%M') }}</small></time>
+          <span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
+        </header>
+        <div class="evaluation-score">
+          <strong>{{ evaluation.score }}</strong><span class="sur">/ 100</span>
+          <div class="evaluation-jauge" aria-hidden="true"><i style="width: {{ evaluation.score }}%"></i></div>
+        </div>
+        {% if evaluation.commentaire %}<p class="note-perso">« {{ evaluation.commentaire|truncate(80) }} »</p>{% endif %}
+        {% if evaluation.plan %}
+        {% set realises = evaluation.plan.nb_jours_realises() %}
+        <div class="evaluation-plan">
+          <span>Plan sur 7 jours</span>
+          <span class="evaluation-plan-compte"><strong>{{ realises }}</strong>/{{ evaluation.plan.NB_JOURS }} réalisés</span>
+          <div class="evaluation-plan-jours" aria-hidden="true">{% for i in range(evaluation.plan.NB_JOURS) %}<i{% if (i + 1) in evaluation.plan.liste_jours_realises %} class="fait"{% endif %}></i>{% endfor %}</div>
+        </div>
+        {% endif %}
+        <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=evaluation.id) }}">Voir le détail →</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% else %}
+<section class="carte">
+  <h1>Mes évaluations</h1>
+  <div class="vide">
+    <div class="illustration" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg></div>
+    <p>Vous n'avez pas encore répondu au questionnaire.</p>
+  </div>
   <p class="actions"><a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a></p>
 </section>
+{% endif %}
 {% endblock %}

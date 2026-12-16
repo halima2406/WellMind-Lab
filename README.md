@@ -70,10 +70,21 @@ Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
 ## Lancement
 
 ```bash
+source .venv/bin/activate
 python run.py
 ```
 
-L'application est accessible à l'adresse <http://127.0.0.1:5000>.
+L'application répond sur http://127.0.0.1:5000. La base SQLite `instance/wellmind.db` est créée
+automatiquement au premier lancement.
+
+**Base locale déjà existante** : les tables sont créées, mais pas modifiées, par l'application.
+Après une mise à jour qui ajoute une colonne, le plus simple est de supprimer sa base de test
+(`rm instance/wellmind.db`, elle sera recréée vide). Pour la garder, ajouter les colonnes à la main :
+
+```bash
+sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realises TEXT NOT NULL DEFAULT '[]';"
+sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
+```
 
 ### Créer un compte administrateur
 
@@ -83,16 +94,7 @@ flask creer-admin
 
 La commande demande un nom, un prénom, une adresse e-mail et un mot de passe,
 puis crée un compte administrateur sans passer par la page d'inscription.
-
-### Cinq commandes pour tout lancer
-
-```bash
-git clone https://github.com/halima2406/WellMind-Lab.git
-cd WellMind-Lab
-python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-flask creer-admin
-python run.py
-```
+Il n'existe aucun moyen de devenir administrateur depuis le site.
 
 ## Tests
 
