@@ -18,9 +18,11 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     from app import models  # noqa: F401  (enregistre les tables auprès de SQLAlchemy)
+    from app.commandes import enregistrer_commandes
     from app.routes import enregistrer_blueprints
 
     enregistrer_blueprints(app)
+    enregistrer_commandes(app)
 
     @app.context_processor
     def variables_globales():

@@ -7,7 +7,12 @@
       <span class="surtitre">Questionnaire WHO-5 de l'OMS</span>
       <h1>Prendre soin de son bien-être, en cinq questions</h1>
       <p class="heros-intro">Cinq questions sur les deux dernières semaines, un score sur 100 et un plan de bien-être sur sept jours.</p>
-      {% if current_user.is_authenticated %}
+      {% if current_user.is_authenticated and current_user.est_administrateur() %}
+        <p class="salut">Bonjour {{ current_user.prenom }}, vous êtes connecté(e) en tant qu'administrateur.</p>
+        <p class="actions">
+          <a class="bouton" href="{{ url_for('admin.comptes') }}">Gérer les comptes</a>
+        </p>
+      {% elif current_user.is_authenticated %}
         {% if derniere %}
         <p class="salut">Bonjour {{ current_user.prenom }} · Prochain point : <strong>{% if prochain <= now %}dès maintenant{% else %}{{ prochain.strftime('%d/%m') }}{% endif %}</strong></p>
         {% else %}
@@ -29,7 +34,13 @@
       {% endif %}
     </div>
 
-    {% if derniere %}
+    {% if current_user.is_authenticated and current_user.est_administrateur() %}
+    <aside class="carte heros-carte" aria-label="Espace administrateur">
+      <h2>Espace administrateur</h2>
+      <p class="aide">Ce compte sert à gérer les comptes : lister, filtrer, désactiver ou supprimer.</p>
+      <p class="aide">Il ne porte aucune donnée de bien-être : ni questionnaire, ni historique. Pour essayer l'application, créez un compte utilisateur.</p>
+    </aside>
+    {% elif derniere %}
     {% set lecture = derniere.lecture_score() %}
     <aside class="carte heros-carte espace" aria-label="Ma dernière évaluation">
       <div class="espace-entete">

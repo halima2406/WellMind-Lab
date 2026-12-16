@@ -17,6 +17,13 @@ _generations_en_cours = set()
 _verrou = threading.Lock()
 
 
+@bp.before_request
+def refuser_aux_administrateurs():
+    """Un administrateur gère les comptes et rien d'autre : ces pages lui sont fermées (403)."""
+    if current_user.is_authenticated and current_user.est_administrateur():
+        abort(403)
+
+
 @bp.route("/questionnaire", methods=["GET", "POST"])
 @login_required
 def questionnaire():

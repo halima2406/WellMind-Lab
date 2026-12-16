@@ -271,6 +271,14 @@ tbody tr:last-child td { border-bottom: 0; }
 .vide { text-align: center; padding: 30px 10px; color: var(--texte-doux); }
 .vide .illustration { width: 90px; height: 90px; margin: 0 auto 14px; border-radius: 28px; background: var(--accent-doux); display: grid; place-items: center; }
 
+/* ---------------------------------------------------------------- administration */
+.filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.filtres .bouton { padding: 8px 16px; font-size: 14px; }
+.filtres .bouton:not(.bouton-actif) { background: var(--surface); color: var(--accent-encre); border: 1.5px solid var(--ligne); box-shadow: none; }
+.filtres .bouton:not(.bouton-actif):hover { background: var(--accent-doux); }
+.table form { display: inline; }
+.table .bouton { padding: 8px 14px; font-size: 14px; }
+
 /* ---------------------------------------------------------------- animations et écrans */
 @keyframes apparaitre { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes remplir { from { stroke-dashoffset: 339.3; } }

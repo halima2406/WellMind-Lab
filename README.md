@@ -86,6 +86,16 @@ sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realis
 sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
 ```
 
+### Créer un compte administrateur
+
+```bash
+flask creer-admin
+```
+
+La commande demande un nom, un prénom, une adresse e-mail et un mot de passe,
+puis crée un compte administrateur sans passer par la page d'inscription.
+Il n'existe aucun moyen de devenir administrateur depuis le site.
+
 ## Tests
 
 ```bash

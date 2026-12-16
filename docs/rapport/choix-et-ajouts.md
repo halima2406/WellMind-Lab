@@ -80,3 +80,16 @@ partie « Bilan » pour les ajouts). Chaque point donne la règle, sa justificat
   classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy.
 - Diagramme de classes identique au code : vérifié par script à chaque ajout (seules les méthodes
   d'Administrateur, partie d'Auryl, restent à implémenter).
+
+## 9. Séparation des rôles : l'administrateur ne porte aucune donnée de bien-être
+
+- **Règle** : un administrateur gère les comptes (lister, filtrer, désactiver, supprimer) et rien d'autre.
+  Le questionnaire, les résultats, l'historique et le rappel agenda lui sont fermés (erreur 403), et la
+  classe `Administrateur` redéfinit `repondre_questionnaire()` pour refuser. S'il veut essayer l'application,
+  il crée un compte utilisateur, comme tout le monde.
+- **Pourquoi** : dans un vrai service, la personne qui administre le système ne mélange pas son usage
+  personnel et ses droits techniques. Le compte administrateur ne contient donc aucune donnée sensible,
+  ce qui renforce la protection des données de chaque utilisateur demandée par le sujet.
+- **Modélisation** : l'héritage Administrateur → Utilisateur reste (connexion, mot de passe haché, compte
+  actif sont réutilisés) ; la redéfinition de `repondre_questionnaire()` figure sur le diagramme, à côté de
+  `est_administrateur()`. Tests dans `tests/test_roles.py`.

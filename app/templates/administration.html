@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titre %}Administration · WellMind-Lab{% endblock %}
+
+{% block contenu %}
+<section class="carte">
+<h1>Gestion des comptes</h1>
+<p class="sous-titre">{{ comptes|length }} compte{{ 's' if comptes|length > 1 }} affiché{{ 's' if comptes|length > 1 }}.</p>
+
+<nav class="filtres" aria-label="Filtrer les comptes">
+  <a class="bouton{% if filtre == 'tous' %} bouton-actif{% endif %}" href="{{ url_for('admin.comptes', etat='tous') }}">Tous</a>
+  <a class="bouton{% if filtre == 'actifs' %} bouton-actif{% endif %}" href="{{ url_for('admin.comptes', etat='actifs') }}">Actifs</a>
+  <a class="bouton{% if filtre == 'inactifs' %} bouton-actif{% endif %}" href="{{ url_for('admin.comptes', etat='inactifs') }}">Inactifs</a>
+</nav>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Prénom</th>
+      <th>E-mail</th>
+      <th>Rôle</th>
+      <th>État</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for compte in comptes %}
+    <tr>
+      <td>{{ compte.nom }}</td>
+      <td>{{ compte.prenom }}</td>
+      <td>{{ compte.email }}</td>
+      <td>{{ "Administrateur" if compte.est_administrateur() else "Utilisateur" }}</td>
+      <td>{{ "Actif" if compte.actif else "Inactif" }}</td>
+      <td>
+        {% if compte.id != current_user.id %}
+          {% if compte.actif %}
+          <form method="post" action="{{ url_for('admin.desactiver', id=compte.id) }}" style="display:inline">
+            <button class="bouton bouton-secondaire" type="submit">Désactiver</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin.supprimer', id=compte.id) }}" style="display:inline"
+                onsubmit="return confirm('Supprimer définitivement ce compte et toutes ses données ?')">
+            <button class="bouton bouton-danger" type="submit">Supprimer</button>
+          </form>
+        {% else %}
+          <em>Votre compte</em>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endblock %}
