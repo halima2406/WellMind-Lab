@@ -17,9 +17,12 @@
     <nav aria-label="Navigation principale">
       <a href="{{ url_for('principal.accueil') }}">Accueil</a>
       {% if current_user.is_authenticated %}
+        {% if current_user.est_administrateur() %}
+        <a href="{{ url_for('admin.comptes') }}">Administration</a>
+        {% else %}
         <a href="{{ url_for('questionnaire.questionnaire') }}">Questionnaire</a>
         <a href="{{ url_for('questionnaire.historique') }}">Historique</a>
-        {% if current_user.est_administrateur() %}<a href="{{ url_for('admin.comptes') }}">Administration</a>{% endif %}
+        {% endif %}
         <span class="nav-utilisateur"><i class="initiales" aria-hidden="true">{{ current_user.prenom[:1] }}{{ current_user.nom[:1] }}</i>{{ current_user.prenom }} {{ current_user.nom }}</span>
         <form class="nav-form" method="post" action="{{ url_for('auth.deconnexion') }}">
           <button class="bouton bouton-secondaire" type="submit">Se déconnecter</button>

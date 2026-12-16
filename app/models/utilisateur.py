@@ -120,6 +120,10 @@ class Administrateur(Utilisateur):
     def est_administrateur(self):
         return True
 
+    def repondre_questionnaire(self, valeurs, commentaire=None):
+        """Un administrateur gère les comptes, il ne porte aucune donnée de bien-être : il ne répond pas au questionnaire."""
+        raise PermissionError("Un administrateur ne répond pas au questionnaire : créez un compte utilisateur.")
+
     def lister_comptes(self, actif=None):
         """Liste des utilisateurs triée par nom. Filtre optionnel sur le statut actif."""
         requete = Utilisateur.query.order_by(Utilisateur.nom, Utilisateur.prenom)

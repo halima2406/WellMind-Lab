@@ -29,6 +29,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | *Ajout au-delà du sujet* : note personnelle facultative (300 caractères), transmise au modèle comme information pour adapter le plan | Répondre au questionnaire WHO-5, Générer l'explication et le plan 7 jours | `Evaluation.commentaire`, `Evaluation.nettoyer_commentaire()`, `Utilisateur.repondre_questionnaire(valeurs, commentaire)`, `ServiceLLM.construire_prompt(score, commentaire)` | `tests/test_plan_evaluation.py` | `/questionnaire`, `/resultats/<id>`, `/historique` |
 | *Ajout au-delà du sujet* : bilan de fin de plan (jours réalisés du plan précédent, lien avec l'évolution du score) | Consulter ses résultats | `principal.plan_termine()`, gabarits `resultats.html` et `accueil.html` | `tests/test_plan_evaluation.py`, `tests/test_pages.py` | `/`, `/resultats/<id>` |
 | *Ajout au-delà du sujet* : rappel du prochain point au format calendrier (.ics) | Consulter l'historique de ses évaluations | route `questionnaire.rappel_calendrier` | `tests/test_plan_evaluation.py` | `/historique/rappel.ics` |
+| Séparation des rôles (ajout au-delà du sujet) | — | `Administrateur.repondre_questionnaire()` refuse ; pages de bien-être fermées à l'administrateur (403) | `tests/test_roles.py` | `/`, menu |
 | Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
