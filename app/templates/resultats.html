@@ -6,6 +6,7 @@
   <aside class="carte colonne-fixe">
     <h1>Votre score</h1>
     <p class="aide">Évaluation du {{ evaluation.date.strftime('%d/%m/%Y à %H:%M') }}</p>
+    {% if evaluation.commentaire %}<p class="note-perso">« {{ evaluation.commentaire }} »</p>{% endif %}
     <div class="anneau" role="img" aria-label="Score {{ evaluation.score }} sur 100" style="--cible: {{ (339.3 * (1 - evaluation.score / 100))|round(1) }}">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
@@ -15,6 +16,21 @@
       <div class="centre"><div><span class="score-valeur">{{ evaluation.score }}</span><span class="score-sur">sur 100</span></div></div>
     </div>
     <p class="lecture lecture-{{ lecture.niveau }}"><strong>{{ lecture.libelle }}</strong> · {{ lecture.message }}</p>
+    {% if precedente %}
+      {% set variation = evaluation.score - precedente.score %}
+      <p class="variation {{ 'hausse' if variation > 0 else 'baisse' if variation < 0 else 'stable' }}">
+        {% if variation > 0 %}▲ +{{ variation }} points{% elif variation < 0 %}▼ {{ variation }} points{% else %}■ Score identique{% endif %}
+        par rapport à votre évaluation du {{ precedente.date.strftime('%d/%m') }} ({{ precedente.score }}).
+        {% if variation|abs >= evaluation.VARIATION_NOTABLE %}C'est une évolution notable : les auteurs du WHO-5 retiennent 10 points comme écart significatif.{% else %}Un écart de moins de 10 points reste dans les variations habituelles d'une passation à l'autre.{% endif %}
+        <a href="{{ url_for('questionnaire.historique') }}">Voir l'évolution</a>
+      </p>
+      {% if precedente.plan %}
+      <p class="bilan"><strong>Bilan de votre plan précédent :</strong> {{ precedente.plan.nb_jours_realises() }} jour{{ 's' if precedente.plan.nb_jours_realises() > 1 }} sur {{ precedente.plan.NB_JOURS }} réalisé{{ 's' if precedente.plan.nb_jours_realises() > 1 }}.
+        {% if precedente.plan.nb_jours_realises() >= 5 and variation > 0 %}Vous avez tenu le plan et votre score a progressé.{% elif precedente.plan.nb_jours_realises() >= 5 %}Vous avez tenu le plan ; le score ne dit pas tout, continuez ce qui vous fait du bien.{% elif variation > 0 %}Le score progresse, même avec un plan peu suivi : ce nouveau plan est une nouvelle occasion.{% else %}Un plan peu suivi, c'est normal ; choisissez une ou deux actions faciles du nouveau plan.{% endif %}</p>
+      {% endif %}
+    {% else %}
+      <p class="aide">Première évaluation : répondez à nouveau dans quelques jours pour suivre votre évolution.</p>
+    {% endif %}
     <h2>Vos réponses</h2>
     <div class="reponses-barres">
       {% for reponse in evaluation.reponses %}
@@ -24,6 +40,7 @@
       </div>
       {% endfor %}
     </div>
+    {% if lecture.niveau == 'faible' %}{% with compact = True %}{% include "_ressources.html" %}{% endwith %}{% endif %}
     <p class="actions">
       <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Refaire le questionnaire</a>
       <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Mon historique</a>
@@ -31,20 +48,34 @@
   </aside>
   <div>
     {% if evaluation.plan %}
-    <section class="carte plan">
+      {% include "_plan.html" %}
+    {% else %}
+    <section class="carte plan attente" id="zone-plan" data-url="{{ url_for('questionnaire.plan', id_evaluation=evaluation.id) }}" aria-live="polite">
       <h2>Explication de votre score</h2>
-      <p class="explication">{{ evaluation.plan.explication }}</p>
+      <p class="attente-message"><i class="pulsation" aria-hidden="true"></i><span id="plan-message">Le modèle de langage lit votre score…</span></p>
+      <p class="aide">Génération en cours sur cette machine, une dizaine de secondes. Le plan apparaîtra ici sans recharger la page.</p>
       <h2>Votre plan de bien-être sur 7 jours</h2>
-      <ol class="jours">
-        {% for jour in evaluation.plan.liste_jours %}
-        <li>{{ jour }}</li>
-        {% endfor %}
+      <ol class="jours squelette" aria-hidden="true">
+        {% for i in range(7) %}<li><span></span><span></span><span></span></li>{% endfor %}
       </ol>
-      <p class="origine{% if not evaluation.plan.genere_par_llm %} secours{% endif %}">
-        {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage local ({{ config.OLLAMA_MODELE }}).{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
-        · Outil éducatif de bien-être : ni un diagnostic ni un traitement.
-      </p>
     </section>
+    <script>
+      (function () {
+        var zone = document.getElementById('zone-plan'), url = zone.dataset.url;
+        var message = document.getElementById('plan-message');
+        var etapes = ["Le modèle de langage lit votre score…", "Rédaction de l'explication…", "Composition des sept jours…", "Vérification des garde-fous (limites médicales, langue)…"];
+        var i = 0, rotation = setInterval(function () { i = (i + 1) % etapes.length; message.textContent = etapes[i]; }, 3500);
+        function inserer(html) { clearInterval(rotation); zone.outerHTML = html; }
+        function interroger(methode) {
+          fetch(url, { method: methode, credentials: 'same-origin' }).then(function (r) {
+            if (r.status === 200) { return r.text().then(inserer); }
+            if (r.status === 202) { setTimeout(function () { interroger('GET'); }, 2000); return; }
+            clearInterval(rotation); message.textContent = "Le plan n'a pas pu être généré. Rechargez la page pour réessayer.";
+          }).catch(function () { setTimeout(function () { interroger('GET'); }, 3000); });
+        }
+        interroger('POST');
+      })();
+    </script>
     {% endif %}
   </div>
 </div>

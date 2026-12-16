@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titre %}Ressources d'écoute · WellMind-Lab{% endblock %}
+{% block contenu %}
+<section class="carte carte-etroite carte-ressources">
+  {% include "_ressources.html" %}
+  <p class="actions"><a class="bouton bouton-secondaire" href="{{ url_for('principal.accueil') }}">Retour à l'accueil</a></p>
+</section>
+{% endblock %}

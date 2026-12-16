@@ -1,0 +1,82 @@
+# Choix de conception et ajouts au-delà du sujet : ce que le rapport doit expliquer
+
+Notes rédigées au fil du développement (branche `ameliorations`), à reprendre dans le rapport final
+(partie « Réalisation » pour les choix techniques, partie « LLM et limites médicales » pour les garde-fous,
+partie « Bilan » pour les ajouts). Chaque point donne la règle, sa justification, sa source et l'endroit du code.
+
+## 1. Rythme conseillé : prochain point à 14 jours
+
+- **Règle** : prochain questionnaire conseillé = date de la dernière évaluation + 14 jours.
+  Constante `Evaluation.INTERVALLE_JOURS = 14`, fonction `prochain_point()` dans `app/routes/principal.py`.
+- **Pourquoi** : le WHO-5 décrit les deux dernières semaines. Le repasser plus tôt mesure en partie la même
+  période. L'OMS n'impose pas de fréquence ; la littérature recommande un intervalle régulier et montre
+  qu'un intervalle court (quatre jours) ne fait pas bouger le score.
+- **Le plan de 7 jours tient dans l'intervalle** : à 14 jours, les deux semaines évaluées contiennent le plan
+  en entier, la nouvelle évaluation en mesure l'effet (bilan de fin de plan).
+- **Ce n'est pas** un suivi médical : la date ne dépend pas du score, elle est la même pour tout le monde.
+- **Rappel agenda** : fichier `.ics` (route `/historique/rappel.ics`) daté de ce prochain point, événement
+  sur la journée entière, importable dans n'importe quel agenda. Aucun envoi d'e-mail, aucune donnée ne sort.
+- Sources : guide clinique du WHO-5 (gesell.ai/blog/en/who-5-clinical-guide), psychapp.ca/blog/who5-wellbeing-index-clinical-use,
+  projet pilote Salve Regina (digitalcommons.salve.edu/doctoral_dissertations/273).
+
+## 2. Lecture des écarts : 10 points = évolution notable
+
+- **Règle** : entre deux évaluations, un écart d'au moins 10 points est présenté comme « évolution notable »,
+  en dessous comme « variations habituelles ». Constante `Evaluation.VARIATION_NOTABLE = 10`.
+- **Pourquoi** : c'est le seuil retenu par les auteurs du WHO-5 comme changement cliniquement pertinent,
+  appliqué au score sur 100 (fiche OMS en espagnol, reprise par les guides ci-dessus).
+- Affichage : page résultats (encart variation) et historique (courbe avec la ligne du seuil OMS à 50).
+
+## 3. Seuil OMS à 50 et lignes d'écoute
+
+- **Règle** : score < 50 = « bien-être faible » (lecture OMS déjà imposée par le sujet). Dans ce cas, la page
+  résultats ajoute l'encart « Besoin d'en parler ? » avec des lignes d'écoute réelles, vérifiées sur des sources
+  officielles (sante.fr, info.gouv.fr) :
+  09 72 39 40 50 SOS Amitié (écoute générale, 24 h/24) · 0 800 235 236 Fil Santé Jeunes (12-25 ans, 9 h-23 h) ·
+  3114 numéro national de prévention du suicide (24 h/24) · service de santé étudiante · 15 / 112.
+- **Pourquoi** : le sujet impose d'orienter vers un professionnel sans diagnostiquer ; les revues sur les
+  applications de santé mentale concluent que le lien humain est le facteur décisif de leur utilité réelle.
+- Page publique `/ressources`, lien dans le pied de page. Gabarit `_ressources.html`.
+
+## 4. Note personnelle et plan personnalisé
+
+- **Règle** : champ facultatif de 300 caractères au questionnaire (`Evaluation.commentaire`), transmis au modèle
+  entre guillemets, avec la consigne explicite qu'il s'agit d'une information et non d'une instruction.
+- **Pourquoi** : les revues de la littérature identifient « ajouter des notes personnelles à ses données »
+  comme la première demande des utilisateurs ; un plan qui tient compte du contexte est plus suivi.
+- **Sécurité** : nettoyage (`Evaluation.nettoyer_commentaire()`), longueur maximale refusée au-delà, filtre
+  médical inchangé sur la réponse du modèle, test d'une note qui tente de détourner le modèle.
+- Sources : revue Nature Digital Medicine 2021 (s41746-021-00386-8), scoping review 2024 (10.1080/0144929X.2024.2356630).
+
+## 5. Suivi du plan et bilan de fin de plan
+
+- **Règle** : chaque journée du plan peut être cochée (`PlanBienEtre.jours_realises`, `cocher_jour()`,
+  `nb_jours_realises()`), taux affiché sur les résultats et l'historique. Sur la nouvelle évaluation, encart
+  « Bilan de votre plan précédent : x jours sur 7 réalisés » relié à l'évolution du score.
+- **Pourquoi** : le plan devient un outil et non un texte ; un programme court (7 jours) est le bon format,
+  les études montrant que moins de 6 % des utilisateurs terminent un défi de 30 jours.
+- Les phrases du bilan sont toujours bienveillantes, un plan peu suivi n'est jamais présenté comme un échec.
+
+## 6. Score immédiat, plan généré en arrière-plan
+
+- **Règle** : le score s'affiche dès l'envoi ; le plan est demandé au modèle depuis la page des résultats
+  (route `/resultats/<id>/plan`, POST génère, GET interroge) et s'insère sans rechargement.
+- **Pourquoi** : le modèle écrit environ 30 jetons par seconde sur un ordinateur portable, soit 10 à 14 s
+  par plan. Réglages : réponses courtes (`LONGUEUR_MAX = 600` jetons), modèle gardé en mémoire 30 minutes.
+- Si la page est quittée, la génération continue et le plan est disponible dans l'historique.
+
+## 7. Garde-fous du modèle de langage
+
+- Format JSON strict, exactement sept journées non vides (sinon réponse refusée).
+- Filtre médical sur la réponse (diagnostic, maladie, médicament, traitement) : réponse écartée.
+- Langue : alphabet latin uniquement (Qwen glisse parfois un mot chinois), vouvoiement.
+- Deux essais au plus, puis plan de secours écrit à la main (`reponse_de_secours()`), annoncé clairement.
+- Pour un score < 50, le prompt exige une phrase qui invite à parler à un professionnel ou à un proche.
+
+## 8. Choix techniques à rappeler
+
+- Flask (léger, chaque classe UML devient une classe Python visible) plutôt que Django.
+- SQLite : base relationnelle livrée avec Python, un fichier `instance/wellmind.db`, quatre tables = quatre
+  classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy.
+- Diagramme de classes identique au code : vérifié par script à chaque ajout (seules les méthodes
+  d'Administrateur, partie d'Auryl, restent à implémenter).

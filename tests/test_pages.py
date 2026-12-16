@@ -61,3 +61,55 @@ def test_historique_liste_les_evaluations(client, utilisateur):
     html = client.get("/historique").get_data(as_text=True)
     assert "<strong>100</strong>" in html and "<strong>0</strong>" in html
     assert html.count("Voir le détail") == 2
+
+
+def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
+    connecter(client, COMPTE)
+    client.post("/questionnaire", data={"q1": "2", "q2": "2", "q3": "2", "q4": "2", "q5": "2"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert "courbe de votre évolution apparaîtra" in html and "<svg class=\"courbe\"" not in html
+    client.post("/questionnaire", data={"q1": "4", "q2": "4", "q3": "4", "q4": "4", "q5": "4"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert "<svg class=\"courbe\"" in html and "seuil de l'OMS" in html
+    assert "▲ +40" in html
+
+
+def test_le_rythme_conseille_est_affiche(client, utilisateur):
+    connecter(client, COMPTE)
+    html = client.get("/").get_data(as_text=True)
+    assert "première évaluation" in html and "<h2>Les cinq questions</h2>" in html
+    client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
+    html = client.get("/").get_data(as_text=True)
+    assert "Prochain point : <strong>" in html and "Rappel dans mon agenda" in html
+    assert "Ma dernière évaluation" in html and "<h2>Les cinq questions</h2>" not in html
+    assert "dans mon agenda" in client.get("/historique").get_data(as_text=True)
+
+
+def test_les_lignes_d_ecoute_sont_proposees_si_le_score_est_faible(client, utilisateur):
+    connecter(client, COMPTE)
+    url = client.post("/questionnaire", data={"q1": "1", "q2": "1", "q3": "1", "q4": "1", "q5": "1"}).headers["Location"]
+    html = client.get(url).get_data(as_text=True)
+    assert "Besoin d'en parler" in html and "3114" in html and "Service de santé étudiante" in html
+    url = client.post("/questionnaire", data={"q1": "4", "q2": "4", "q3": "4", "q4": "4", "q5": "4"}).headers["Location"]
+    assert "3114" not in client.get(url).get_data(as_text=True)
+
+
+def test_la_page_ressources_est_publique(client):
+    html = client.get("/ressources").get_data(as_text=True)
+    assert "3114" in html and "0 800 235 236" in html and "pas un diagnostic" in html
+
+
+def test_le_bilan_du_plan_termine_sur_l_accueil(client, utilisateur, app):
+    from datetime import datetime, timedelta
+    from app.extensions import db
+    from app.models import Evaluation
+    from app.services import ServiceLLM
+    connecter(client, COMPTE)
+    assert "Plan terminé" not in client.get("/").get_data(as_text=True)
+    evaluation = utilisateur.repondre_questionnaire([3, 3, 3, 3, 3])
+    evaluation.generer_plan(ServiceLLM.depuis_config(app.config))
+    evaluation.plan.cocher_jour(1); evaluation.plan.cocher_jour(2)
+    evaluation.date = datetime.utcnow() - timedelta(days=8)
+    db.session.commit()
+    html = client.get("/").get_data(as_text=True)
+    assert "Plan terminé" in html and "2 / 7" in html

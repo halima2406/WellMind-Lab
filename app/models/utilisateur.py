@@ -85,11 +85,11 @@ class Utilisateur(UserMixin, db.Model):
         return False
 
     # ---------------------------------------------------------- questionnaire
-    def repondre_questionnaire(self, valeurs):
-        """Crée une évaluation à partir des cinq réponses, calcule le score et l'enregistre."""
+    def repondre_questionnaire(self, valeurs, commentaire=None):
+        """Crée une évaluation à partir des cinq réponses (et d'une note facultative), calcule le score et l'enregistre."""
         if not WHO5.valider_reponses(valeurs):
             raise ValueError("Veuillez répondre aux cinq questions avec une valeur de 0 à 5.")
-        evaluation = Evaluation(utilisateur=self)
+        evaluation = Evaluation(utilisateur=self, commentaire=Evaluation.nettoyer_commentaire(commentaire))
         for question, valeur in zip(WHO5.questions, valeurs):
             evaluation.ajouter_reponse(question, valeur)
         evaluation.calculer_score()

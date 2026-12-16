@@ -7,8 +7,13 @@
     <p class="sous-titre">{{ questionnaire.consigne }}</p>
     <div class="progression" aria-live="polite"><span id="compteur">0 / {{ questionnaire.NB_QUESTIONS }} réponses</span><div class="barre"><i id="barre"></i></div></div>
     <p class="aide">Échelle de 0 (jamais) à 5 (tout le temps). Le score final vaut 4 × la somme de vos cinq réponses.</p>
+    <div class="champ champ-note">
+      <label for="commentaire">Note personnelle <span class="facultatif">facultatif</span></label>
+      <textarea id="commentaire" name="commentaire" form="formulaire" rows="3" maxlength="{{ longueur_max }}" placeholder="Qu'est-ce qui a marqué ces deux semaines ? Le plan en tiendra compte.">{{ saisie.get('commentaire', '') }}</textarea>
+      <p class="aide"><span id="compte-note">0</span> / {{ longueur_max }} caractères</p>
+    </div>
     <button class="bouton bouton-large" type="submit" form="formulaire" id="envoyer">Calculer mon score</button>
-    <p class="aide" id="patience" hidden>Calcul du score et génération de votre plan par le modèle de langage : cela peut prendre une minute.</p>
+    <p class="aide" id="patience" hidden>Calcul de votre score…</p>
   </aside>
   <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="carte formulaire-large" id="formulaire">
     {% for question in questionnaire.questions %}
@@ -38,6 +43,9 @@
       document.getElementById('barre').style.width = (100 * n / total) + '%';
     }
     form.addEventListener('change', maj); maj();
+    var note = document.getElementById('commentaire'), compte = document.getElementById('compte-note');
+    function majNote() { compte.textContent = note.value.length; }
+    note.addEventListener('input', majNote); majNote();
     form.addEventListener('submit', function () {
       document.getElementById('envoyer').disabled = true;
       document.getElementById('patience').hidden = false;
