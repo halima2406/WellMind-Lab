@@ -2,10 +2,29 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
-from app.extensions import db
+from app.extensions import db, login_manager
 from app.models import Utilisateur
 
 bp = Blueprint("auth", __name__)
+
+
+@login_manager.unauthorized_handler
+def connexion_requise():
+    """Page protégée sans session (ou session expirée) : on renvoie vers la connexion. L'adresse demandée
+    n'est reprise (paramètre next) que pour une page ; une action (POST) ne peut pas être rejouée après la
+    connexion, elle renverrait une erreur 405."""
+    flash("Connectez-vous pour accéder à cette page.", "info")
+    if request.method == "GET":
+        return redirect(url_for("auth.connexion", next=request.full_path.rstrip("?")))
+    return redirect(url_for("auth.connexion"))
+
+
+def destination_apres_connexion():
+    """Le paramètre next n'est suivi que s'il désigne une page de ce site (pas une autre adresse)."""
+    suivant = request.args.get("next", "")
+    if suivant.startswith("/") and not suivant.startswith("//"):
+        return suivant
+    return url_for("principal.accueil")
 
 
 @bp.route("/inscription", methods=["GET", "POST"])
@@ -48,8 +67,7 @@ def connexion():
             flash("Adresse e-mail ou mot de passe incorrect.", "erreur")
             return render_template("connexion.html", saisie=request.form), 401
         flash("Connexion réussie.", "succes")
-        suivant = request.args.get("next")
-        return redirect(suivant if suivant and suivant.startswith("/") else url_for("principal.accueil"))
+        return redirect(destination_apres_connexion())
     return render_template("connexion.html", saisie={})
 
 

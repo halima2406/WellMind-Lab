@@ -7,7 +7,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Exigence du sujet | Cas d'utilisation | Classe et méthode | Test | Page |
 |---|---|---|---|---|
 | Créer un compte | Créer un compte | `Utilisateur.creer_compte()`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | `/inscription` |
-| Se connecter, sessions | Se connecter, Se déconnecter | `Utilisateur.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()`, `charger_utilisateur()` (session liée au navigateur), cookie `HttpOnly`/`SameSite`/30 min, pages jamais en cache | `tests/test_utilisateur.py`, `tests/test_sessions.py` | `/connexion` |
+| Se connecter, sessions | Se connecter, Se déconnecter | `Utilisateur.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()`, `charger_utilisateur()`, cookie `HttpOnly`/`SameSite`/30 min, pages connectées jamais en cache, retour `next` encadré | `tests/test_utilisateur.py`, `tests/test_sessions.py` | `/connexion` |
 | Mots de passe hachés | Se connecter | `Utilisateur.mot_de_passe_hash`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | — |
 | Validation des saisies | Répondre au questionnaire WHO-5 | `Questionnaire.valider_reponses()`, `Reponse.est_valide()` | `tests/test_questionnaire.py` | `/questionnaire` |
 | Questionnaire WHO-5 officiel (5 questions, deux dernières semaines) | Répondre au questionnaire WHO-5 | `Questionnaire`, `Question` | `tests/test_questionnaire.py` | `/questionnaire` |

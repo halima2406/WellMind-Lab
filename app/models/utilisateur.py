@@ -1,9 +1,8 @@
 """Classes Utilisateur et Administrateur (diagramme de classes : Administrateur hérite de Utilisateur)."""
-import hashlib
 import re
 from datetime import datetime, timezone
 
-from flask import request, session
+from flask import session
 from flask_login import UserMixin, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -75,7 +74,6 @@ class Utilisateur(UserMixin, db.Model):
             return False
         session.clear()  # nouvelle session à chaque connexion : rien de l'ancienne ne survit (fixation de session)
         session.permanent = True  # la durée de vie configurée (30 minutes) s'applique
-        session["navigateur"] = empreinte_navigateur()  # la session n'est valable que depuis ce navigateur
         login_user(self)
         return True
 
@@ -172,16 +170,7 @@ class Administrateur(Utilisateur):
         return f"<Administrateur {self.email}>"
 
 
-def empreinte_navigateur():
-    """Empreinte (hachée) de l'adresse et du navigateur qui ont ouvert la session ; jamais le mot de passe."""
-    return hashlib.sha256(f"{request.remote_addr}|{request.user_agent.string}".encode()).hexdigest()
-
-
 @login_manager.user_loader
 def charger_utilisateur(identifiant):
-    """Recharge l'utilisateur de la session à chaque requête, à condition que la session vienne bien du
-    navigateur qui l'a ouverte : un cookie copié ailleurs est refusé et la session est fermée."""
-    if session.get("navigateur") != empreinte_navigateur():
-        session.clear()
-        return None
+    """Recharge l'utilisateur de la session à chaque requête (un compte désactivé entre-temps est refusé via is_active)."""
     return db.session.get(Utilisateur, int(identifiant))

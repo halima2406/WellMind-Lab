@@ -87,9 +87,8 @@ sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARC
 sqlite3 instance/wellmind.db "ALTER TABLE utilisateur ADD COLUMN demande_reactivation DATETIME;"
 ```
 
-**Sessions** : le cookie de session est `HttpOnly`, `SameSite=Lax`, expire après trente minutes
-sans activité et n'est valable que depuis le navigateur qui l'a ouvert. Si l'application est servie
-en HTTPS, définir `WELLMIND_HTTPS=1` pour que le cookie soit aussi marqué `Secure`.
+**Sessions** : le cookie de session est `HttpOnly`, `SameSite=Lax` et expire après trente minutes
+sans activité. Les pages vues en étant connecté ne sont pas gardées en cache par le navigateur.
 
 ### Créer un compte administrateur
 

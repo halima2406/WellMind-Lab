@@ -11,12 +11,10 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Sessions : cookie signé, inaccessible au JavaScript, non envoyé depuis un autre site,
-    # expiré après 30 minutes sans activité, réservé au HTTPS quand l'application est servie en HTTPS.
+    # expiré après 30 minutes sans activité (chaque page visitée le prolonge).
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.environ.get("WELLMIND_HTTPS", "0") == "1"
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
-    SESSION_REFRESH_EACH_REQUEST = True  # chaque page visitée prolonge la session de 30 minutes
 
     # Modèle de langage exécuté localement avec Ollama
     OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")

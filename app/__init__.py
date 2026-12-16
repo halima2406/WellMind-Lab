@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timezone
 
 from flask import Flask, request
+from flask_login import current_user
 
 from app.config import Config
 from app.extensions import db, login_manager
@@ -26,12 +27,10 @@ def create_app(config_class=Config):
 
     @app.after_request
     def interdire_la_mise_en_cache(reponse):
-        """Aucune page n'est gardée par le navigateur : après une déconnexion, le bouton « retour »
-        redemande la page au serveur, qui renvoie vers la connexion au lieu d'afficher une copie."""
-        if request.endpoint != "static":
-            reponse.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-            reponse.headers["Pragma"] = "no-cache"
-            reponse.headers["Expires"] = "0"
+        """Les pages vues en étant connecté ne sont pas gardées par le navigateur : après une déconnexion,
+        le bouton « retour » redemande la page au serveur, qui renvoie vers la connexion."""
+        if request.endpoint != "static" and current_user.is_authenticated:
+            reponse.headers["Cache-Control"] = "no-store"
         return reponse
 
     @app.context_processor
