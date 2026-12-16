@@ -19,7 +19,8 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Consulter ses résultats | Consulter ses résultats | `Utilisateur.consulter_resultat()` | `tests/test_pages.py` | `/resultats/<id>` |
 | Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
-| Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py` | `/admin/comptes` |
+| Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py` | `/admin/comptes` |
+| Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
 

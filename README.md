@@ -69,7 +69,30 @@ Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
 
 ## Lancement
 
-*(à compléter avec le squelette de l'application)*
+```bash
+python run.py
+```
+
+L'application est accessible à l'adresse <http://127.0.0.1:5000>.
+
+### Créer un compte administrateur
+
+```bash
+flask creer-admin
+```
+
+La commande demande un nom, un prénom, une adresse e-mail et un mot de passe,
+puis crée un compte administrateur sans passer par la page d'inscription.
+
+### Cinq commandes pour tout lancer
+
+```bash
+git clone https://github.com/halima2406/WellMind-Lab.git
+cd WellMind-Lab
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+flask creer-admin
+python run.py
+```
 
 ## Tests
 
