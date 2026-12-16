@@ -1,0 +1,61 @@
+"""Classes Evaluation et Reponse : une passation du WHO-5 et ses cinq réponses."""
+from datetime import datetime, timezone
+
+from app.extensions import db
+from app.models.questionnaire import WHO5
+
+
+class Evaluation(db.Model):
+    """Une passation du questionnaire par un utilisateur : date, cinq réponses, score sur 100."""
+
+    __tablename__ = "evaluation"
+    COEFFICIENT = 4  # Score = 4 × somme des cinq réponses (0 à 25) -> 0 à 100
+
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    score = db.Column(db.Integer, nullable=False, default=0)
+    utilisateur_id = db.Column(db.Integer, db.ForeignKey("utilisateur.id"), nullable=False, index=True)
+
+    utilisateur = db.relationship("Utilisateur", back_populates="evaluations")
+    reponses = db.relationship(
+        "Reponse", back_populates="evaluation", cascade="all, delete-orphan", order_by="Reponse.numero_question"
+    )
+
+    def ajouter_reponse(self, question, valeur):
+        reponse = Reponse(numero_question=question.numero, valeur=valeur)
+        self.reponses.append(reponse)
+        return reponse
+
+    def calculer_score(self):
+        """Applique la formule officielle du WHO-5 et mémorise le résultat."""
+        if len(self.reponses) != WHO5.NB_QUESTIONS or not all(r.est_valide() for r in self.reponses):
+            raise ValueError("Une évaluation doit contenir cinq réponses valides (0 à 5).")
+        self.score = self.COEFFICIENT * sum(r.valeur for r in self.reponses)
+        return self.score
+
+    def __repr__(self):
+        return f"<Evaluation {self.id} score={self.score}>"
+
+
+class Reponse(db.Model):
+    """La réponse (0 à 5) à une question du WHO-5, dans une évaluation donnée."""
+
+    __tablename__ = "reponse"
+
+    id = db.Column(db.Integer, primary_key=True)
+    valeur = db.Column(db.Integer, nullable=False)
+    numero_question = db.Column(db.Integer, nullable=False)
+    evaluation_id = db.Column(db.Integer, db.ForeignKey("evaluation.id"), nullable=False, index=True)
+
+    evaluation = db.relationship("Evaluation", back_populates="reponses")
+
+    @property
+    def question(self):
+        """La question à laquelle cette réponse se rapporte (association Reponse -> Question)."""
+        return WHO5.question(self.numero_question)
+
+    def est_valide(self):
+        return isinstance(self.valeur, int) and WHO5.VALEUR_MIN <= self.valeur <= WHO5.VALEUR_MAX
+
+    def __repr__(self):
+        return f"<Reponse q{self.numero_question}={self.valeur}>"

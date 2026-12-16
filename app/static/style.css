@@ -37,3 +37,14 @@ th { color: var(--texte-doux); font-size: 13px; text-transform: uppercase; lette
 .pied { padding: 20px 24px; border-top: 1px solid var(--ligne); color: var(--texte-doux); font-size: 14px; }
 .pied p { max-width: 900px; margin: 0 auto 8px; }
 @media (max-width: 600px) { .entete { flex-direction: column; align-items: flex-start; } }
+.formulaire-large { max-width: none; }
+.question { border: 1px solid var(--ligne); border-radius: 8px; padding: 14px 16px; margin: 0; }
+.question legend { font-weight: 600; padding: 0 6px; }
+.numero { color: var(--accent); margin-right: 4px; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.option { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--ligne); border-radius: 6px; background: var(--fond); font-weight: 400; cursor: pointer; }
+.option:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); }
+.option .valeur { margin-left: auto; color: var(--texte-doux); font-size: 13px; }
+.score { margin: 8px 0 4px; }
+.score-valeur { font-size: 56px; font-weight: 700; color: var(--accent); line-height: 1; }
+.score-sur { font-size: 20px; color: var(--texte-doux); }
