@@ -1,8 +1,8 @@
-# Choix de conception et ajouts au-delà du sujet : ce que le rapport doit expliquer
+# Annexe A. Choix de conception et ajouts au-delà du sujet
 
-Notes rédigées au fil du développement (branche `ameliorations`), à reprendre dans le rapport final
-(partie « Réalisation » pour les choix techniques, partie « LLM et limites médicales » pour les garde-fous,
-partie « Bilan » pour les ajouts). Chaque point donne la règle, sa justification, sa source et l'endroit du code.
+Cette annexe rassemble, pour chaque choix de conception et chaque ajout au-delà du sujet, la règle
+retenue, sa justification, ses sources et l'endroit du code qui la porte. Ces notes ont été rédigées
+au fil du développement, au moment de chaque décision.
 
 ## 1. Rythme conseillé : prochain point à 14 jours
 

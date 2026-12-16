@@ -125,7 +125,7 @@ def consulter_resultat(self, id_evaluation):
     return evaluation
 ```
 
-Le test `test_protection_des_donnees_de_chaque_utilisateur` crée deux utilisateurs, fait
+Le test `test_consulter_resultat_protege_les_donnees_de_chacun` crée deux utilisateurs, fait
 passer le questionnaire à l'un et vérifie que l'autre reçoit une erreur en tentant de
 consulter le résultat. Ce même contrôle est exercé par la route `/resultats/<id>` : la page
 renvoie une erreur 404 (et non 403, pour ne pas révéler l'existence de l'évaluation).
@@ -143,7 +143,7 @@ pour empêcher l'énumération des comptes.
 L'administrateur peut lister, filtrer, désactiver et supprimer les comptes depuis la page
 `/admin/comptes`.
 
-![Page d'administration](../captures/09-administration.jpg)
+![Page d'administration](../captures/09-administration.png)
 
 Deux garde-fous empêchent un administrateur de se couper l'accès :
 
@@ -163,19 +163,45 @@ def supprimer_compte(self, compte):
 ```
 
 La suppression efface le compte et, par composition (cascade SQLAlchemy), toutes ses
-évaluations, réponses et plans. Le test `test_supprimer_cascade_evaluations` le vérifie en
-comptant les lignes de chaque table avant et après la suppression.
+évaluations, réponses et plans. Le test `test_supprimer_un_compte_supprime_ses_evaluations` le
+vérifie en comptant les évaluations avant et après la suppression.
 
 Le premier administrateur est créé par la commande `flask creer-admin`, qui demande nom,
 prénom, e-mail et mot de passe en ligne de commande. Il n'existe aucun moyen de devenir
 administrateur depuis le site : c'est un choix délibéré pour éviter l'élévation de privilèges.
 
-## 5.6 Résumé
+## 5.6 Séparation des rôles
+
+Le compte administrateur sert à gérer les comptes et à rien d'autre. Il ne peut ni répondre au
+questionnaire, ni consulter des résultats ou un historique : ces pages lui renvoient une erreur
+403, et la classe `Administrateur` redéfinit `repondre_questionnaire()` pour refuser, même en
+cas d'appel direct :
+
+```python
+# app/models/utilisateur.py (classe Administrateur)
+def repondre_questionnaire(self, valeurs, commentaire=None):
+    raise PermissionError("Un administrateur ne répond pas au questionnaire : créez un compte utilisateur.")
+```
+
+```python
+# app/routes/questionnaire.py
+@bp.before_request
+def refuser_aux_administrateurs():
+    if current_user.is_authenticated and current_user.est_administrateur():
+        abort(403)
+```
+
+Le menu et l'accueil s'adaptent au rôle. Ainsi, le compte qui détient les droits techniques ne
+contient aucune donnée sensible de bien-être, ce qui renforce la protection des données de
+chaque utilisateur demandée par le sujet. Tests : `tests/test_roles.py`.
+
+## 5.7 Résumé
 
 | Exigence du sujet | Mécanisme | Vérifié par |
 |---|---|---|
 | Mots de passe hachés | PBKDF2-SHA256 salé, `definir_mot_de_passe()` | `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` |
 | Sessions | Flask-Login, `@login_required`, cookie signé | `test_connexion_et_deconnexion` |
 | Validation des saisies | `creer_compte()`, `valider_reponses()`, `calculer_score()` | `test_saisies_invalides_refusees`, `test_valider_reponses_*` |
-| Protection des données | `consulter_resultat()` vérifie `utilisateur_id` | `test_protection_des_donnees_de_chaque_utilisateur` |
+| Protection des données | `consulter_resultat()` vérifie `utilisateur_id` ; page 404 | `test_consulter_resultat_protege_les_donnees_de_chacun`, `test_resultats_d_un_autre_utilisateur_introuvables` |
 | Gestion des comptes | `Administrateur`, décorateur `administrateur_requis`, 403 | `test_administrateur.py`, `test_pages_admin.py` |
+| Séparation des rôles | `Administrateur.repondre_questionnaire()` refuse, pages de bien-être fermées (403) | `test_roles.py` |

@@ -86,8 +86,12 @@ def questionnaire():
         if not WHO5.valider_reponses(valeurs):
             flash("Veuillez répondre aux cinq questions.", "erreur")
             return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
-        evaluation = current_user.repondre_questionnaire(valeurs)
-        evaluation.generer_plan(ServiceLLM.depuis_config(current_app.config))
+        try:
+            evaluation = current_user.repondre_questionnaire(valeurs, request.form.get("commentaire"))
+        except ValueError as erreur:  # note personnelle trop longue
+            flash(str(erreur), "erreur")
+            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
+        # Le score s'affiche tout de suite ; le plan est demandé au modèle depuis la page des résultats.
         return redirect(url_for("questionnaire.resultats", id_evaluation=evaluation.id))
     return render_template("questionnaire.html", questionnaire=WHO5, saisie={})
 ```
@@ -130,7 +134,10 @@ télécharge, sert et exécute les modèles derrière une API HTTP locale (port 
 L'application appelle ensuite `POST /api/generate` avec le nom du modèle, le prompt, l'option
 `format: json` (Ollama contraint la réponse à un JSON valide) et `think: false` (Qwen3 est un
 modèle « raisonnant » ; désactiver cette phase divise le temps de réponse par deux ou trois sans
-changer la qualité du plan). Mesures sur un MacBook : 12 à 20 secondes par plan avec `qwen3:4b`.
+changer la qualité du plan). Mesures sur un MacBook : le modèle écrit environ 30 jetons par
+seconde, soit 10 à 15 secondes par plan avec `qwen3:4b`, auxquelles s'ajoutent 3 secondes de
+chargement la première fois (le modèle est ensuite gardé en mémoire 30 minutes). C'est pourquoi
+le score s'affiche immédiatement et le plan est généré en arrière-plan (partie 6.1).
 Si Ollama n'est pas lancé ou si le modèle n'est pas téléchargé, l'application fonctionne quand
 même : la réponse de secours est affichée et annoncée comme telle (détail en partie 6).
 
@@ -143,7 +150,9 @@ python run.py
 
 Puis ouvrir http://127.0.0.1:5000. La base `wellmind.db` est créée au premier lancement.
 Parcours complet : créer un compte (capture 02), se connecter (03), répondre au questionnaire
-(05), lire le score et le plan (07), retrouver ses évaluations dans l'historique (08).
+(05), lire le score et le plan (07), retrouver ses évaluations dans l'historique (08). Un
+administrateur, lui, arrive sur la gestion des comptes (09). Captures réalisées le 15 et le
+16 décembre avec un compte fictif et un plan réellement produit par `qwen3:4b`.
 
 ![Accueil](../captures/01-accueil.png)
 
@@ -155,8 +164,10 @@ Parcours complet : créer un compte (capture 02), se connecter (03), répondre a
 
 ![Historique](../captures/08-historique.png)
 
-Pour créer le premier administrateur, une commande dédiée est fournie (branche `administration`,
-voir le README) : il n'existe aucun moyen de devenir administrateur depuis le site.
+![Administration : gestion des comptes](../captures/09-administration.png)
+
+Pour créer le premier administrateur, une commande dédiée est fournie, `flask creer-admin`
+(voir le README) : il n'existe aucun moyen de devenir administrateur depuis le site.
 
 ## 4.6 Tests et intégration continue
 
@@ -164,7 +175,7 @@ voir le README) : il n'existe aucun moyen de devenir administrateur depuis le si
 python -m pytest -q
 ```
 
-Au 12 décembre : 80 tests, 17 secondes. Les tests utilisent `TestConfig` : base SQLite en
+Au 16 décembre : 135 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
 mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
 soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
 `.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull
@@ -176,8 +187,9 @@ Le dépôt GitHub est le livrable. Il a été organisé pour qu'un correcteur re
 exigence du sujet :
 
 - **une branche par partie du sujet** (`conception`, `structure`, `authentification`,
-  `questionnaire`, `llm`, `administration`, `rapport`), chacune fusionnée dans `main` par une
-  pull request relue par l'autre membre ; jamais de commit direct sur `main` ;
+  `questionnaire`, `llm`, `extras`, `interface`, `ameliorations`, `administration`, `rapport`),
+  chacune fusionnée dans `main` par une pull request relue par l'autre membre ; jamais de commit
+  direct sur `main` ;
 - **mêmes noms dans l'UML et dans le code**, vérifiés par un script de comparaison (partie 3.3)
   et consignés dans `docs/correspondance.md` ;
 - **les tests partent avec la fonctionnalité**, dans la même branche ;

@@ -1,6 +1,6 @@
 # Captures d'écran
 
-Captures des pages de l'application, réalisées le 12 décembre 2026 avec un compte fictif
+Captures des pages de l'application, réalisées les 15 et 16 décembre 2026 avec un compte fictif
 (Marie Dupont) et un plan réellement généré par le modèle `qwen3:4b` via Ollama.
 Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
 
@@ -13,6 +13,5 @@ Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
 | `05-questionnaire.png` | questionnaire WHO-5 officiel | questionnaire |
 | `06-questionnaire-incomplet.png` | questionnaire refusé (réponses manquantes, code 400) | validation des saisies |
 | `07-resultats-llm.png` | score, réponses, explication et plan 7 jours générés par le LLM | score, LLM, limites médicales |
-| `08-historique.png` | historique des évaluations | historique |
-
-À ajouter par la branche `administration` : `09-admin-comptes.png` (liste des comptes et filtres).
+| `08-historique.png` | historique des évaluations, courbe d'évolution | historique |
+| `09-administration.png` | gestion des comptes (administrateur) : liste, filtres, actions | gestion des comptes |

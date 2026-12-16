@@ -22,26 +22,31 @@ peut ainsi vérifier la correspondance ligne à ligne.
 
 ### Attributs et méthodes
 
-**Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`.
-Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)`, `definir_mot_de_passe(mot_de_passe)`,
+**Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `/is_active`
+(dérivé, exigé par Flask-Login).
+Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique), `definir_mot_de_passe(mot_de_passe)`,
 `verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`, `se_deconnecter()`,
-`est_administrateur()`, `repondre_questionnaire(valeurs)`, `consulter_resultat(id_evaluation)`,
+`est_administrateur()`, `repondre_questionnaire(valeurs, commentaire)`, `consulter_resultat(id_evaluation)`,
 `consulter_historique()`.
 
 **Administrateur** (hérite d'Utilisateur) : `est_administrateur()` redéfinie (vrai),
-`lister_comptes(actif)`, `desactiver_compte(compte)`, `supprimer_compte(compte)`.
+`repondre_questionnaire(valeurs, commentaire)` redéfinie (refuse : un administrateur ne porte
+aucune donnée de bien-être), `lister_comptes(actif)`, `desactiver_compte(compte)`, `supprimer_compte(compte)`.
 
-**Questionnaire** : `nom`, `consigne` ; `valider_reponses(valeurs)`.
+**Questionnaire** : `nom`, `consigne` ; `valider_reponses(valeurs)`, `question(numero)`.
 **Question** : `numero`, `libelle`.
 
-**Evaluation** : `id`, `date`, `score` ; `calculer_score()`, `generer_plan(service)`.
-**Reponse** : `id`, `valeur` ; `est_valide()`.
+**Evaluation** : `id`, `date`, `score`, `commentaire` (note personnelle facultative, 300 caractères) ;
+`calculer_score()`, `generer_plan(service)`, `ajouter_reponse(question, valeur)`, `lecture_score()`
+(lecture officielle de l'OMS), `nettoyer_commentaire(texte)` (statique).
+**Reponse** : `id`, `valeur`, `/question` ; `est_valide()`.
 
-**PlanBienEtre** : `id`, `explication`, `jours`, `genere_par_llm` ; `get_jour(numero)`.
+**PlanBienEtre** : `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `/liste_jours`,
+`/liste_jours_realises` ; `get_jour(numero)`, `cocher_jour(numero, realise)`, `nb_jours_realises()`.
 
-**ServiceLLM** : `modele`, `url`, `delai_max` ; `generer_plan(score)`, `est_disponible()`,
-`reponse_de_secours(score)`, `contient_recommandation_medicale(texte)`, `construire_prompt(score)`,
-`appeler_modele(prompt)`.
+**ServiceLLM** : `modele`, `url`, `delai_max` ; `generer_plan(score, commentaire)`, `est_disponible()`,
+`reponse_de_secours(score)`, `contient_recommandation_medicale(texte)`, `construire_prompt(score, commentaire)`,
+`appeler_modele(prompt)`, `depuis_config(config)` (statique).
 
 ### Extraits de code : une classe du diagramme, une classe Python
 
@@ -60,6 +65,7 @@ class Evaluation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     score = db.Column(db.Integer, nullable=False, default=0)
+    commentaire = db.Column(db.String(LONGUEUR_MAX_COMMENTAIRE))  # note personnelle facultative
     utilisateur_id = db.Column(db.Integer, db.ForeignKey("utilisateur.id"), nullable=False, index=True)
 
     utilisateur = db.relationship("Utilisateur", back_populates="evaluations")
@@ -77,7 +83,10 @@ class Evaluation(db.Model):
 
     def generer_plan(self, service):
         """Demande au service LLM l'explication du score et le plan 7 jours, puis les enregistre."""
-        self.plan = service.generer_plan(self.score)
+        if self.plan is not None:  # régénération : l'ancien plan est remplacé (un seul plan par évaluation)
+            db.session.delete(self.plan)
+            db.session.flush()
+        self.plan = service.generer_plan(self.score, self.commentaire)
         db.session.commit()
         return self.plan
 ```
@@ -102,6 +111,10 @@ class Administrateur(Utilisateur):
 
     def est_administrateur(self):
         return True
+
+    def repondre_questionnaire(self, valeurs, commentaire=None):
+        """Un administrateur gère les comptes, il ne porte aucune donnée de bien-être."""
+        raise PermissionError("Un administrateur ne répond pas au questionnaire : créez un compte utilisateur.")
 ```
 
 Enfin, le questionnaire officiel est une instance unique construite en mémoire, dont les cinq
@@ -171,9 +184,9 @@ lancement. Elle comporte quatre tables, dérivées directement des classes persi
 | Table | Colonnes | Clés |
 |---|---|---|
 | `utilisateur` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `type` | `id` primaire ; `email` unique |
-| `evaluation` | `id`, `date`, `score`, `utilisateur_id` | `utilisateur_id` → `utilisateur.id` |
+| `evaluation` | `id`, `date`, `score`, `commentaire`, `utilisateur_id` | `utilisateur_id` → `utilisateur.id` |
 | `reponse` | `id`, `valeur`, `numero_question`, `evaluation_id` | `evaluation_id` → `evaluation.id` |
-| `plan_bien_etre` | `id`, `explication`, `jours`, `genere_par_llm`, `evaluation_id` | `evaluation_id` → `evaluation.id`, unique |
+| `plan_bien_etre` | `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `evaluation_id` | `evaluation_id` → `evaluation.id`, unique |
 
 Choix de conception :
 
@@ -188,15 +201,21 @@ Choix de conception :
   questionnaire officiel au moment de l'affichage.
 - **Les sept jours du plan sont stockés dans une seule colonne texte** au format JSON,
   conformément à l'attribut `jours : str` du diagramme. Une table de sept lignes par plan
-  n'aurait servi à rien : le plan est lu d'un bloc, jamais interrogé jour par jour.
+  n'aurait servi à rien : le plan est lu d'un bloc, jamais interrogé jour par jour. Les journées
+  cochées par la personne suivent la même logique (`jours_realises`, liste JSON de numéros).
+- **La note personnelle** est une colonne texte facultative de 300 caractères (`commentaire`),
+  nettoyée avant enregistrement (`nettoyer_commentaire()` : espaces réduits, vide → NULL, trop
+  long → refusé).
 - **Suppressions en cascade** : effacer une ligne d'`utilisateur` efface ses `evaluation`, leurs
   `reponse` et leur `plan_bien_etre`.
 
 ## 3.3 Vérification de la correspondance
 
 Un script de vérification compare les classes, attributs et méthodes du fichier StarUML avec
-le code Python. Au 12 décembre, tout ce qui figure dans le diagramme existe dans le code avec le
-même nom. Le code contient en plus quelques méthodes techniques, délibérément absentes du
-diagramme pour le garder lisible : `Utilisateur.is_active` (exigée par Flask-Login),
-`Evaluation.ajouter_reponse()`, `Questionnaire.question(numero)`, `Reponse.question`,
-`PlanBienEtre.liste_jours` et `ServiceLLM.depuis_config()`.
+le code Python : il instancie les classes et liste leurs membres publics. Au 16 décembre, le
+diagramme et le code sont **identiques** : chaque attribut et chaque méthode de chacune des huit
+classes existe des deux côtés, avec le même nom et les mêmes paramètres. Les attributs dérivés
+(`/is_active`, `/question`, `/liste_jours`, `/liste_jours_realises`) sont des propriétés Python
+calculées, les méthodes soulignées (`creer_compte`, `nettoyer_commentaire`, `depuis_config`) sont
+des méthodes de classe ou statiques. À chaque ajout de fonctionnalité, le diagramme a été mis à
+jour dans le même commit que le code.

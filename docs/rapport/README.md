@@ -4,7 +4,8 @@ Le rapport est un **rapport technique** : il montre comment l'application a ét�
 et vérifiée, avec les diagrammes, des captures d'écran de chaque page, des extraits courts du
 code essentiel et les commandes d'installation. Il est rédigé en Markdown, **une partie par
 fichier**, pour que les deux membres écrivent en parallèle sans conflit git. Le PDF final
-`rapport.pdf` est assemblé à partir de ces fichiers, dans l'ordre des numéros, le mercredi 16.
+`rapport.pdf` est assemblé à partir de ces fichiers, dans l'ordre des numéros, avec l'annexe
+`choix-et-ajouts.md` à la fin (script : `docs/rapport/construire_pdf.py`).
 
 | Fichier | Partie | Rédaction |
 |---|---|---|
@@ -15,6 +16,7 @@ fichier**, pour que les deux membres écrivent en parallèle sans conflit git. L
 | `05-securite.md` | Hachage, sessions, validation des saisies, données par utilisateur | Auryl |
 | `06-llm-et-limites-medicales.md` | ServiceLLM, prompt, réponse de secours, filtre médical, exemples de plans | Auryl |
 | `07-tests-et-bilan.md` | Tests Pytest, intégration continue, bilan, perspectives | ensemble |
+| `choix-et-ajouts.md` | Annexe A : choix de conception et ajouts au-delà du sujet, avec leurs sources | Halima |
 
 Conventions :
 

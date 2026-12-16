@@ -48,8 +48,9 @@ Deux conventions UML structurent ce diagramme :
 
 - **`<<include>>`** exprime une étape obligatoire. Répondre au questionnaire inclut toujours la
   connexion (seul un utilisateur authentifié peut répondre) et inclut toujours la génération du
-  plan : dans l'application, le plan est produit immédiatement après le calcul du score, dans la
-  même action.
+  plan : dans l'application, le score s'affiche dès l'envoi du questionnaire et le plan est
+  demandé au modèle dans la foulée, depuis la page des résultats, sans action supplémentaire de
+  la personne (partie 6.1).
 - **`<<extend>>`** exprime un comportement optionnel qui ne se déclenche que sous condition. La
   réponse de secours n'intervient que si le LLM est indisponible, s'il répond de façon
   inexploitable ou si sa réponse franchit la limite médicale. Dans le code, cette condition est
@@ -62,6 +63,7 @@ Deux conventions UML structurent ce diagramme :
 | Cas d'utilisation | Exigence du sujet | Relation |
 |---|---|---|
 | Se connecter / Se déconnecter | hérités de l'Utilisateur | — |
+| Répondre au questionnaire, consulter résultats et historique | **non accessibles** à l'administrateur (séparation des rôles) | refus 403 |
 | Consulter la liste des comptes | gestion des comptes | `<<include>>` Se connecter |
 | Filtrer par compte actif | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
 | Filtrer par compte désactivé | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
@@ -73,6 +75,14 @@ quatre actions concrètes, chacune vérifiable : lister, filtrer, désactiver, s
 filtres sont des extensions de la consultation (ils sont facultatifs), tandis que la connexion
 est incluse partout : aucune action d'administration n'est possible sans authentification, et
 le code refuse l'accès (erreur 403) à un utilisateur connecté qui n'est pas administrateur.
+
+**L'administrateur ne porte aucune donnée de bien-être.** Dans la vraie vie, la personne qui
+administre un système ne mélange pas son usage personnel et ses droits techniques. Le compte
+administrateur n'a donc accès qu'à la gestion des comptes : le questionnaire, les résultats et
+l'historique lui sont fermés (erreur 403), et la classe `Administrateur` redéfinit
+`repondre_questionnaire()` pour refuser. S'il souhaite essayer l'application, il crée un compte
+utilisateur comme tout le monde. L'héritage reste justifié : il réutilise la connexion, le
+mot de passe haché et l'état actif du compte (annexe A, point 9).
 
 La désactivation est distincte de la suppression : un compte désactivé conserve ses données
 mais ne peut plus se connecter (`Utilisateur.se_connecter()` refuse un compte dont l'attribut
