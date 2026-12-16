@@ -64,6 +64,17 @@ def is_active(self):
     return self.actif
 ```
 
+Le message affiché dépend de ce que la personne a prouvé. Si l'adresse est inconnue ou le mot
+de passe faux, le message reste générique (« adresse e-mail ou mot de passe incorrect ») : on ne
+révèle pas si un compte existe. Si le mot de passe est correct mais le compte désactivé, la
+personne est bien le titulaire : la page lui dit alors clairement que son compte a été
+désactivé, que ses données sont conservées, et lui propose de demander la réactivation. Le
+compte concerné est mémorisé dans la session signée, jamais le mot de passe, et la demande
+(`Utilisateur.demander_reactivation()`) n'est acceptée que dans cette session. Le test
+`test_connexion_signale_un_compte_desactive_au_titulaire` vérifie les deux messages.
+
+![Connexion d'un compte désactivé](../captures/10-connexion-compte-desactive.png)
+
 Les pages d'administration ajoutent un second niveau de contrôle. Le décorateur
 `administrateur_requis` vérifie que l'utilisateur connecté est un administrateur ; sinon, il
 renvoie une erreur 403 :
@@ -140,8 +151,10 @@ pour empêcher l'énumération des comptes.
 
 ## 5.5 Gestion des comptes par l'administrateur
 
-L'administrateur peut lister, filtrer, désactiver et supprimer les comptes depuis la page
-`/admin/comptes`.
+L'administrateur peut lister, filtrer, désactiver, réactiver et supprimer les comptes depuis la
+page `/admin/comptes`. La page signale les demandes de réactivation en attente, et la suppression
+passe par une boîte de confirmation qui détaille ce qui sera effacé (compte, évaluations, plans)
+et rappelle que l'action est définitive.
 
 ![Page d'administration](../captures/09-administration.png)
 
@@ -153,6 +166,12 @@ def desactiver_compte(self, compte):
     if compte.id == self.id:
         raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
     compte.actif = False
+    compte.demande_reactivation = None
+    db.session.commit()
+
+def reactiver_compte(self, compte):
+    compte.actif = True
+    compte.demande_reactivation = None
     db.session.commit()
 
 def supprimer_compte(self, compte):
@@ -205,3 +224,4 @@ chaque utilisateur demandée par le sujet. Tests : `tests/test_roles.py`.
 | Protection des données | `consulter_resultat()` vérifie `utilisateur_id` ; page 404 | `test_consulter_resultat_protege_les_donnees_de_chacun`, `test_resultats_d_un_autre_utilisateur_introuvables` |
 | Gestion des comptes | `Administrateur`, décorateur `administrateur_requis`, 403 | `test_administrateur.py`, `test_pages_admin.py` |
 | Séparation des rôles | `Administrateur.repondre_questionnaire()` refuse, pages de bien-être fermées (403) | `test_roles.py` |
+| Compte désactivé | message explicite seulement si le mot de passe est bon ; demande de réactivation liée à la session | `test_connexion_signale_un_compte_desactive_au_titulaire`, `test_demande_de_reactivation_depuis_la_page_de_connexion` |

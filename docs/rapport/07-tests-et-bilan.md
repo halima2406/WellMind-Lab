@@ -2,22 +2,22 @@
 
 ## 7.1 Les tests Pytest
 
-La suite compte **135 tests**, répartis en onze fichiers, un par classe du modèle ou par groupe
+La suite compte **140 tests**, répartis en onze fichiers, un par classe du modèle ou par groupe
 de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytest -q`.
 
 | Fichier | Tests | Ce qui est vérifié |
 |---|---|---|
 | `test_structure.py` | 2 | la page d'accueil répond, l'avertissement éducatif est présent |
-| `test_utilisateur.py` | 14 | création de compte, hachage, normalisation de l'e-mail, saisies refusées, connexion, déconnexion, compte désactivé, message identique que l'adresse existe ou non |
-| `test_questionnaire.py` | 6 | les cinq questions officielles, l'échelle de 0 à 5, validation des réponses (cas limites paramétrés) |
-| `test_evaluation.py` | 7 | score = 4 × somme, cinq réponses exigées, historique du plus récent au plus ancien, protection des données de chacun, suppression en cascade |
-| `test_lecture_score.py` | 3 | seuil OMS à 50, la lecture ne pose aucun diagnostic, affichage sur résultats et historique |
-| `test_service_llm.py` | 16 | plan de sept jours, secours toujours disponible, Ollama absent, réponse correcte, réponse inexploitable redemandée puis secours, autre langue écartée, tutoiement redemandé, contenu du prompt, erreur réseau, filtre médical (termes détectés, conseils de bien-être laissés passer) |
-| `test_pages.py` | 11 | pages réservées aux connectés, questionnaire complet et incomplet, résultats d'autrui introuvables (404), historique, courbe, rythme conseillé, lignes d'écoute, page ressources, bilan du plan |
+| `test_utilisateur.py` | 20 | création de compte, hachage, normalisation de l'e-mail, saisies refusées, connexion, déconnexion, compte désactivé, message identique que l'adresse existe ou non, titulaire prévenu de la désactivation, demande de réactivation |
+| `test_questionnaire.py` | 15 | les cinq questions officielles, l'échelle de 0 à 5, validation des réponses (cas limites paramétrés) |
+| `test_evaluation.py` | 10 | score = 4 × somme, cinq réponses exigées, historique du plus récent au plus ancien, protection des données de chacun, suppression en cascade |
+| `test_lecture_score.py` | 7 | seuil OMS à 50, la lecture ne pose aucun diagnostic, affichage sur résultats et historique |
+| `test_service_llm.py` | 31 | plan de sept jours, secours toujours disponible, Ollama absent, réponse correcte, réponse inexploitable redemandée puis secours, autre langue écartée, tutoiement redemandé, contenu du prompt, erreur réseau, filtre médical (termes détectés, conseils de bien-être laissés passer) |
+| `test_pages.py` | 13 | pages réservées aux connectés, questionnaire complet et incomplet, résultats d'autrui introuvables (404), historique, courbe, rythme conseillé, lignes d'écoute, page ressources, bilan du plan |
 | `test_plan_evaluation.py` | 13 | plan enregistré avec l'évaluation, régénération, score affiché avant le plan, plan généré à la demande, jours cochés, note personnelle, bilan du plan précédent, rappel calendrier |
-| `test_administrateur.py` | 8 | lister, filtrer, désactiver, supprimer, refus sur son propre compte, cascade |
-| `test_pages_admin.py` | 12 | accès (redirection, 403), filtres, actions, erreurs 404 |
-| `test_roles.py` | 4 | un administrateur ne répond pas au questionnaire, pages de bien-être fermées (403), menus distincts |
+| `test_administrateur.py` | 9 | lister, filtrer, désactiver, réactiver, supprimer, refus sur son propre compte, cascade |
+| `test_pages_admin.py` | 13 | accès (redirection, 403), filtres, actions, demande de réactivation affichée puis effacée, erreurs 404 |
+| `test_roles.py` | 7 | un administrateur ne répond pas au questionnaire, pages de bien-être fermées (403), menus distincts |
 
 Trois principes ont guidé l'écriture des tests :
 
@@ -49,7 +49,7 @@ la version livrée passe tous les tests, sans rien installer.
 | LLM local, plan sur sept jours | Qwen3-4B via Ollama, JSON strict, sept journées | partie 6 |
 | Réponse de secours | plan générique adapté au niveau du score, annoncé comme tel | partie 6.4 |
 | Aucune recommandation médicale | prompt, filtre, deux essais puis secours, avertissement sur chaque page | partie 6.5 |
-| Tests Pytest | 135 tests, intégration continue | partie 7.1 |
+| Tests Pytest | 140 tests, intégration continue | partie 7.1 |
 | GitHub et documentation | une branche par partie, pull requests, correspondance UML ↔ code | partie 4.7 |
 
 Toutes les exigences du sujet sont réalisées et testées.
@@ -58,6 +58,8 @@ Toutes les exigences du sujet sont réalisées et testées.
 
 Ces ajouts sont détaillés et justifiés, avec leurs sources, en annexe A. Ils ont tous été choisis
 pour être utiles à la personne qui utilise l'application, sans jamais franchir la limite médicale.
+Sur les diagrammes UML, ils portent le stéréotype «ajout», pour ne pas être confondus avec la
+modélisation du sujet.
 
 - **Score immédiat, plan généré en arrière-plan** : le modèle met dix à quinze secondes ; la
   personne voit son score tout de suite.
@@ -70,6 +72,13 @@ pour être utiles à la personne qui utilise l'application, sans jamais franchir
 - **Rythme conseillé de quatorze jours** et rappel à ajouter à son agenda (fichier `.ics`).
 - **Lignes d'écoute réelles** (vérifiées sur les sites officiels) proposées quand le score est faible.
 - **Séparation des rôles** : le compte administrateur ne porte aucune donnée de bien-être.
+- **Réactivation d'un compte** : l'administrateur peut lever une désactivation ; le titulaire d'un
+  compte désactivé est prévenu clairement à la connexion et peut demander sa réactivation depuis
+  l'application, sans e-mail.
+- **Page d'accueil avec démonstration** : les cinq questions du WHO-5 et le calcul du score en
+  direct, sans compte ni enregistrement, pour comprendre l'outil avant de s'inscrire.
+- **Gestion des comptes soignée** : recherche instantanée, compteurs, et confirmation détaillée
+  avant une suppression (ce qui sera effacé, caractère définitif).
 
 ## 7.5 Limites et perspectives
 
@@ -80,8 +89,10 @@ pour être utiles à la personne qui utilise l'application, sans jamais franchir
 - **La base SQLite** convient à un projet pédagogique. Grâce à SQLAlchemy, passer à PostgreSQL ne
   demande qu'une variable d'environnement.
 - **Perspectives** : export et suppression de ses propres données par l'utilisateur (droit d'accès
-  et d'effacement), accessibilité (navigation au clavier, lecteurs d'écran), et une étude de
-  l'intervalle entre deux questionnaires avec de vrais utilisateurs.
+  et d'effacement), accessibilité (navigation au clavier, lecteurs d'écran), une étude de
+  l'intervalle entre deux questionnaires avec de vrais utilisateurs, et, pour un déploiement réel,
+  une notification par e-mail des demandes de réactivation (écartée ici : elle exigerait un serveur
+  d'envoi).
 
 ## 7.6 Conclusion
 

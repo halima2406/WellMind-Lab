@@ -20,6 +20,8 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
 | Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py` | `/admin/comptes` |
+| *Ajout au-delà du sujet* : réactiver un compte désactivé, et demande de réactivation par le titulaire (message explicite à la connexion, demande datée visible par l'administrateur) | Réactiver un compte «ajout», Demander la réactivation de son compte «ajout» | `Administrateur.reactiver_compte()`, `Utilisateur.demande_reactivation`, `Utilisateur.demander_reactivation()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py`, `tests/test_utilisateur.py` | `/connexion`, `/admin/comptes` |
+| *Ajout au-delà du sujet* : page d'accueil avec démonstration du questionnaire (score calculé en direct, rien n'est enregistré) | — | gabarit `accueil.html` (calcul côté navigateur de 4 × somme) | `tests/test_structure.py` | `/` |
 | *Ajout au-delà du sujet* : lecture officielle OMS du score (sous 50, bien-être faible, orientation sans diagnostic) | Consulter ses résultats | `Evaluation.lecture_score()` | `tests/test_lecture_score.py` | `/resultats/<id>`, `/historique` |
 | *Ajout au-delà du sujet* : score affiché immédiatement, plan généré en arrière-plan | Générer l'explication et le plan 7 jours | route `/resultats/<id>/plan` (POST génère, GET interroge), `Evaluation.generer_plan()` | `tests/test_plan_evaluation.py` | `/resultats/<id>` |
 | *Ajout au-delà du sujet* : évolution du bien-être (courbe des scores, variation depuis l'évaluation précédente) | Consulter l'historique de ses évaluations | routes `historique` et `resultats` (calcul de la courbe et de la variation) | `tests/test_pages.py`, `tests/test_plan_evaluation.py` | `/historique`, `/resultats/<id>` |
@@ -33,6 +35,9 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | — | — |
+
+Sur les diagrammes, le stéréotype «ajout» marque les cas d'utilisation, attributs et méthodes
+ajoutés par l'équipe au-delà du sujet.
 
 Les colonnes *Test* et *Page* indiquent où chaque élément sera implémenté ; elles sont
 mises à jour quand la branche correspondante est fusionnée.

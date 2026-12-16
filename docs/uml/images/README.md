@@ -9,6 +9,9 @@ Exportées depuis StarUML (`docs/uml/WellMind-Lab.mdj`). À réexporter à chaqu
 | `cas-utilisation-administrateur.png` | Cas d'utilisation de l'administrateur |
 | `diagramme-de-classes.png` | Diagramme de classes (8 classes) |
 
+Sur chaque diagramme, le stéréotype «ajout» (et la note qui l'explique) marque ce que l'équipe a
+ajouté au-delà du sujet : cas d'utilisation, attributs, méthodes. Le reste modélise le cahier des charges.
+
 Commande d'export en une fois (macOS) :
 
 ```bash

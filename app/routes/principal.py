@@ -27,13 +27,19 @@ def plan_termine(evaluations):
 
 @bp.route("/")
 def accueil():
+    if current_user.is_authenticated and current_user.est_administrateur():
+        comptes = current_user.lister_comptes()
+        return render_template("accueil.html", evaluations=[], derniere=None, prochain=None, bilan=None,
+                               nb_comptes=len(comptes), nb_actifs=sum(1 for c in comptes if c.actif))
     evaluations = current_user.consulter_historique() if current_user.is_authenticated else []
     return render_template(
         "accueil.html",
+        evaluations=evaluations,
         derniere=evaluations[0] if evaluations else None,
         prochain=prochain_point(evaluations),
         bilan=plan_termine(evaluations),
         questions=WHO5.questions,
+        seuil=Evaluation.SEUIL_OMS,
     )
 
 

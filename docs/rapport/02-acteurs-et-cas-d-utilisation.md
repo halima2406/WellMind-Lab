@@ -11,7 +11,7 @@ cas d'utilisation, un par acteur principal.
 | Acteur | Rôle | Type |
 |---|---|---|
 | **Utilisateur** | Personne qui crée un compte, répond au questionnaire WHO-5, consulte son score, son plan et son historique. | principal |
-| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive ou supprime un compte. Il hérite de l'Utilisateur (généralisation). | principal |
+| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il hérite de l'Utilisateur (généralisation). | principal |
 | **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
 
 Le LLM est un acteur **secondaire** : il est dessiné à droite du système et relié uniquement au
@@ -43,6 +43,13 @@ n'est pas développé.
 | Consulter l'historique de ses évaluations | historique | `<<include>>` Se connecter |
 | Générer l'explication et le plan 7 jours | LLM | relié à l'acteur LLM ; `<<extend>>` Fournir la réponse de secours |
 | Fournir la réponse de secours | LLM indisponible | étend le cas précédent |
+| Demander la réactivation de son compte «ajout» | — (ajout de l'équipe) | depuis la page de connexion, compte désactivé et mot de passe vérifié |
+
+**Convention de lecture.** Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que
+l'équipe a ajouté au-delà du sujet (cas d'utilisation, attributs, méthodes) ; une note le
+rappelle sur chaque diagramme. Tout ce qui ne porte pas ce stéréotype modélise une exigence du
+sujet. Le prof distingue ainsi d'un coup d'œil la modélisation du cahier des charges et la
+valeur ajoutée du binôme (annexe A).
 
 Deux conventions UML structurent ce diagramme :
 
@@ -68,10 +75,12 @@ Deux conventions UML structurent ce diagramme :
 | Filtrer par compte actif | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
 | Filtrer par compte désactivé | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
 | Désactiver un compte | gestion des comptes | `<<include>>` Se connecter |
+| Réactiver un compte «ajout» | — (ajout de l'équipe) | `<<include>>` Se connecter |
 | Supprimer un compte | gestion des comptes | `<<include>>` Se connecter |
 
 Le sujet demande une « gestion des comptes » sans la détailler. Nous l'avons décomposée en
-quatre actions concrètes, chacune vérifiable : lister, filtrer, désactiver, supprimer. Les
+quatre actions concrètes, chacune vérifiable : lister, filtrer, désactiver, supprimer, auxquelles
+nous avons ajouté la réactivation (stéréotype «ajout», voir ci-dessous). Les
 filtres sont des extensions de la consultation (ils sont facultatifs), tandis que la connexion
 est incluse partout : aucune action d'administration n'est possible sans authentification, et
 le code refuse l'accès (erreur 403) à un utilisateur connecté qui n'est pas administrateur.
@@ -89,6 +98,14 @@ mais ne peut plus se connecter (`Utilisateur.se_connecter()` refuse un compte do
 `actif` est faux), alors que la suppression efface le compte et, par composition, toutes ses
 évaluations.
 
+**Réactiver un compte et demander sa réactivation («ajout»).** Une désactivation qui ne peut
+jamais être levée n'est qu'une suppression lente. Nous avons donc ajouté le cas symétrique,
+« Réactiver un compte », et, côté utilisateur, « Demander la réactivation de son compte » :
+quand le titulaire d'un compte désactivé se connecte avec le bon mot de passe, la page le lui
+dit clairement et lui propose un bouton ; la demande est datée et apparaît dans la gestion des
+comptes, à côté du bouton « Réactiver ». Tout reste dans l'application : aucun e-mail n'est
+nécessaire, ce qui est cohérent avec un projet qui tourne en local (annexe A, point 10).
+
 ## 2.5 Du diagramme au code
 
 Chaque cas d'utilisation correspond à une méthode d'une classe et à une page de l'application.
@@ -104,3 +121,5 @@ Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'e
 | Consulter ses résultats | `Utilisateur.consulter_resultat()` | `/resultats/<id>` |
 | Consulter l'historique | `Utilisateur.consulter_historique()` | `/historique` |
 | Gestion des comptes | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `/admin/comptes` |
+| Réactiver un compte «ajout» | `Administrateur.reactiver_compte()` | `/admin/comptes` |
+| Demander la réactivation de son compte «ajout» | `Utilisateur.demander_reactivation()` | `/connexion` |

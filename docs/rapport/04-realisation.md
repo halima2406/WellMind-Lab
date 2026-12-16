@@ -149,10 +149,13 @@ python run.py
 ```
 
 Puis ouvrir http://127.0.0.1:5000. La base `wellmind.db` est créée au premier lancement.
-Parcours complet : créer un compte (capture 02), se connecter (03), répondre au questionnaire
-(05), lire le score et le plan (07), retrouver ses évaluations dans l'historique (08). Un
-administrateur, lui, arrive sur la gestion des comptes (09). Captures réalisées le 15 et le
-16 décembre avec un compte fictif et un plan réellement produit par `qwen3:4b`.
+Parcours complet : découvrir l'application sur l'accueil (capture 01, avec une démonstration
+du questionnaire dont le score se calcule en direct, sans rien enregistrer), créer un compte (02),
+se connecter (03), répondre au questionnaire (05), lire le score et le plan (07), retrouver ses
+évaluations dans l'historique (08). Un administrateur, lui, arrive sur la gestion des comptes
+(09) ; le titulaire d'un compte désactivé est prévenu à la connexion et peut demander sa
+réactivation (10). Captures réalisées le 15 et le 16 décembre avec un compte fictif et un plan
+réellement produit par `qwen3:4b`.
 
 ![Accueil](../captures/01-accueil.png)
 
@@ -166,6 +169,8 @@ administrateur, lui, arrive sur la gestion des comptes (09). Captures réalisée
 
 ![Administration : gestion des comptes](../captures/09-administration.png)
 
+![Connexion d'un compte désactivé : demande de réactivation](../captures/10-connexion-compte-desactive.png)
+
 Pour créer le premier administrateur, une commande dédiée est fournie, `flask creer-admin`
 (voir le README) : il n'existe aucun moyen de devenir administrateur depuis le site.
 
@@ -175,7 +180,7 @@ Pour créer le premier administrateur, une commande dédiée est fournie, `flask
 python -m pytest -q
 ```
 
-Au 16 décembre : 135 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
+Au 16 décembre : 140 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
 mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
 soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
 `.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull

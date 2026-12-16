@@ -80,6 +80,22 @@ def test_desactiver_un_compte_par_post(client):
     assert db.session.get(Utilisateur, utilisateur.id).actif is False
 
 
+def test_reactiver_un_compte_par_post(client):
+    creer_admin(client)
+    utilisateur = creer_utilisateur()
+    utilisateur.actif = False
+    db.session.commit()
+    utilisateur.demander_reactivation()
+    html = client.get("/admin/comptes?etat=inactifs").get_data(as_text=True)
+    assert "Réactiver" in html and "Réactivation demandée" in html and "1 demande de réactivation" in html
+    reponse = client.post(f"/admin/comptes/{utilisateur.id}/reactiver", follow_redirects=True)
+    html = reponse.get_data(as_text=True)
+    assert "réactivé" in html
+    compte = db.session.get(Utilisateur, utilisateur.id)
+    assert compte.actif is True and compte.demande_reactivation is None
+    assert "Réactiver" not in html and "demande de réactivation" not in html
+
+
 def test_supprimer_un_compte_par_post(client):
     creer_admin(client)
     utilisateur = creer_utilisateur()

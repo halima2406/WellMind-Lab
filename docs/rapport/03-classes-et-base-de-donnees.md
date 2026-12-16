@@ -22,16 +22,21 @@ peut ainsi vérifier la correspondance ligne à ligne.
 
 ### Attributs et méthodes
 
-**Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `/is_active`
+Sur le diagramme, le stéréotype **«ajout»** marque les attributs et méthodes ajoutés par
+l'équipe au-delà du sujet (annexe A) ; les autres membres réalisent le cahier des charges.
+
+**Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`,
+`demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `/is_active`
 (dérivé, exigé par Flask-Login).
 Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique), `definir_mot_de_passe(mot_de_passe)`,
 `verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`, `se_deconnecter()`,
-`est_administrateur()`, `repondre_questionnaire(valeurs, commentaire)`, `consulter_resultat(id_evaluation)`,
-`consulter_historique()`.
+`demander_reactivation()` («ajout»), `est_administrateur()`, `repondre_questionnaire(valeurs, commentaire)`,
+`consulter_resultat(id_evaluation)`, `consulter_historique()`.
 
 **Administrateur** (hérite d'Utilisateur) : `est_administrateur()` redéfinie (vrai),
-`repondre_questionnaire(valeurs, commentaire)` redéfinie (refuse : un administrateur ne porte
-aucune donnée de bien-être), `lister_comptes(actif)`, `desactiver_compte(compte)`, `supprimer_compte(compte)`.
+`repondre_questionnaire(valeurs, commentaire)` redéfinie («ajout» : refuse, un administrateur ne porte
+aucune donnée de bien-être), `lister_comptes(actif)`, `desactiver_compte(compte)`,
+`reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`.
 
 **Questionnaire** : `nom`, `consigne` ; `valider_reponses(valeurs)`, `question(numero)`.
 **Question** : `numero`, `libelle`.
@@ -183,7 +188,7 @@ lancement. Elle comporte quatre tables, dérivées directement des classes persi
 
 | Table | Colonnes | Clés |
 |---|---|---|
-| `utilisateur` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `type` | `id` primaire ; `email` unique |
+| `utilisateur` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `demande_reactivation`, `type` | `id` primaire ; `email` unique |
 | `evaluation` | `id`, `date`, `score`, `commentaire`, `utilisateur_id` | `utilisateur_id` → `utilisateur.id` |
 | `reponse` | `id`, `valeur`, `numero_question`, `evaluation_id` | `evaluation_id` → `evaluation.id` |
 | `plan_bien_etre` | `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `evaluation_id` | `evaluation_id` → `evaluation.id`, unique |
@@ -218,4 +223,4 @@ classes existe des deux côtés, avec le même nom et les mêmes paramètres. Le
 (`/is_active`, `/question`, `/liste_jours`, `/liste_jours_realises`) sont des propriétés Python
 calculées, les méthodes soulignées (`creer_compte`, `nettoyer_commentaire`, `depuis_config`) sont
 des méthodes de classe ou statiques. À chaque ajout de fonctionnalité, le diagramme a été mis à
-jour dans le même commit que le code.
+jour dans le même commit que le code, et le membre ajouté y porte le stéréotype «ajout».

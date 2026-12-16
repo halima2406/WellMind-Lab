@@ -60,6 +60,16 @@ def test_desactiver_son_propre_compte_refuse(app):
         admin.desactiver_compte(admin)
 
 
+# -------------------------------------------------------- reactiver_compte
+def test_reactiver_un_compte_desactive(app):
+    admin = creer_admin()
+    utilisateur = creer_utilisateur()
+    admin.desactiver_compte(utilisateur)
+    admin.reactiver_compte(utilisateur)
+    assert utilisateur.actif is True
+    assert utilisateur.verifier_mot_de_passe("motdepasse123")  # ses données et son mot de passe sont intacts
+
+
 # -------------------------------------------------------- supprimer_compte
 def test_supprimer_un_compte(app):
     admin = creer_admin()
