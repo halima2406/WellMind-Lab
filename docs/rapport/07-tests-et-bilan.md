@@ -1,0 +1,91 @@
+# 7. Tests, bilan et perspectives
+
+## 7.1 Les tests Pytest
+
+La suite compte **135 tests**, répartis en onze fichiers, un par classe du modèle ou par groupe
+de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytest -q`.
+
+| Fichier | Tests | Ce qui est vérifié |
+|---|---|---|
+| `test_structure.py` | 2 | la page d'accueil répond, l'avertissement éducatif est présent |
+| `test_utilisateur.py` | 14 | création de compte, hachage, normalisation de l'e-mail, saisies refusées, connexion, déconnexion, compte désactivé, message identique que l'adresse existe ou non |
+| `test_questionnaire.py` | 6 | les cinq questions officielles, l'échelle de 0 à 5, validation des réponses (cas limites paramétrés) |
+| `test_evaluation.py` | 7 | score = 4 × somme, cinq réponses exigées, historique du plus récent au plus ancien, protection des données de chacun, suppression en cascade |
+| `test_lecture_score.py` | 3 | seuil OMS à 50, la lecture ne pose aucun diagnostic, affichage sur résultats et historique |
+| `test_service_llm.py` | 16 | plan de sept jours, secours toujours disponible, Ollama absent, réponse correcte, réponse inexploitable redemandée puis secours, autre langue écartée, tutoiement redemandé, contenu du prompt, erreur réseau, filtre médical (termes détectés, conseils de bien-être laissés passer) |
+| `test_pages.py` | 11 | pages réservées aux connectés, questionnaire complet et incomplet, résultats d'autrui introuvables (404), historique, courbe, rythme conseillé, lignes d'écoute, page ressources, bilan du plan |
+| `test_plan_evaluation.py` | 13 | plan enregistré avec l'évaluation, régénération, score affiché avant le plan, plan généré à la demande, jours cochés, note personnelle, bilan du plan précédent, rappel calendrier |
+| `test_administrateur.py` | 8 | lister, filtrer, désactiver, supprimer, refus sur son propre compte, cascade |
+| `test_pages_admin.py` | 12 | accès (redirection, 403), filtres, actions, erreurs 404 |
+| `test_roles.py` | 4 | un administrateur ne répond pas au questionnaire, pages de bien-être fermées (403), menus distincts |
+
+Trois principes ont guidé l'écriture des tests :
+
+- **Le LLM n'est jamais appelé pendant les tests.** `TestConfig` pointe Ollama vers un port fermé,
+  ce qui exerce la réponse de secours ; le dialogue avec le modèle est testé avec un faux service
+  (`ServiceFactice`) qui renvoie des réponses choisies : JSON correct, JSON cassé, texte en chinois,
+  texte qui tutoie, texte médical.
+- **Chaque règle de sécurité a son test**, y compris les cas négatifs : un utilisateur qui demande
+  l'évaluation d'un autre, un administrateur qui tente de se supprimer, un visiteur qui ouvre une
+  page protégée.
+- **Les tests partent avec la fonctionnalité**, dans la même branche et la même pull request.
+
+## 7.2 Intégration continue
+
+Le fichier `.github/workflows/tests.yml` lance `pytest -q` sur GitHub Actions à chaque push et à
+chaque pull request, sous Python 3.12. Un correcteur peut ainsi vérifier sur la page du dépôt que
+la version livrée passe tous les tests, sans rien installer.
+
+## 7.3 Bilan par rapport au cahier des charges
+
+| Exigence du sujet | Réalisation | Où le vérifier |
+|---|---|---|
+| Diagrammes UML avant le code | contexte, deux diagrammes de cas d'utilisation, diagramme de classes (StarUML) | `docs/uml/`, parties 2 et 3 |
+| Application Flask orientée objet | huit classes du diagramme = huit classes Python, routes sans logique métier | `app/models/`, `app/services/` |
+| Pages demandées | inscription, connexion, questionnaire, résultats, historique, plus administration et ressources | captures en partie 4 |
+| Base relationnelle | SQLite via SQLAlchemy, quatre tables, cascades | partie 3.2 |
+| Sécurité | PBKDF2-SHA256, Flask-Login, validation côté serveur, données par utilisateur, 403 pour les rôles | partie 5 |
+| WHO-5 officiel et score | cinq questions mot pour mot, score = 4 × somme, seuil OMS à 50 | partie 3, `test_evaluation.py` |
+| LLM local, plan sur sept jours | Qwen3-4B via Ollama, JSON strict, sept journées | partie 6 |
+| Réponse de secours | plan générique adapté au niveau du score, annoncé comme tel | partie 6.4 |
+| Aucune recommandation médicale | prompt, filtre, deux essais puis secours, avertissement sur chaque page | partie 6.5 |
+| Tests Pytest | 135 tests, intégration continue | partie 7.1 |
+| GitHub et documentation | une branche par partie, pull requests, correspondance UML ↔ code | partie 4.7 |
+
+Toutes les exigences du sujet sont réalisées et testées.
+
+## 7.4 Ce que nous avons ajouté au-delà du sujet
+
+Ces ajouts sont détaillés et justifiés, avec leurs sources, en annexe A. Ils ont tous été choisis
+pour être utiles à la personne qui utilise l'application, sans jamais franchir la limite médicale.
+
+- **Score immédiat, plan généré en arrière-plan** : le modèle met dix à quinze secondes ; la
+  personne voit son score tout de suite.
+- **Note personnelle** (300 caractères) transmise au modèle comme une information, jamais comme une
+  consigne, pour un plan adapté à sa situation.
+- **Suivi du plan** : chaque journée peut être cochée ; le taux de réalisation est affiché, et un
+  bilan de fin de plan apparaît à l'évaluation suivante.
+- **Courbe d'évolution** dans l'historique, avec le seuil de l'OMS et la règle des 10 points des
+  auteurs du WHO-5 pour qualifier un écart.
+- **Rythme conseillé de quatorze jours** et rappel à ajouter à son agenda (fichier `.ics`).
+- **Lignes d'écoute réelles** (vérifiées sur les sites officiels) proposées quand le score est faible.
+- **Séparation des rôles** : le compte administrateur ne porte aucune donnée de bien-être.
+
+## 7.5 Limites et perspectives
+
+- **Le filtre médical** est une expression régulière : une première barrière adaptée au cadre du
+  TP, pas un classificateur. Un déploiement réel demanderait un second modèle de vérification.
+- **Le temps de génération** dépend de la machine : dix à quinze secondes sur un ordinateur
+  portable. La génération en arrière-plan le rend supportable, un serveur dédié le réduirait.
+- **La base SQLite** convient à un projet pédagogique. Grâce à SQLAlchemy, passer à PostgreSQL ne
+  demande qu'une variable d'environnement.
+- **Perspectives** : export et suppression de ses propres données par l'utilisateur (droit d'accès
+  et d'effacement), accessibilité (navigation au clavier, lecteurs d'écran), et une étude de
+  l'intervalle entre deux questionnaires avec de vrais utilisateurs.
+
+## 7.6 Conclusion
+
+Le projet a été mené dans l'ordre demandé : modélisation, puis code, puis tests, le tout livré sur
+GitHub avec une branche par partie. Le résultat est une application complète, dont chaque classe
+du diagramme se retrouve dans le code, dont chaque exigence du sujet est couverte par un test, et
+qui reste à sa place : un outil éducatif de bien-être, jamais un outil médical.
