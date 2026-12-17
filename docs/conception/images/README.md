@@ -4,7 +4,7 @@ Exportées depuis StarUML (`docs/conception/WellMind-Lab.mdj`). À réexporter �
 
 | Fichier | Diagramme |
 |---|---|
-| `contexte.png` | Diagramme de contexte : les trois acteurs autour du système |
+| `contexte.png` | Diagramme de contexte : les trois acteurs autour du système, les cas d'utilisation principaux, l'inclusion du cas « Générer l'explication et le plan 7 jours » confié au LLM |
 | `cas-utilisation-utilisateur.png` | Cas d'utilisation de l'utilisateur, avec le LLM en acteur secondaire |
 | `cas-utilisation-administrateur.png` | Cas d'utilisation de l'administrateur |
 | `diagramme-de-classes.png` | Diagramme de classes (9 classes dont `Compte` abstraite, identique au code : `tests/test_conformite_uml.py`) |

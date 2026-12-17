@@ -23,11 +23,16 @@ comme un utilisateur.
 
 ![Diagramme de contexte](../conception/images/contexte.png)
 
-Le diagramme de contexte situe le système WellMind-Lab entre ses trois acteurs. L'Utilisateur
-et l'Administrateur sont à gauche : ils utilisent le système. Le LLM est à droite : le système
-dépend de lui pour une seule fonctionnalité. Ce diagramme répond à la première exigence du
-sujet (représenter les acteurs et le système) et fixe le périmètre : tout ce qui n'y figure pas
-n'est pas développé.
+Le diagramme de contexte situe le système WellMind-Lab (le cadre) entre ses trois acteurs et
+n'en retient que les cas d'utilisation principaux, ceux que le cahier des charges nomme.
+L'Utilisateur, à gauche, crée un compte, se connecte, répond au questionnaire WHO-5, consulte
+ses résultats et l'historique de ses évaluations. L'Administrateur, en bas à gauche, se connecte
+et consulte la liste des comptes. Le LLM, à droite, est relié au seul cas « Générer
+l'explication et le plan 7 jours », que « Répondre au questionnaire WHO-5 » inclut
+(«include») : répondre au questionnaire déclenche toujours la génération. Le point d'extension
+« LLM indisponible » de ce cas annonce la réponse de secours, détaillée sur le diagramme de
+l'Utilisateur (2.3). Ce diagramme répond à la première exigence du sujet (représenter les
+acteurs et le système) et fixe le périmètre : tout ce qui n'y figure pas n'est pas développé.
 
 ## 2.3 Cas d'utilisation de l'Utilisateur
 

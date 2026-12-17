@@ -9,7 +9,7 @@ sur la branche [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rappo
 | Fichier | Contenu |
 |---|---|
 | `WellMind-Lab.mdj` | le modèle complet, à ouvrir avec [StarUML](https://staruml.io) (diagramme de contexte, deux diagrammes de cas d'utilisation, diagramme de classes) |
-| `images/contexte.png` | diagramme de contexte : les trois acteurs autour du système |
+| `images/contexte.png` | diagramme de contexte : les trois acteurs autour du système, les cas d'utilisation principaux et l'inclusion du cas « Générer l'explication et le plan 7 jours » confié au LLM |
 | `images/cas-utilisation-utilisateur.png` | cas d'utilisation de l'utilisateur et du LLM |
 | `images/cas-utilisation-administrateur.png` | cas d'utilisation de l'administrateur |
 | `images/diagramme-de-classes.png` | diagramme de classes : attributs, méthodes, relations |
