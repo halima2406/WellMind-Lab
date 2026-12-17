@@ -190,6 +190,11 @@ WHO5 = Questionnaire()
 | `Evaluation` ⇢ `ServiceLLM` (dépendance) | l'évaluation utilise le service pour produire son plan | `generer_plan(service)` reçoit le service en paramètre |
 | `ServiceLLM` ⇢ `PlanBienEtre` (dépendance) | le service fabrique des plans | `generer_plan()` et `reponse_de_secours()` retournent un `PlanBienEtre` |
 
+Seules ces deux dépendances sont dessinées, parce qu'elles expliquent le lien avec le LLM. La règle UML
+ne demande pas de tracer toutes les dépendances : `Utilisateur`, `Evaluation` et `Reponse` consultent aussi le
+questionnaire officiel `WHO5` (validation des cinq valeurs, bornes, numéro de question) sans le posséder, et
+ces usages ne sont pas représentés pour garder le diagramme lisible.
+
 Les **compositions** (losange plein) ont été préférées aux agrégations parce que le sujet exige
 la protection des données de chaque utilisateur : supprimer un compte doit effacer tout ce qui
 lui appartient. La règle est portée par le modèle (cascade) et vérifiée par un test
@@ -238,7 +243,7 @@ Choix de conception :
 
 ## 3.3 Vérification de la correspondance
 
-Le test `tests/test_conformite_uml.py` (treize vérifications) lit le fichier StarUML et le compare
+Le test `tests/test_conformite_uml.py` (quinze vérifications) lit le fichier StarUML et le compare
 aux classes Python : mêmes neuf classes, mêmes attributs (colonnes, constantes, propriétés), mêmes
 méthodes avec les mêmes paramètres, rôles d'association présents dans le code, héritages
 `Utilisateur` → `Compte` et `Administrateur` → `Compte` (et aucun autre), stéréotype «ajout» sur les membres ajoutés. Il échoue dès qu'un

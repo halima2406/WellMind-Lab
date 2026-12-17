@@ -1,5 +1,6 @@
 """Le diagramme de classes (StarUML) et le code Python décrivent la même chose : mêmes classes, mêmes
-attributs, mêmes méthodes avec les mêmes paramètres, mêmes rôles d'association. Le test lit le fichier
+attributs, mêmes méthodes avec les mêmes paramètres et les mêmes valeurs par défaut, mêmes rôles d'association,
+mêmes dépendances. Le test lit le fichier
 docs/uml/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/."""
 import inspect
 import json
@@ -44,6 +45,16 @@ def parametres_uml(operation):
     return [p["name"] for p in operation.get("parameters", []) if p.get("direction") != "return"]
 
 
+def defauts_uml(operation):
+    """Valeurs par défaut des paramètres, telles qu'écrites sur le diagramme (« None », « True »…)."""
+    return {p["name"]: p["defaultValue"] for p in operation.get("parameters", [])
+            if p.get("direction") != "return" and p.get("defaultValue") not in (None, "")}
+
+
+def defauts_python(signature):
+    return {nom: repr(p.default) for nom, p in signature.parameters.items() if p.default is not inspect.Parameter.empty}
+
+
 def exemple(classe):
     """Une instance des classes construites en mémoire (leurs attributs sont posés dans __init__)."""
     return {"Question": lambda: Question(1, "libellé"), "Questionnaire": Questionnaire, "ServiceLLM": ServiceLLM}[
@@ -71,7 +82,7 @@ def membres_python(classe):
     if not hasattr(classe, "__table__"):  # classes en mémoire : attributs posés dans __init__
         attributs |= set(vars(exemple(classe)))
     noms_params = {nom: [p for p in sig.parameters if p not in ("self", "cls")] for nom, sig in methodes.items()}
-    return attributs, noms_params
+    return attributs, noms_params, {nom: defauts_python(sig) for nom, sig in methodes.items()}
 
 
 def test_les_neuf_classes_du_diagramme_sont_les_classes_python():
@@ -83,13 +94,16 @@ def test_attributs_et_methodes_identiques(nom):
     uml = CLASSES_UML[nom]
     attributs_uml = {a["name"] for a in uml.get("attributes", [])}
     operations_uml = {o["name"]: parametres_uml(o) for o in uml.get("operations", [])}
-    attributs_py, methodes_py = membres_python(CLASSES_PYTHON[nom])
+    attributs_py, methodes_py, defauts_py = membres_python(CLASSES_PYTHON[nom])
     attributs_py.discard("questions")  # Questionnaire.questions : composition Questionnaire ◆— Question (rôle), pas un attribut
 
     assert attributs_uml == attributs_py, f"{nom} : attributs UML {sorted(attributs_uml)} ≠ code {sorted(attributs_py)}"
     assert set(operations_uml) == set(methodes_py), f"{nom} : méthodes UML {sorted(operations_uml)} ≠ code {sorted(methodes_py)}"
     for methode, params in operations_uml.items():
         assert params == methodes_py[methode], f"{nom}.{methode} : paramètres UML {params} ≠ code {methodes_py[methode]}"
+    for operation in uml.get("operations", []):
+        attendu = defauts_py[operation["name"]]
+        assert defauts_uml(operation) == attendu, f"{nom}.{operation['name']} : défauts UML ≠ code {attendu}"
 
 
 def test_les_roles_d_association_sont_des_attributs_de_relation():
@@ -105,6 +119,34 @@ def test_les_roles_d_association_sont_des_attributs_de_relation():
                 classe = CLASSES_PYTHON[porteuse["name"]]
                 cible = classe if hasattr(classe, "__table__") else exemple(classe)
                 assert hasattr(cible, bout["name"]), f"{porteuse['name']}.{bout['name']} manque dans le code"
+
+
+# Comment chaque classe cible d'une dépendance apparaît dans le code de la classe source.
+NOMS_DANS_LE_CODE = {"ServiceLLM": ("service",), "PlanBienEtre": ("PlanBienEtre",)}
+
+
+def test_les_dependances_dessinees_sont_des_usages_reels():
+    """Règle UML : on ne dessine pas toutes les dépendances, mais chaque flèche «use» ou «create» dessinée
+    doit correspondre à un usage réel dans le code de la classe source (paramètre, objet créé)."""
+    dependances = {(INDEX[e["source"]["$ref"]]["name"], INDEX[e["target"]["$ref"]]["name"])
+                   for e in INDEX.values() if e.get("_type") == "UMLDependency"
+                   and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"}
+    assert dependances == {("Evaluation", "ServiceLLM"), ("ServiceLLM", "PlanBienEtre")}
+    for source, cible in dependances:
+        code = inspect.getsource(CLASSES_PYTHON[source])
+        assert any(nom in code for nom in NOMS_DANS_LE_CODE[cible]), f"{source} n'utilise pas {cible} dans le code"
+
+
+def test_chaque_element_du_modele_est_unique():
+    """Un acteur, un cas d'utilisation ou une classe n'existe qu'une fois dans le modèle, même s'il
+    apparaît sur plusieurs diagrammes."""
+    vus = {}
+    for e in INDEX.values():
+        if e.get("_type") in ("UMLClass", "UMLActor", "UMLUseCase"):
+            cle = (e["_type"], e["name"])
+            assert cle not in vus, f"{cle} est défini deux fois dans le modèle"
+            vus[cle] = e
+    assert all(d.get("ownedViews") for d in INDEX.values() if d.get("_type", "").endswith("Diagram")), "diagramme vide"
 
 
 def test_les_generalisations_sont_des_heritages_python():

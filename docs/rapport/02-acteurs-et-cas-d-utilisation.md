@@ -11,7 +11,7 @@ cas d'utilisation, un par acteur principal.
 | Acteur | Rôle | Type |
 |---|---|---|
 | **Utilisateur** | Personne qui crée un compte, répond au questionnaire WHO-5, consulte son score, son plan et son historique. | principal |
-| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il n'est **pas** un utilisateur : les deux acteurs partagent seulement un compte de connexion (classe `Compte`, partie 3). | principal |
+| **Administrateur** | Personne chargée de la gestion des comptes : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il n'est **pas** un utilisateur : les deux acteurs partagent seulement un compte de connexion (classe `Compte`, partie 3). | principal |
 | **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
 
 Le LLM est un acteur **secondaire** : il est dessiné à droite du système et relié uniquement au
