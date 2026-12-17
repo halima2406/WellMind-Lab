@@ -35,8 +35,11 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def variables_globales():
-        """La date et l'heure courantes (UTC, comme les évaluations) pour tous les gabarits."""
-        return {"now": datetime.now(timezone.utc).replace(tzinfo=None)}
+        """Pour tous les gabarits : la date courante (UTC, comme les évaluations) et le test de rôle."""
+        from app.models import Administrateur
+
+        return {"now": datetime.now(timezone.utc).replace(tzinfo=None),
+                "est_administrateur": lambda compte: isinstance(compte, Administrateur)}
 
     with app.app_context():
         db.create_all()

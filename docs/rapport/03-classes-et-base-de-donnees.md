@@ -26,19 +26,20 @@ peut ainsi vérifier la correspondance ligne à ligne.
 Sur le diagramme, le stéréotype **«ajout»** marque les attributs et méthodes ajoutés par
 l'équipe au-delà du sujet (annexe A) ; les autres membres réalisent le cahier des charges.
 
-**Compte** (abstraite, en italique sur le diagramme) : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`,
-`actif`, `demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `type`
-(discriminant de l'héritage), `/is_active` (dérivé, exigé par Flask-Login).
-Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique, crée un compte de la classe appelante),
-`definir_mot_de_passe(mot_de_passe)`, `verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`,
-`se_deconnecter()`, `demander_reactivation()` («ajout»), `est_administrateur()` (faux par défaut).
+**Compte** (abstraite, en italique sur le diagramme) : uniquement ce que les deux rôles partagent.
+Attributs `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `type` (discriminant de l'héritage),
+`/is_active` (dérivé, exigé par Flask-Login). Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)`
+(statique, crée un compte de la classe appelante), `definir_mot_de_passe(mot_de_passe)`,
+`verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`, `se_deconnecter()`.
 
-**Utilisateur** (hérite de Compte) : `repondre_questionnaire(valeurs, commentaire)`,
+**Utilisateur** (hérite de Compte) : `demande_reactivation` («ajout», date de la demande de réactivation, vide
+sinon) ; `demander_reactivation()` («ajout»), `repondre_questionnaire(valeurs, commentaire)`,
 `consulter_resultat(id_evaluation)`, `consulter_historique()`, et la composition `evaluations`.
 
-**Administrateur** (hérite de Compte) : `est_administrateur()` redéfinie (vrai), `lister_comptes(actif)`,
-`desactiver_compte(compte)`, `reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`. Il n'hérite
-d'aucune méthode de bien-être : un administrateur n'est pas un utilisateur.
+**Administrateur** (hérite de Compte) : `lister_comptes(actif)`, `desactiver_compte(compte)`,
+`reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`. Il n'hérite d'aucune méthode de bien-être
+et ne demande pas de réactivation : un administrateur n'est pas un utilisateur. Le rôle d'un compte se lit
+par sa classe (`isinstance(compte, Administrateur)`), il n'y a pas de méthode « est administrateur » dans le parent.
 
 **Questionnaire** : `nom`, `consigne`, constantes `NB_QUESTIONS = 5`, `VALEUR_MIN = 0`, `VALEUR_MAX = 5`,
 `ECHELLE` (les six libellés officiels) ; `valider_reponses(valeurs)`, `question(numero)`.
@@ -117,15 +118,16 @@ class Compte(UserMixin, db.Model):
     __mapper_args__ = {"polymorphic_on": type}
 
     def se_connecter(self, mot_de_passe): ...
-    def est_administrateur(self):
-        return False
+    def se_deconnecter(self): ...
 
 
 # app/models/utilisateur.py
 class Utilisateur(Compte):
     __mapper_args__ = {"polymorphic_identity": "utilisateur"}
+    demande_reactivation = db.Column(db.DateTime, nullable=True)
     evaluations = db.relationship("Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", ...)
 
+    def demander_reactivation(self): ...
     def repondre_questionnaire(self, valeurs, commentaire=None): ...
     def consulter_resultat(self, id_evaluation): ...
     def consulter_historique(self): ...
@@ -133,9 +135,6 @@ class Utilisateur(Compte):
 
 class Administrateur(Compte):
     __mapper_args__ = {"polymorphic_identity": "administrateur"}
-
-    def est_administrateur(self):
-        return True
 
     def lister_comptes(self, actif=None): ...
     def desactiver_compte(self, compte): ...
@@ -211,7 +210,7 @@ lancement. Elle comporte quatre tables, dérivées directement des classes persi
 
 | Table | Colonnes | Clés |
 |---|---|---|
-| `compte` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `demande_reactivation`, `type` | `id` primaire ; `email` unique |
+| `compte` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `type`, `demande_reactivation` (renseignée pour les utilisateurs seulement) | `id` primaire ; `email` unique |
 | `evaluation` | `id`, `date`, `score`, `commentaire`, `utilisateur_id` | `utilisateur_id` → `compte.id` |
 | `reponse` | `id`, `valeur`, `numero_question`, `evaluation_id` | `evaluation_id` → `evaluation.id` |
 | `plan_bien_etre` | `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `evaluation_id` | `evaluation_id` → `evaluation.id`, unique |

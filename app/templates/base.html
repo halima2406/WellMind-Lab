@@ -17,7 +17,7 @@
     <nav aria-label="Navigation principale">
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('principal.accueil') }}">Accueil</a>
-        {% if current_user.est_administrateur() %}
+        {% if est_administrateur(current_user) %}
         <a href="{{ url_for('admin.comptes') }}">Administration</a>
         {% else %}
         <a href="{{ url_for('questionnaire.questionnaire') }}">Questionnaire</a>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}Accueil · WellMind-Lab{% endblock %}
 {% block contenu %}
-{% set admin = current_user.is_authenticated and current_user.est_administrateur() %}
+{% set admin = est_administrateur(current_user) %}
 {% set connecte = current_user.is_authenticated and not admin %}
 <section class="accueil{% if not current_user.is_authenticated %} accueil-visiteur{% endif %}">
 

@@ -57,10 +57,14 @@ def connexion():
         compte = Compte.query.filter_by(email=email).first()
         mot_de_passe = request.form.get("mot_de_passe")
         if compte is not None and not compte.actif and compte.verifier_mot_de_passe(mot_de_passe):
-            # Le mot de passe est bon : la personne est bien titulaire du compte. On lui dit qu'il est désactivé et on
-            # lui permet de demander sa réactivation (le compte est mémorisé dans la session signée, pas le mot de passe).
-            session["reactivation_pour"] = compte.id
-            return render_template("connexion.html", saisie=request.form, compte_desactive=compte), 403
+            # Le mot de passe est bon : la personne est bien titulaire du compte. On lui dit qu'il est désactivé.
+            # Seul un utilisateur peut demander sa réactivation (le compte est mémorisé dans la session signée,
+            # jamais le mot de passe) ; un administrateur désactivé s'adresse à un autre administrateur.
+            peut_demander = isinstance(compte, Utilisateur)
+            if peut_demander:
+                session["reactivation_pour"] = compte.id
+            return render_template("connexion.html", saisie=request.form, compte_desactive=compte,
+                                   peut_demander=peut_demander), 403
         session.pop("reactivation_pour", None)
         # Sinon, même message dans tous les cas : on ne révèle pas si l'adresse existe.
         if compte is None or not compte.se_connecter(mot_de_passe):
@@ -74,12 +78,13 @@ def connexion():
 @bp.route("/connexion/demander-reactivation", methods=["POST"])
 def demander_reactivation():
     """Le titulaire d'un compte désactivé (mot de passe vérifié juste avant) demande sa réactivation."""
-    compte = db.session.get(Compte, session.get("reactivation_pour", 0))
-    if compte is None or compte.actif:
+    utilisateur = db.session.get(Utilisateur, session.get("reactivation_pour", 0))
+    if utilisateur is None or utilisateur.actif:
         session.pop("reactivation_pour", None)
         return redirect(url_for("auth.connexion"))
-    compte.demander_reactivation()
-    return render_template("connexion.html", saisie={"email": compte.email}, compte_desactive=compte), 403
+    utilisateur.demander_reactivation()
+    return render_template("connexion.html", saisie={"email": utilisateur.email}, compte_desactive=utilisateur,
+                           peut_demander=True), 403
 
 
 @bp.route("/deconnexion", methods=["POST"])

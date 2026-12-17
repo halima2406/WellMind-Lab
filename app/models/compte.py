@@ -1,6 +1,5 @@
-"""Classe Compte : ce que partagent un utilisateur et un administrateur (identité, mot de passe, session, état)."""
+"""Classe Compte : uniquement ce que partagent un utilisateur et un administrateur (identité, mot de passe, session, état)."""
 import re
-from datetime import datetime, timezone
 
 from flask import session
 from flask_login import UserMixin, login_user, logout_user
@@ -28,7 +27,6 @@ class Compte(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     mot_de_passe_hash = db.Column(db.String(255), nullable=False)
     actif = db.Column(db.Boolean, nullable=False, default=True)
-    demande_reactivation = db.Column(db.DateTime, nullable=True)  # date de la demande de réactivation, si le compte est désactivé
     type = db.Column(db.String(20), nullable=False)  # discriminant de l'héritage (utilisateur / administrateur)
 
     __mapper_args__ = {"polymorphic_on": type}
@@ -82,18 +80,6 @@ class Compte(UserMixin, db.Model):
     def is_active(self):
         """Flask-Login refuse les sessions des comptes désactivés."""
         return self.actif
-
-    def demander_reactivation(self):
-        """Le titulaire d'un compte désactivé demande sa réactivation : la demande est datée et visible par l'administrateur."""
-        if self.actif:
-            raise ValueError("Ce compte est actif : il n'y a rien à réactiver.")
-        self.demande_reactivation = datetime.now(timezone.utc).replace(tzinfo=None)
-        db.session.commit()
-        return self.demande_reactivation
-
-    # ------------------------------------------------------------------- rôle
-    def est_administrateur(self):
-        return False
 
     def __repr__(self):
         return f"<{type(self).__name__} {self.email}>"

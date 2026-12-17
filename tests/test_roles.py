@@ -16,9 +16,23 @@ def test_un_administrateur_n_a_aucune_methode_de_bien_etre(app):
     ni résultats, ni historique, et il n'est pas un Utilisateur."""
     admin = Administrateur.creer_compte(nom="Root", prenom="Admin", email=ADMIN["email"], mot_de_passe=ADMIN["mot_de_passe"])
     assert not isinstance(admin, Utilisateur)
-    for methode in ("repondre_questionnaire", "consulter_resultat", "consulter_historique", "evaluations"):
-        assert not hasattr(admin, methode), methode
-    assert admin.est_administrateur() and admin.verifier_mot_de_passe(ADMIN["mot_de_passe"])  # mais il a tout ce qu'a un Compte
+    for membre in ("repondre_questionnaire", "consulter_resultat", "consulter_historique", "evaluations",
+                   "demander_reactivation", "demande_reactivation"):
+        assert not hasattr(admin, membre), membre
+    assert admin.verifier_mot_de_passe(ADMIN["mot_de_passe"])  # mais il a tout ce qu'a un Compte
+
+
+def test_un_administrateur_desactive_ne_peut_pas_demander_sa_reactivation(client, app):
+    """La demande de réactivation est un cas d'utilisation de l'Utilisateur ; un administrateur désactivé est prévenu
+    mais renvoyé vers un autre administrateur."""
+    Administrateur.creer_compte(nom="Root", prenom="Admin", email=ADMIN["email"], mot_de_passe=ADMIN["mot_de_passe"])
+    chef = Administrateur.creer_compte(nom="Chef", prenom="Super", email="chef@example.org", mot_de_passe="administration")
+    chef.desactiver_compte(Administrateur.query.filter_by(email=ADMIN["email"]).one())
+    reponse = client.post("/connexion", data=ADMIN)
+    html = reponse.get_data(as_text=True)
+    assert reponse.status_code == 403 and "désactivé par un administrateur" in html
+    assert "Demander la réactivation" not in html and "un autre administrateur" in html
+    assert client.post("/connexion/demander-reactivation").status_code == 302
 
 
 @pytest.mark.parametrize("url", ["/questionnaire", "/historique", "/resultats/1", "/historique/rappel.ics"])

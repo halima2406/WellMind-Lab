@@ -119,7 +119,7 @@ def test_les_generalisations_sont_des_heritages_python():
 
 def test_les_membres_ajoutes_portent_le_stereotype_ajout():
     """Les ajouts de l'équipe au-delà du sujet sont marqués «ajout» sur le diagramme."""
-    attendus = {("Compte", "demande_reactivation"), ("Compte", "demander_reactivation"),
+    attendus = {("Utilisateur", "demande_reactivation"), ("Utilisateur", "demander_reactivation"),
                 ("Administrateur", "reactiver_compte"), ("Evaluation", "commentaire"), ("Evaluation", "lecture_score"),
                 ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises")}
     marques = set()

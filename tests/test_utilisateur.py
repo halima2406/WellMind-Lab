@@ -56,7 +56,7 @@ def test_email_deja_utilise_refuse(app):
 
 # ---------------------------------------------------------------------- rôles
 def test_utilisateur_n_est_pas_administrateur(app):
-    assert creer().est_administrateur() is False
+    assert not isinstance(creer(), Administrateur)
 
 
 def test_utilisateur_et_administrateur_sont_deux_comptes(app):
@@ -65,7 +65,7 @@ def test_utilisateur_et_administrateur_sont_deux_comptes(app):
     utilisateur = creer()
     assert isinstance(admin, Compte) and isinstance(utilisateur, Compte)
     assert not isinstance(admin, Utilisateur)
-    assert admin.est_administrateur() is True and utilisateur.est_administrateur() is False
+    assert isinstance(admin, Administrateur) and not isinstance(utilisateur, Administrateur)
     assert db.session.get(Compte, admin.id).type == "administrateur"
     assert db.session.get(Compte, utilisateur.id).type == "utilisateur"
 

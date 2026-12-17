@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from flask import Blueprint, render_template
 from flask_login import current_user
 
-from app.models import WHO5, Evaluation
+from app.models import WHO5, Administrateur, Evaluation
 
 bp = Blueprint("principal", __name__)
 
@@ -27,7 +27,7 @@ def plan_termine(evaluations):
 
 @bp.route("/")
 def accueil():
-    if current_user.is_authenticated and current_user.est_administrateur():
+    if isinstance(current_user._get_current_object(), Administrateur):
         comptes = current_user.lister_comptes()
         return render_template("accueil.html", evaluations=[], derniere=None, prochain=None, bilan=None,
                                nb_comptes=len(comptes), nb_actifs=sum(1 for c in comptes if c.actif))

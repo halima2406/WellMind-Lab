@@ -3,6 +3,8 @@
 L'Utilisateur porte les données de bien-être (questionnaire, résultats, historique). L'Administrateur gère les
 comptes et n'hérite d'aucune méthode de bien-être : il ne répond pas au questionnaire, il n'a pas d'historique.
 """
+from datetime import datetime, timezone
+
 from app.extensions import db
 from app.models.compte import Compte
 from app.models.evaluation import Evaluation
@@ -14,10 +16,20 @@ class Utilisateur(Compte):
 
     __mapper_args__ = {"polymorphic_identity": "utilisateur"}
 
+    demande_reactivation = db.Column(db.DateTime, nullable=True)  # date de la demande de réactivation, si le compte est désactivé
+
     # Composition : supprimer le compte supprime ses évaluations (et leurs réponses).
     evaluations = db.relationship(
         "Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", order_by="Evaluation.date.desc()"
     )
+
+    def demander_reactivation(self):
+        """Le titulaire d'un compte désactivé demande sa réactivation : la demande est datée et visible par l'administrateur."""
+        if self.actif:
+            raise ValueError("Ce compte est actif : il n'y a rien à réactiver.")
+        self.demande_reactivation = datetime.now(timezone.utc).replace(tzinfo=None)
+        db.session.commit()
+        return self.demande_reactivation
 
     def repondre_questionnaire(self, valeurs, commentaire=None):
         """Crée une évaluation à partir des cinq réponses (et d'une note facultative), calcule le score et l'enregistre."""
@@ -48,9 +60,6 @@ class Administrateur(Compte):
 
     __mapper_args__ = {"polymorphic_identity": "administrateur"}
 
-    def est_administrateur(self):
-        return True
-
     def lister_comptes(self, actif=None):
         """Liste des comptes (utilisateurs et administrateurs) triée par nom. Filtre optionnel sur le statut actif."""
         requete = Compte.query.order_by(Compte.nom, Compte.prenom)
@@ -63,13 +72,15 @@ class Administrateur(Compte):
         if compte.id == self.id:
             raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
         compte.actif = False
-        compte.demande_reactivation = None
+        if isinstance(compte, Utilisateur):
+            compte.demande_reactivation = None
         db.session.commit()
 
     def reactiver_compte(self, compte):
         """Repasse un compte désactivé en actif : la personne peut de nouveau se connecter, ses données sont intactes."""
         compte.actif = True
-        compte.demande_reactivation = None
+        if isinstance(compte, Utilisateur):
+            compte.demande_reactivation = None  # la demande est satisfaite
         db.session.commit()
 
     def supprimer_compte(self, compte):

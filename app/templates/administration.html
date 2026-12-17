@@ -50,20 +50,20 @@
         <tr class="ligne-compte{% if not compte.actif %} ligne-inactive{% endif %}" data-recherche="{{ (compte.prenom ~ ' ' ~ compte.nom ~ ' ' ~ compte.email)|lower }}">
           <td>
             <div class="compte">
-              <i class="avatar{% if compte.est_administrateur() %} avatar-admin{% endif %}" aria-hidden="true">{{ compte.prenom[:1] }}{{ compte.nom[:1] }}</i>
+              <i class="avatar{% if est_administrateur(compte) %} avatar-admin{% endif %}" aria-hidden="true">{{ compte.prenom[:1] }}{{ compte.nom[:1] }}</i>
               <div>
                 <span class="compte-nom">{{ compte.prenom }} {{ compte.nom }}{% if compte.id == current_user.id %} <span class="etiquette etiquette-vous">vous</span>{% endif %}</span>
                 <span class="compte-email">{{ compte.email }}</span>
               </div>
             </div>
           </td>
-          <td>{% if compte.est_administrateur() %}<span class="etiquette etiquette-admin">Administrateur</span>{% else %}<span class="etiquette etiquette-neutre">Utilisateur</span>{% endif %}</td>
+          <td>{% if est_administrateur(compte) %}<span class="etiquette etiquette-admin">Administrateur</span>{% else %}<span class="etiquette etiquette-neutre">Utilisateur</span>{% endif %}</td>
           <td>
             <span class="etat {{ 'etat-actif' if compte.actif else 'etat-inactif' }}"><i></i>{{ "Actif" if compte.actif else "Inactif" }}</span>
-            {% if not compte.actif and compte.demande_reactivation %}<span class="demande">Réactivation demandée le {{ compte.demande_reactivation.strftime('%d/%m à %H:%M') }}</span>{% endif %}
+            {% if not compte.actif and not est_administrateur(compte) and compte.demande_reactivation %}<span class="demande">Réactivation demandée le {{ compte.demande_reactivation.strftime('%d/%m à %H:%M') }}</span>{% endif %}
           </td>
           <td>
-            {% if compte.est_administrateur() %}<span class="aide">—</span>
+            {% if est_administrateur(compte) %}<span class="aide">—</span>
             {% elif compte.evaluations %}<span class="nombre">{{ compte.evaluations|length }}</span> <span class="aide">· dernière le {{ compte.evaluations[0].date.strftime('%d/%m/%Y') }}</span>
             {% else %}<span class="aide">aucune</span>{% endif %}
           </td>

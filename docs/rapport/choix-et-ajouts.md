@@ -89,8 +89,8 @@ au fil du développement, au moment de chaque décision.
 - **Pourquoi** : dans un vrai service, la personne qui administre le système ne mélange pas son usage
   personnel et ses droits techniques. Le compte administrateur ne contient donc aucune donnée sensible,
   ce qui renforce la protection des données de chaque utilisateur demandée par le sujet.
-- **Modélisation** : une classe abstraite `Compte` porte ce que les deux rôles partagent (identité, mot de
-  passe haché, connexion, état actif) ; `Utilisateur` et `Administrateur` en héritent chacune de leur côté.
+- **Modélisation** : une classe abstraite `Compte` porte uniquement ce que les deux rôles partagent (identité,
+  mot de passe haché, connexion, état actif) ; `Utilisateur` et `Administrateur` en héritent chacune de leur côté.
   Une première version faisait hériter Administrateur d'Utilisateur : l'administrateur héritait alors du
   questionnaire et de l'historique, ce qui était faux. Tests dans `tests/test_roles.py`.
 
@@ -109,7 +109,7 @@ au fil du développement, au moment de chaque décision.
   tourne en local sans serveur d'envoi.
 - **Modélisation** : cas d'utilisation « Réactiver un compte » (administrateur) et « Demander la
   réactivation de son compte » (utilisateur), attribut `demande_reactivation` et méthode
-  `demander_reactivation()` sur `Compte`, méthode `reactiver_compte()` sur `Administrateur`, tous
+  `demander_reactivation()` sur `Utilisateur` (pas sur `Compte` : un administrateur désactivé s'adresse à un autre administrateur), méthode `reactiver_compte()` sur `Administrateur`, tous
   marqués «ajout». Tests dans `tests/test_utilisateur.py`, `tests/test_administrateur.py`,
   `tests/test_pages_admin.py`.
 

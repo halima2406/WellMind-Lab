@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from app.models import WHO5, Evaluation
+from app.models import WHO5, Administrateur, Evaluation
 from app.routes.principal import prochain_point
 from app.services import ServiceLLM
 
@@ -20,7 +20,7 @@ _verrou = threading.Lock()
 @bp.before_request
 def refuser_aux_administrateurs():
     """Un administrateur gère les comptes et rien d'autre : ces pages lui sont fermées (403)."""
-    if current_user.is_authenticated and current_user.est_administrateur():
+    if isinstance(current_user._get_current_object(), Administrateur):
         abort(403)
 
 

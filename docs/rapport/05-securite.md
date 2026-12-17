@@ -107,7 +107,7 @@ révèle pas si un compte existe. Si le mot de passe est correct mais le compte 
 personne est bien le titulaire : la page lui dit alors clairement que son compte a été
 désactivé, que ses données sont conservées, et lui propose de demander la réactivation. Le
 compte concerné est mémorisé dans la session signée, jamais le mot de passe, et la demande
-(`Compte.demander_reactivation()`) n'est acceptée que dans cette session. Le test
+(`Utilisateur.demander_reactivation()`, réservée aux utilisateurs : un administrateur désactivé s'adresse à un autre administrateur) n'est acceptée que dans cette session. Le test
 `test_connexion_signale_un_compte_desactive_au_titulaire` vérifie les deux messages.
 
 ![Connexion d'un compte désactivé](../captures/10-connexion-compte-desactive.png)
@@ -123,7 +123,7 @@ def administrateur_requis(vue):
     @wraps(vue)
     @login_required
     def verifier(*args, **kwargs):
-        if not current_user.est_administrateur():
+        if not isinstance(current_user._get_current_object(), Administrateur):
             abort(403)
         return vue(*args, **kwargs)
     return verifier
@@ -203,12 +203,14 @@ def desactiver_compte(self, compte):
     if compte.id == self.id:
         raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
     compte.actif = False
-    compte.demande_reactivation = None
+    if isinstance(compte, Utilisateur):
+        compte.demande_reactivation = None
     db.session.commit()
 
 def reactiver_compte(self, compte):
     compte.actif = True
-    compte.demande_reactivation = None
+    if isinstance(compte, Utilisateur):
+        compte.demande_reactivation = None  # la demande est satisfaite
     db.session.commit()
 
 def supprimer_compte(self, compte):
@@ -238,7 +240,7 @@ questionnaire, ni consulter des résultats ou un historique : ces pages lui renv
 # app/routes/questionnaire.py
 @bp.before_request
 def refuser_aux_administrateurs():
-    if current_user.is_authenticated and current_user.est_administrateur():
+    if isinstance(current_user._get_current_object(), Administrateur):
         abort(403)
 ```
 

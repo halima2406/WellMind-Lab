@@ -12428,7 +12428,25 @@
          "model": {
           "$ref": "AAAAAAGhsVo9jzlHLzo="
          },
-         "subViews": [],
+         "subViews": [
+          {
+           "_type": "UMLAttributeView",
+           "_id": "uLBYnvNORG/y2YcvMJdO",
+           "_parent": {
+            "$ref": "AAAAAALqO/eDsb3DB58="
+           },
+           "model": {
+            "$ref": "kmkWmb6gvixDrLMChNXW"
+           },
+           "font": "Arial;13;0",
+           "left": 45,
+           "top": 80,
+           "width": 462,
+           "height": 13,
+           "text": "",
+           "horizontalAlignment": 0
+          }
+         ],
          "font": "Arial;13;0",
          "left": 40,
          "top": 75,
@@ -12445,6 +12463,23 @@
           "$ref": "AAAAAAGhsVo9jzlHLzo="
          },
          "subViews": [
+          {
+           "_type": "UMLOperationView",
+           "_id": "mVNZ7TFZIsnEEincFKl9",
+           "_parent": {
+            "$ref": "AAAAAAJkRDtt60S0ddU="
+           },
+           "model": {
+            "$ref": "lg/cgIWHI5nKhbYxS5y8"
+           },
+           "font": "Arial;13;0",
+           "left": 45,
+           "top": 178,
+           "width": 462,
+           "height": 13,
+           "text": "",
+           "horizontalAlignment": 0
+          },
           {
            "_type": "UMLOperationView",
            "_id": "AAAAAAJ2TanoS6Au5iw=",
@@ -12537,7 +12572,7 @@
        "left": 400,
        "top": 420,
        "width": 480,
-       "height": 79,
+       "height": 105,
        "nameCompartment": {
         "$ref": "AAAAAAIFcMa5N/jfN2E="
        },
@@ -12666,23 +12701,6 @@
          "subViews": [
           {
            "_type": "UMLOperationView",
-           "_id": "AAAAAAJGPYQ8L6KytuA=",
-           "_parent": {
-            "$ref": "AAAAAAIIBOpBdLMVpPU="
-           },
-           "model": {
-            "$ref": "AAAAAAIJ6rfYuvGrmL0="
-           },
-           "font": "Arial;13;0",
-           "left": 134,
-           "top": 456,
-           "width": 284,
-           "height": 13,
-           "text": "+est_administrateur(): bool",
-           "horizontalAlignment": 0
-          },
-          {
-           "_type": "UMLOperationView",
            "_id": "AAAAAAKxYPswMOK/o6s=",
            "_parent": {
             "$ref": "AAAAAAIIBOpBdLMVpPU="
@@ -12756,7 +12774,7 @@
        "left": 40,
        "top": 420,
        "width": 330,
-       "height": 105,
+       "height": 92,
        "nameCompartment": {
         "$ref": "AAAAAAKpBezLM7QwqKA="
        },
@@ -16466,23 +16484,6 @@
           },
           {
            "_type": "UMLAttributeView",
-           "_id": "uLBYnvNORG/y2YcvMJdO",
-           "_parent": {
-            "$ref": "WYsuiQNNbFqFmWLzEOqg"
-           },
-           "model": {
-            "$ref": "kmkWmb6gvixDrLMChNXW"
-           },
-           "font": "Arial;13;0",
-           "left": 45,
-           "top": 80,
-           "width": 462,
-           "height": 13,
-           "text": "",
-           "horizontalAlignment": 0
-          },
-          {
-           "_type": "UMLAttributeView",
            "_id": "NFBzbJ7emiY3YNDRozbI",
            "_parent": {
             "$ref": "WYsuiQNNbFqFmWLzEOqg"
@@ -16616,40 +16617,6 @@
            "height": 13,
            "text": "",
            "horizontalAlignment": 0
-          },
-          {
-           "_type": "UMLOperationView",
-           "_id": "mVNZ7TFZIsnEEincFKl9",
-           "_parent": {
-            "$ref": "wXNxl/4o2AlmPyac52Dd"
-           },
-           "model": {
-            "$ref": "lg/cgIWHI5nKhbYxS5y8"
-           },
-           "font": "Arial;13;0",
-           "left": 45,
-           "top": 178,
-           "width": 462,
-           "height": 13,
-           "text": "",
-           "horizontalAlignment": 0
-          },
-          {
-           "_type": "UMLOperationView",
-           "_id": "Vq7Y3l2R1d7kDRFCDbSM",
-           "_parent": {
-            "$ref": "wXNxl/4o2AlmPyac52Dd"
-           },
-           "model": {
-            "$ref": "EsibCODNdZgNNaScDx30"
-           },
-           "font": "Arial;13;0",
-           "left": 45,
-           "top": 178,
-           "width": 462,
-           "height": 13,
-           "text": "",
-           "horizontalAlignment": 0
           }
          ],
          "font": "Arial;13;0",
@@ -16692,7 +16659,7 @@
        "left": 40,
        "top": 50,
        "width": 472,
-       "height": 248,
+       "height": 209,
        "nameCompartment": {
         "$ref": "3k3c6LyzEThr/K+xnyyK"
        },
@@ -16813,6 +16780,27 @@
      },
      "name": "Utilisateur",
      "operations": [
+      {
+       "_type": "UMLOperation",
+       "_id": "lg/cgIWHI5nKhbYxS5y8",
+       "_parent": {
+        "$ref": "AAAAAAGhsVo9jzlHLzo="
+       },
+       "name": "demander_reactivation",
+       "parameters": [
+        {
+         "_type": "UMLParameter",
+         "_id": "0kw86/yvanYhNiux9GD5",
+         "_parent": {
+          "$ref": "lg/cgIWHI5nKhbYxS5y8"
+         },
+         "type": "datetime",
+         "direction": "return"
+        }
+       ],
+       "documentation": "Le titulaire d'un compte désactivé demande sa réactivation ; la demande est datée et visible par l'administrateur.",
+       "stereotype": "ajout"
+      },
       {
        "_type": "UMLOperation",
        "_id": "AAAAAAIWgwZeACTdtKU=",
@@ -16953,6 +16941,19 @@
         "$ref": "FIsaNWdidLRDQ47zia5s"
        }
       }
+     ],
+     "attributes": [
+      {
+       "_type": "UMLAttribute",
+       "_id": "kmkWmb6gvixDrLMChNXW",
+       "_parent": {
+        "$ref": "AAAAAAGhsVo9jzlHLzo="
+       },
+       "name": "demande_reactivation",
+       "visibility": "private",
+       "type": "datetime[0..1]",
+       "stereotype": "ajout"
+      }
      ]
     },
     {
@@ -16963,25 +16964,6 @@
      },
      "name": "Administrateur",
      "operations": [
-      {
-       "_type": "UMLOperation",
-       "_id": "AAAAAAIJ6rfYuvGrmL0=",
-       "_parent": {
-        "$ref": "AAAAAAJTI1uNRq47zNk="
-       },
-       "name": "est_administrateur",
-       "parameters": [
-        {
-         "_type": "UMLParameter",
-         "_id": "AAAAAALHyiPDtys92Rg=",
-         "_parent": {
-          "$ref": "AAAAAAIJ6rfYuvGrmL0="
-         },
-         "type": "bool",
-         "direction": "return"
-        }
-       ]
-      },
       {
        "_type": "UMLOperation",
        "_id": "AAAAAAKvlm6xk5BfDD0=",
@@ -18545,17 +18527,6 @@
       },
       {
        "_type": "UMLAttribute",
-       "_id": "kmkWmb6gvixDrLMChNXW",
-       "_parent": {
-        "$ref": "FIsaNWdidLRDQ47zia5s"
-       },
-       "name": "demande_reactivation",
-       "visibility": "private",
-       "type": "datetime[0..1]",
-       "stereotype": "ajout"
-      },
-      {
-       "_type": "UMLAttribute",
        "_id": "Xhy6MtBhTF53/nNqzHmH",
        "_parent": {
         "$ref": "FIsaNWdidLRDQ47zia5s"
@@ -18717,46 +18688,6 @@
         "$ref": "FIsaNWdidLRDQ47zia5s"
        },
        "name": "se_deconnecter"
-      },
-      {
-       "_type": "UMLOperation",
-       "_id": "lg/cgIWHI5nKhbYxS5y8",
-       "_parent": {
-        "$ref": "FIsaNWdidLRDQ47zia5s"
-       },
-       "name": "demander_reactivation",
-       "parameters": [
-        {
-         "_type": "UMLParameter",
-         "_id": "0kw86/yvanYhNiux9GD5",
-         "_parent": {
-          "$ref": "lg/cgIWHI5nKhbYxS5y8"
-         },
-         "type": "datetime",
-         "direction": "return"
-        }
-       ],
-       "documentation": "Le titulaire d'un compte désactivé demande sa réactivation ; la demande est datée et visible par l'administrateur.",
-       "stereotype": "ajout"
-      },
-      {
-       "_type": "UMLOperation",
-       "_id": "EsibCODNdZgNNaScDx30",
-       "_parent": {
-        "$ref": "FIsaNWdidLRDQ47zia5s"
-       },
-       "name": "est_administrateur",
-       "parameters": [
-        {
-         "_type": "UMLParameter",
-         "_id": "kFtHJBdGz7xEksFfFDad",
-         "_parent": {
-          "$ref": "EsibCODNdZgNNaScDx30"
-         },
-         "type": "bool",
-         "direction": "return"
-        }
-       ]
       }
      ],
      "isAbstract": true

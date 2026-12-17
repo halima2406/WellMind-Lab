@@ -9,7 +9,9 @@
     <div class="avis-corps">
       <strong>Votre compte a été désactivé par un administrateur.</strong>
       <p>Vous ne pouvez plus vous connecter pour le moment. Vos évaluations et vos plans sont conservés et seront de nouveau accessibles si le compte est réactivé.</p>
-      {% if compte_desactive.demande_reactivation %}
+      {% if not peut_demander %}
+      <p class="aide">Adressez-vous à un autre administrateur pour réactiver ce compte.</p>
+      {% elif compte_desactive.demande_reactivation %}
       <p class="avis-etat">✓ Demande de réactivation envoyée le {{ compte_desactive.demande_reactivation.strftime('%d/%m/%Y à %H:%M') }}. L'administrateur la voit dans son espace de gestion ; revenez vous connecter plus tard.</p>
       {% else %}
       <form method="post" action="{{ url_for('auth.demander_reactivation') }}" class="avis-form">
