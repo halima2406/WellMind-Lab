@@ -54,3 +54,13 @@ def test_le_menu_de_l_utilisateur_ne_montre_pas_l_administration(client, app):
     client.post("/connexion", data={"email": "marie@example.org", "mot_de_passe": "Exemple2026!"})
     html = client.get("/").get_data(as_text=True)
     assert 'href="/questionnaire"' in html and "Administration" not in html
+
+
+def test_le_pied_de_page_n_oriente_pas_l_administrateur_vers_les_lignes_d_ecoute(client, app):
+    """Les lignes d'écoute s'adressent aux personnes qui suivent leur bien-être ; l'administrateur gère des comptes.
+    Le rappel « à des fins éducatives » reste pour tout le monde."""
+    assert "Besoin d'en parler" in client.get("/").get_data(as_text=True)  # visiteur
+    connecter_admin(client)
+    html = client.get("/admin/comptes").get_data(as_text=True)
+    assert "Besoin d'en parler" not in html and "parlez-en à un professionnel" not in html
+    assert "à des fins éducatives" in html
