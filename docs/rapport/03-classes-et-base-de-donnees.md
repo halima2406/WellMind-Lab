@@ -2,7 +2,7 @@
 
 ## 3.1 Le diagramme de classes
 
-![Diagramme de classes](../uml/images/diagramme-de-classes.png)
+![Diagramme de classes](../conception/images/diagramme-de-classes.png)
 
 Le diagramme compte neuf classes. Il a été conçu pour être transposé **tel quel** en Python :
 chaque classe du diagramme est une classe Python du même nom, chaque attribut et chaque

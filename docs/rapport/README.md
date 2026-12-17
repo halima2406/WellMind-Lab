@@ -21,7 +21,7 @@ fichier**, pour que les deux membres écrivent en parallèle sans conflit git. L
 Conventions :
 
 - titres de niveau 2 (`##`) à l'intérieur de chaque partie, numérotés `n.1`, `n.2`… ;
-- diagrammes référencés depuis `../uml/images/`, captures depuis `../captures/` ;
+- diagrammes référencés depuis `../conception/images/`, captures depuis `../captures/` ;
 - extraits de code courts (la méthode qui réalise la consigne, jamais un fichier entier),
   avec le chemin du fichier en légende ;
 - noms de classes et de méthodes exactement comme dans le code (`Compte.se_connecter()`).

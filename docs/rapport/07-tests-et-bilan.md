@@ -42,7 +42,7 @@ la version livrée passe tous les tests, sans rien installer.
 
 | Exigence du sujet | Réalisation | Où le vérifier |
 |---|---|---|
-| Diagrammes UML avant le code | contexte, deux diagrammes de cas d'utilisation, diagramme de classes (StarUML), conformité au code testée | `docs/uml/`, parties 2 et 3, `test_conformite_uml.py` |
+| Diagrammes UML avant le code | contexte, deux diagrammes de cas d'utilisation, diagramme de classes (StarUML), conformité au code testée | `docs/conception/`, parties 2 et 3, `test_conformite_uml.py` |
 | Application Flask orientée objet | neuf classes du diagramme = neuf classes Python, routes sans logique métier | `app/models/`, `app/services/` |
 | Pages demandées | inscription, connexion, questionnaire, résultats, historique, plus administration et ressources | captures en partie 4 |
 | Base relationnelle | SQLite via SQLAlchemy, quatre tables, cascades | partie 3.2 |

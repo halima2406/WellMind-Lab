@@ -1,6 +1,6 @@
 # Images des diagrammes UML
 
-Exportées depuis StarUML (`docs/uml/WellMind-Lab.mdj`). À réexporter à chaque modification du modèle.
+Exportées depuis StarUML (`docs/conception/WellMind-Lab.mdj`). À réexporter à chaque modification du modèle.
 
 | Fichier | Diagramme |
 |---|---|
@@ -15,5 +15,5 @@ ajouté au-delà du sujet : cas d'utilisation, attributs, méthodes. Le reste mo
 Commande d'export en une fois (macOS) :
 
 ```bash
-/Applications/StarUML.app/Contents/MacOS/StarUML image docs/uml/WellMind-Lab.mdj -s "@Diagram" -f png -o "docs/uml/images/<%=element.name%>.png"
+/Applications/StarUML.app/Contents/MacOS/StarUML image docs/conception/WellMind-Lab.mdj -s "@Diagram" -f png -o "docs/conception/images/<%=element.name%>.png"
 ```

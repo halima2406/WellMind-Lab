@@ -1,7 +1,7 @@
 """Le diagramme de classes (StarUML) et le code Python décrivent la même chose : mêmes classes, mêmes
 attributs, mêmes méthodes avec les mêmes paramètres et les mêmes valeurs par défaut, mêmes rôles d'association,
 mêmes dépendances. Le test lit le fichier
-docs/uml/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/."""
+docs/conception/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/."""
 import inspect
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ from sqlalchemy import inspect as inspecter_sqla
 from app.models import Administrateur, Compte, Evaluation, PlanBienEtre, Question, Questionnaire, Reponse, Utilisateur
 from app.services.service_llm import ServiceLLM
 
-MDJ = Path(__file__).resolve().parent.parent / "docs" / "uml" / "WellMind-Lab.mdj"
+MDJ = Path(__file__).resolve().parent.parent / "docs" / "conception" / "WellMind-Lab.mdj"
 CLASSES_PYTHON = {c.__name__: c for c in
                   (Compte, Utilisateur, Administrateur, Evaluation, Reponse, PlanBienEtre, Questionnaire, Question, ServiceLLM)}
 # Membres techniques de SQLAlchemy / Flask-Login qui ne sont pas des éléments de conception.

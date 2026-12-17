@@ -1,6 +1,6 @@
 # 2. Acteurs et cas d'utilisation
 
-La modélisation a été réalisée avec StarUML (fichier `docs/uml/WellMind-Lab.mdj`). Elle part
+La modélisation a été réalisée avec StarUML (fichier `docs/conception/WellMind-Lab.mdj`). Elle part
 du cahier des charges : chaque fonctionnalité demandée devient un cas d'utilisation, et chaque
 cas d'utilisation est ensuite réalisé par une méthode d'une classe (voir partie 3 et
 `docs/correspondance.md`). Le modèle comporte un diagramme de contexte et deux diagrammes de
@@ -21,7 +21,7 @@ comme un utilisateur.
 
 ## 2.2 Le diagramme de contexte
 
-![Diagramme de contexte](../uml/images/contexte.png)
+![Diagramme de contexte](../conception/images/contexte.png)
 
 Le diagramme de contexte situe le système WellMind-Lab entre ses trois acteurs. L'Utilisateur
 et l'Administrateur sont à gauche : ils utilisent le système. Le LLM est à droite : le système
@@ -31,7 +31,7 @@ n'est pas développé.
 
 ## 2.3 Cas d'utilisation de l'Utilisateur
 
-![Cas d'utilisation de l'utilisateur](../uml/images/cas-utilisation-utilisateur.png)
+![Cas d'utilisation de l'utilisateur](../conception/images/cas-utilisation-utilisateur.png)
 
 | Cas d'utilisation | Exigence du sujet | Relation |
 |---|---|---|
@@ -72,7 +72,7 @@ Deux conventions UML structurent ce diagramme :
 
 ## 2.4 Cas d'utilisation de l'Administrateur
 
-![Cas d'utilisation de l'administrateur](../uml/images/cas-utilisation-administrateur.png)
+![Cas d'utilisation de l'administrateur](../conception/images/cas-utilisation-administrateur.png)
 
 | Cas d'utilisation | Exigence du sujet | Relation |
 |---|---|---|

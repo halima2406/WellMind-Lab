@@ -35,7 +35,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Séparation des rôles (ajout au-delà du sujet) | — | `Utilisateur` et `Administrateur` héritent de `Compte`, pas l'un de l'autre : l'administrateur n'a aucune méthode de bien-être ; pages fermées (403) | `tests/test_roles.py` | `/`, menu |
 | Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
 | Tests Pytest | — | — | `tests/` | — |
-| Documentation (diagrammes UML) | — | `docs/uml/` | `tests/test_conformite_uml.py` (diagramme de classes = code) | — |
+| Documentation (diagrammes UML) | — | `docs/conception/` | `tests/test_conformite_uml.py` (diagramme de classes = code) | — |
 
 Sur les diagrammes, le stéréotype «ajout» marque les cas d'utilisation, attributs et méthodes
 ajoutés par l'équipe au-delà du sujet.

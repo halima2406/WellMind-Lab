@@ -11,10 +11,21 @@ l'historique de ses évaluations. Un administrateur gère les comptes.
 > **Avertissement** : application réalisée uniquement à des fins éducatives, avec des
 > données fictives. Elle n'établit aucun diagnostic et ne propose aucun traitement médical.
 
+## Livrables
+
+| Livrable | Emplacement |
+|---|---|
+| Rapport technique (PDF) | [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf) (sources Markdown dans le même dossier) |
+| Conception UML : modèle StarUML et images des diagrammes | [`docs/conception/`](docs/conception/) |
+| Captures d'écran de l'application | [`docs/captures/`](docs/captures/) |
+| Code (Python orienté objet, Flask) et tests Pytest | [`app/`](app/), [`tests/`](tests/) |
+| Correspondance sujet → UML → code → tests | [`docs/correspondance.md`](docs/correspondance.md) |
+| Sujet du TP | [`docs/sujet/`](docs/sujet/) |
+
 ## Équipe
 
 - Halima Lena Camara
-- Auryl
+- Joseph Auryl Akakpo
 
 ## Organisation du dépôt
 
@@ -28,7 +39,7 @@ app/                 code de l'application (Python, programmation orientée obje
 tests/               tests Pytest, un fichier par classe
 docs/
   sujet/             énoncé du TP
-  uml/               modèle StarUML (WellMind-Lab.mdj) et images des diagrammes
+  conception/        modèle StarUML (WellMind-Lab.mdj) et images des diagrammes
   rapport/           rapport final (PDF)
   correspondance.md  tableau de correspondance sujet → UML → code → tests
 ```
@@ -109,6 +120,6 @@ pytest
 
 ## Documentation
 
-- Diagrammes UML : `docs/uml/`
+- Diagrammes UML : `docs/conception/`
 - Correspondance sujet → UML → code → tests : `docs/correspondance.md`
 - Rapport : `docs/rapport/`
