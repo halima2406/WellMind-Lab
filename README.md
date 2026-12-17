@@ -13,14 +13,18 @@ l'historique de ses évaluations. Un administrateur gère les comptes.
 
 ## Livrables
 
-| Livrable | Emplacement |
+Le dépôt est organisé en trois branches, une par livrable demandé par le sujet :
+
+| Branche | Contenu |
 |---|---|
-| Rapport technique (PDF) | [`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf) (sources Markdown dans le même dossier) |
-| Conception UML : modèle StarUML et images des diagrammes | [`docs/conception/`](docs/conception/) |
-| Captures d'écran de l'application | [`docs/captures/`](docs/captures/) |
-| Code (Python orienté objet, Flask) et tests Pytest | [`app/`](app/), [`tests/`](tests/) |
-| Correspondance sujet → UML → code → tests | [`docs/correspondance.md`](docs/correspondance.md) |
-| Sujet du TP | [`docs/sujet/`](docs/sujet/) |
+| [`main`](https://github.com/halima2406/WellMind-Lab/tree/main) | **le code source** complet : application Flask orientée objet, tests Pytest, et toute la documentation dans `docs/` |
+| [`conception`](https://github.com/halima2406/WellMind-Lab/tree/conception) | **la conception UML** : modèle StarUML `WellMind-Lab.mdj`, images des quatre diagrammes et documentation de l'architecture |
+| [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rapport) | **le rapport technique** : `rapport.pdf` à la racine, ses sources, les captures d'écran, le sujet et la correspondance sujet → UML → code → tests |
+
+Les branches `conception` et `rapport` sont des extraits de `main`, republiés par `docs/livrables/publier.sh`
+à chaque version. Dans `main`, les mêmes éléments sont dans [`docs/conception/`](docs/conception/),
+[`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf), [`docs/captures/`](docs/captures/),
+[`docs/correspondance.md`](docs/correspondance.md) et [`docs/sujet/`](docs/sujet/).
 
 ## Équipe
 
