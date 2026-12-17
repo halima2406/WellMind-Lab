@@ -5,6 +5,8 @@ comptes et n'hérite d'aucune méthode de bien-être : il ne répond pas au ques
 """
 from datetime import datetime, timezone
 
+from sqlalchemy import func
+
 from app.extensions import db
 from app.models.compte import Compte
 from app.models.evaluation import Evaluation
@@ -60,11 +62,17 @@ class Administrateur(Compte):
 
     __mapper_args__ = {"polymorphic_identity": "administrateur"}
 
-    def lister_comptes(self, actif=None):
-        """Liste des comptes (utilisateurs et administrateurs) triée par nom. Filtre optionnel sur le statut actif."""
+    def lister_comptes(self, actif=None, recherche=None):
+        """Liste des comptes (utilisateurs et administrateurs) triée par nom.
+
+        Filtres optionnels : le statut actif, et un texte cherché dans « prénom nom e-mail » («ajout»).
+        """
         requete = Compte.query.order_by(Compte.nom, Compte.prenom)
         if actif is not None:
             requete = requete.filter_by(actif=actif)
+        if recherche and recherche.strip():
+            identite = func.lower(Compte.prenom + " " + Compte.nom + " " + Compte.email)
+            requete = requete.filter(identite.like(f"%{recherche.strip().lower()}%"))
         return requete.all()
 
     def desactiver_compte(self, compte):

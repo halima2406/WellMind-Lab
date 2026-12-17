@@ -8,8 +8,11 @@ from flask_login import current_user, login_required
 from app.models import WHO5, Administrateur, Evaluation
 from app.routes.principal import prochain_point
 from app.services import ServiceLLM
+from app.routes.pagination import numero_de_page, paginer
 
 bp = Blueprint("questionnaire", __name__)
+
+EVALUATIONS_PAR_PAGE = 6  # la courbe garde toutes les évaluations, la liste est découpée
 
 # Évaluations dont le plan est en cours de génération (le modèle met une dizaine de secondes à répondre) :
 # évite de lancer deux générations pour la même évaluation si la page est rechargée entre-temps.
@@ -124,8 +127,9 @@ def rappel_calendrier():
 @login_required
 def historique():
     evaluations = current_user.consulter_historique()
-    return render_template("historique.html", evaluations=evaluations, courbe=_courbe(evaluations),
-                           prochain=prochain_point(evaluations))
+    pagination = paginer(evaluations, numero_de_page(request.args.get("page")), EVALUATIONS_PAR_PAGE)
+    return render_template("historique.html", evaluations=evaluations, pagination=pagination,
+                           courbe=_courbe(evaluations), prochain=prochain_point(evaluations))
 
 
 def _courbe(evaluations, largeur=360, hauteur=230):

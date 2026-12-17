@@ -130,3 +130,40 @@ def test_supprimer_compte_inexistant_renvoie_404(client):
     creer_admin(client)
     reponse = client.post("/admin/comptes/999/supprimer")
     assert reponse.status_code == 404
+
+
+# ------------------------------------------------------------ pagination et recherche
+def peupler(nombre):
+    for i in range(nombre):
+        creer_utilisateur(email=f"personne{i:02d}@example.org", nom=f"Nom{i:02d}", prenom="Test")
+
+
+def test_la_liste_des_comptes_est_paginee_par_dix(client):
+    creer_admin(client)
+    peupler(25)  # 26 comptes avec l'administrateur : 10, 10, 6
+    html = client.get("/admin/comptes").get_data(as_text=True)
+    assert html.count('class="ligne-compte') == 10 and "26 comptes" in html and "1 à 10 affichés" in html
+    html = client.get("/admin/comptes?etat=tous&page=3").get_data(as_text=True)
+    assert html.count('class="ligne-compte') == 6 and 'aria-current="page">3<' in html
+    assert "etat=tous&amp;page=3" in html or "page=3&amp;etat=tous" in html  # les actions gardent la page
+    assert client.get("/admin/comptes?page=40").get_data(as_text=True).count('class="ligne-compte') == 6
+
+
+def test_la_recherche_porte_sur_tous_les_comptes_et_toutes_les_pages(client):
+    creer_admin(client)
+    peupler(12)
+    creer_utilisateur(email="zoe.zed@example.org", nom="Zed", prenom="Zoé")  # dernière par ordre alphabétique, page 2
+    html = client.get("/admin/comptes?q=zoe").get_data(as_text=True)
+    assert html.count('class="ligne-compte') == 1 and "zoe.zed@example.org" in html and "pour « zoe »" in html
+    assert client.get("/admin/comptes?q=Zoé Zed").get_data(as_text=True).count('class="ligne-compte') == 1
+    assert "Aucun compte ne correspond" in client.get("/admin/comptes?q=introuvable").get_data(as_text=True)
+    html = client.get("/admin/comptes?q=NOM").get_data(as_text=True)  # les douze « Nom.. », sur deux pages
+    assert html.count('class="ligne-compte') == 10 and "12 comptes" in html and "1 à 10 affichés" in html
+
+
+def test_une_action_ramene_sur_le_meme_filtre_la_meme_recherche_et_la_meme_page(client):
+    creer_admin(client)
+    alice = creer_utilisateur()
+    destination = client.post(f"/admin/comptes/{alice.id}/desactiver?etat=actifs&q=ali&page=2").headers["Location"]
+    assert destination.startswith("/admin/comptes?") and all(p in destination for p in ("etat=actifs", "q=ali", "page=2"))
+    assert client.post(f"/admin/comptes/{alice.id}/reactiver").headers["Location"] == "/admin/comptes"

@@ -469,6 +469,18 @@ tbody tr:last-child td { border-bottom: 0; }
 @keyframes remplir { from { stroke-dashoffset: 339.3; } }
 @keyframes pulser { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
 @keyframes ondoyer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* ---------------------------------------------------------------- pagination */
+.pagination { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 22px 0 4px; font-size: 14px; flex-wrap: wrap; }
+.pagination .pages { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pagination .page-lien, .pagination .page-numero, .pagination .page-courante, .pagination .page-points { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 12px; border-radius: 999px; font-weight: 500; }
+.pagination .page-lien, .pagination .page-numero { color: var(--accent-encre); border: 1.5px solid var(--ligne); background: var(--surface); text-decoration: none; transition: border-color .2s, background .2s; }
+.pagination .page-lien:hover, .pagination .page-numero:hover, .pagination .page-lien:focus-visible, .pagination .page-numero:focus-visible { border-color: var(--accent); background: var(--accent-doux); }
+.pagination .page-courante { background: var(--degrade); color: #fff; }
+.pagination .page-inactive { color: var(--texte-doux); border-color: transparent; background: transparent; }
+.pagination .page-points { color: var(--texte-doux); min-width: 24px; padding: 0; }
+.carte-table .pagination { padding: 0 26px 22px; margin-top: 16px; }
+.recherche-form { margin: 0; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
   .deux-colonnes { grid-template-columns: 1fr; }

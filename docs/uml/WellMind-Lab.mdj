@@ -12726,8 +12726,8 @@
 							"font": "Arial;13;0",
 							"containerChangeable": true,
 							"left": 40,
-							"top": 420,
-							"width": 330,
+							"top": 580,
+							"width": 600,
 							"height": 92,
 							"nameCompartment": {
 								"$ref": "AAAAAAKpBezLM7QwqKA="
@@ -14644,7 +14644,7 @@
 								"$ref": "AAAAAALBGjy0sBZLBgQ="
 							},
 							"lineStyle": 1,
-							"points": "205:472;276:174",
+							"points": "340:626;276:154",
 							"showVisibility": true,
 							"nameLabel": {
 								"$ref": "AAAAAAIjytAmN/PKml0="
@@ -16937,6 +16937,18 @@
 									"type": "bool",
 									"multiplicity": "0..1",
 									"defaultValue": "None"
+								},
+								{
+									"_type": "UMLParameter",
+									"_id": "aQfNAFqbVwj5qWFDvhJT",
+									"_parent": {
+										"$ref": "AAAAAAKvlm6xk5BfDD0="
+									},
+									"name": "recherche",
+									"type": "str",
+									"multiplicity": "0..1",
+									"defaultValue": "None",
+									"stereotype": "ajout"
 								},
 								{
 									"_type": "UMLParameter",

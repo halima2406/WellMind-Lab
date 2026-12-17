@@ -1,0 +1,18 @@
+{# Navigation entre les pages : attend `pagination` (voir app/routes/pagination.py), `point_terminaison` et `parametres` #}
+{% if pagination.nb_pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.precedente %}
+  <a class="page-lien" rel="prev" href="{{ url_for(point_terminaison, page=pagination.precedente, **parametres) }}">← Précédente</a>
+  {% else %}<span class="page-lien page-inactive" aria-disabled="true">← Précédente</span>{% endif %}
+  <ol class="pages">
+    {% for numero in pagination.numeros %}
+    {% if numero is none %}<li class="page-points" aria-hidden="true">…</li>
+    {% elif numero == pagination.page %}<li><span class="page-courante" aria-current="page">{{ numero }}</span></li>
+    {% else %}<li><a class="page-numero" href="{{ url_for(point_terminaison, page=numero, **parametres) }}" aria-label="Page {{ numero }}">{{ numero }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+  {% if pagination.suivante %}
+  <a class="page-lien" rel="next" href="{{ url_for(point_terminaison, page=pagination.suivante, **parametres) }}">Suivante →</a>
+  {% else %}<span class="page-lien page-inactive" aria-disabled="true">Suivante →</span>{% endif %}
+</nav>
+{% endif %}

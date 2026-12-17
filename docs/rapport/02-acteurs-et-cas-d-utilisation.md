@@ -136,4 +136,4 @@ Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'e
 | Ajouter une note personnelle «ajout» | `Evaluation.commentaire`, `nettoyer_commentaire()` | `/questionnaire` |
 | Consulter les ressources d'écoute «ajout» | gabarit `ressources.html` | `/ressources` |
 | Essayer la démonstration du questionnaire «ajout» | gabarit `accueil.html` (calcul 4 × somme côté navigateur) | `/` |
-| Rechercher un compte «ajout» | gabarit `administration.html` (filtre côté navigateur) | `/admin/comptes` |
+| Rechercher un compte «ajout» | `Administrateur.lister_comptes(recherche)` | `/admin/comptes` |

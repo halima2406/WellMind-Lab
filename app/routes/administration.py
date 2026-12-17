@@ -6,8 +6,11 @@ from flask_login import current_user, login_required
 
 from app.extensions import db
 from app.models import Administrateur, Compte, Utilisateur
+from app.routes.pagination import numero_de_page, paginer
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+COMPTES_PAR_PAGE = 10
 
 
 def administrateur_requis(vue):
@@ -25,20 +28,29 @@ def administrateur_requis(vue):
 @administrateur_requis
 def comptes():
     filtre = request.args.get("etat", "tous")
-    tous = current_user.lister_comptes()
-    if filtre == "actifs":
-        liste = current_user.lister_comptes(actif=True)
-    elif filtre == "inactifs":
-        liste = current_user.lister_comptes(actif=False)
-    else:
+    recherche = request.args.get("q", "").strip()
+    actif = {"actifs": True, "inactifs": False}.get(filtre)
+    if actif is None:
         filtre = "tous"
-        liste = tous
+    tous = current_user.lister_comptes()
+    liste = current_user.lister_comptes(actif=actif, recherche=recherche or None)
+    pagination = paginer(liste, numero_de_page(request.args.get("page")), COMPTES_PAR_PAGE)
     nb_actifs = sum(1 for c in tous if c.actif)
     nb_demandes = sum(1 for c in tous if isinstance(c, Utilisateur) and not c.actif and c.demande_reactivation is not None)
+    # Ce qu'il faut garder dans les liens pour rester sur le même filtre, la même recherche et la même page.
+    contexte_recherche = {"q": recherche} if recherche else {}
+    contexte = {"etat": filtre, **contexte_recherche, **({"page": pagination["page"]} if pagination["page"] > 1 else {})}
     return render_template(
-        "administration.html", comptes=liste, filtre=filtre,
+        "administration.html", comptes=pagination["elements"], pagination=pagination, filtre=filtre,
+        recherche=recherche, contexte=contexte, contexte_recherche=contexte_recherche,
+        parametres_pagination={"etat": filtre, **contexte_recherche},
         total=len(tous), nb_actifs=nb_actifs, nb_inactifs=len(tous) - nb_actifs, nb_demandes=nb_demandes,
     )
+
+
+def retour_a_la_liste():
+    """Après une action, revenir sur la liste telle qu'elle était affichée (filtre, recherche, page)."""
+    return redirect(url_for("admin.comptes", **request.args.to_dict()))
 
 
 @bp.route("/comptes/<int:id>/desactiver", methods=["POST"])
@@ -52,7 +64,7 @@ def desactiver(id):
         flash(f"Le compte de {compte.prenom} {compte.nom} a été désactivé.", "succes")
     except ValueError as erreur:
         flash(str(erreur), "erreur")
-    return redirect(url_for("admin.comptes"))
+    return retour_a_la_liste()
 
 
 @bp.route("/comptes/<int:id>/reactiver", methods=["POST"])
@@ -63,7 +75,7 @@ def reactiver(id):
         abort(404)
     current_user.reactiver_compte(compte)
     flash(f"Le compte de {compte.prenom} {compte.nom} a été réactivé.", "succes")
-    return redirect(url_for("admin.comptes"))
+    return retour_a_la_liste()
 
 
 @bp.route("/comptes/<int:id>/supprimer", methods=["POST"])
@@ -77,4 +89,4 @@ def supprimer(id):
         flash(f"Le compte a été supprimé.", "succes")
     except ValueError as erreur:
         flash(str(erreur), "erreur")
-    return redirect(url_for("admin.comptes"))
+    return retour_a_la_liste()

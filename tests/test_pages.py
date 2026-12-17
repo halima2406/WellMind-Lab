@@ -113,3 +113,19 @@ def test_le_bilan_du_plan_termine_sur_l_accueil(client, utilisateur, app):
     db.session.commit()
     html = client.get("/").get_data(as_text=True)
     assert "Plan terminé" in html and "2 / 7" in html
+
+
+def test_historique_pagine_les_evaluations_par_six(client, utilisateur):
+    """La courbe garde toutes les évaluations ; la liste est découpée en pages de six, une page hors limites
+    est ramenée à la dernière, une page invalide à la première."""
+    connecter(client, COMPTE)
+    for _ in range(8):
+        client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert html.count("Voir le détail") == 6 and html.count('class="point"') == 8
+    assert "8 évaluations" in html and "1 à 6 affichées" in html and 'aria-current="page">1<' in html
+    assert 'rel="next"' in html and 'rel="prev"' not in html
+    html = client.get("/historique?page=2").get_data(as_text=True)
+    assert html.count("Voir le détail") == 2 and 'rel="prev"' in html and 'rel="next"' not in html
+    assert client.get("/historique?page=99").get_data(as_text=True).count("Voir le détail") == 2
+    assert client.get("/historique?page=zéro").get_data(as_text=True).count("Voir le détail") == 6

@@ -9,20 +9,23 @@
       <h1>Gestion des comptes</h1>
       <p class="sous-titre">Lister, filtrer, désactiver, réactiver ou supprimer les comptes. Un compte désactivé garde ses données et peut être réactivé ; un compte supprimé les perd définitivement.</p>
     </div>
-    <label class="recherche">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input type="search" id="recherche" placeholder="Rechercher un nom ou un e-mail" autocomplete="off" aria-label="Rechercher un compte">
-    </label>
+    <form class="recherche-form" method="get" action="{{ url_for('admin.comptes') }}" role="search">
+      <input type="hidden" name="etat" value="{{ filtre }}">
+      <label class="recherche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="recherche" name="q" value="{{ recherche }}" placeholder="Rechercher un nom ou un e-mail" autocomplete="off" aria-label="Rechercher un compte">
+      </label>
+    </form>
   </header>
 
   <nav class="tuiles" aria-label="Filtrer les comptes">
-    <a class="tuile{% if filtre == 'tous' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='tous') }}">
+    <a class="tuile{% if filtre == 'tous' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='tous', **contexte_recherche) }}">
       <span class="tuile-valeur">{{ total }}</span><span class="tuile-libelle">Tous les comptes</span>
     </a>
-    <a class="tuile tuile-ok{% if filtre == 'actifs' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='actifs') }}">
+    <a class="tuile tuile-ok{% if filtre == 'actifs' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='actifs', **contexte_recherche) }}">
       <span class="tuile-valeur">{{ nb_actifs }}</span><span class="tuile-libelle">Actifs</span>
     </a>
-    <a class="tuile tuile-alerte{% if filtre == 'inactifs' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='inactifs') }}">
+    <a class="tuile tuile-alerte{% if filtre == 'inactifs' %} tuile-active{% endif %}" href="{{ url_for('admin.comptes', etat='inactifs', **contexte_recherche) }}">
       <span class="tuile-valeur">{{ nb_inactifs }}</span><span class="tuile-libelle">Inactifs{% if nb_demandes %} · <strong class="tuile-demandes">{{ nb_demandes }} demande{{ 's' if nb_demandes > 1 }} de réactivation</strong>{% endif %}</span>
     </a>
   </nav>
@@ -30,7 +33,7 @@
   <section class="carte carte-table">
     <div class="carte-table-entete">
       <h2>{% if filtre == 'actifs' %}Comptes actifs{% elif filtre == 'inactifs' %}Comptes inactifs{% else %}Tous les comptes{% endif %}</h2>
-      <span class="aide"><span id="nb-affiches">{{ comptes|length }}</span> compte{{ 's' if comptes|length != 1 }} affiché{{ 's' if comptes|length != 1 }}</span>
+      <span class="aide">{{ pagination.total }} compte{{ 's' if pagination.total != 1 }}{% if recherche %} pour « {{ recherche }} »{% endif %}{% if pagination.nb_pages > 1 %} · {{ pagination.debut }} à {{ pagination.fin }} affichés{% endif %}</span>
     </div>
 
     {% if comptes %}
@@ -71,16 +74,16 @@
             {% if compte.id != current_user.id %}
             <div class="actions-ligne">
               {% if compte.actif %}
-              <form method="post" action="{{ url_for('admin.desactiver', id=compte.id) }}">
+              <form method="post" action="{{ url_for('admin.desactiver', id=compte.id, **contexte) }}">
                 <button class="bouton bouton-secondaire bouton-petit" type="submit">Désactiver</button>
               </form>
               {% else %}
-              <form method="post" action="{{ url_for('admin.reactiver', id=compte.id) }}">
+              <form method="post" action="{{ url_for('admin.reactiver', id=compte.id, **contexte) }}">
                 <button class="bouton bouton-petit" type="submit">Réactiver</button>
               </form>
               {% endif %}
               {% set nb_plans = compte.evaluations|selectattr('plan')|list|length %}
-              <form method="post" action="{{ url_for('admin.supprimer', id=compte.id) }}" class="form-suppression"
+              <form method="post" action="{{ url_for('admin.supprimer', id=compte.id, **contexte) }}" class="form-suppression"
                     data-nom="{{ compte.prenom }} {{ compte.nom }}" data-email="{{ compte.email }}"
                     data-evaluations="{{ compte.evaluations|length }}" data-plans="{{ nb_plans }}">
                 <button class="bouton bouton-danger bouton-petit" type="submit">Supprimer</button>
@@ -95,7 +98,9 @@
       </tbody>
     </table>
     </div>
-    <p class="vide vide-recherche" id="aucun-resultat" hidden>Aucun compte ne correspond à cette recherche.</p>
+    {% with point_terminaison = 'admin.comptes', parametres = parametres_pagination %}{% include "_pagination.html" %}{% endwith %}
+    {% elif recherche %}
+    <p class="vide vide-recherche">Aucun compte ne correspond à « {{ recherche }} ».</p>
     {% else %}
     <p class="vide">Aucun compte dans cette catégorie.</p>
     {% endif %}
@@ -140,13 +145,14 @@
       document.getElementById('boite-confirmer').addEventListener('click', function () { boite.close(); if (formulaire) formulaire.submit(); });
       boite.addEventListener('click', function (e) { if (e.target === boite) boite.close(); });
     }
+    // Recherche côté serveur, sur tous les comptes et toutes les pages : le formulaire est envoyé
+    // quand on arrête de taper, et le curseur est remis en fin de champ au rechargement.
     var champ = document.getElementById('recherche'); if (!champ) return;
-    var lignes = document.querySelectorAll('.ligne-compte'), compteur = document.getElementById('nb-affiches'), vide = document.getElementById('aucun-resultat');
+    var minuteur = null, initial = champ.value;
+    if (initial) { champ.focus(); champ.setSelectionRange(initial.length, initial.length); }
     champ.addEventListener('input', function () {
-      var texte = champ.value.trim().toLowerCase(), visibles = 0;
-      lignes.forEach(function (l) { var ok = !texte || l.dataset.recherche.indexOf(texte) !== -1; l.hidden = !ok; if (ok) visibles++; });
-      if (compteur) compteur.textContent = visibles;
-      if (vide) vide.hidden = visibles > 0;
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () { if (champ.value.trim() !== initial.trim()) champ.form.submit(); }, 450);
     });
   })();
 </script>

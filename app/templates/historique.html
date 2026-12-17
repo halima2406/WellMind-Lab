@@ -47,9 +47,9 @@
 
   <section class="carte">
     <h1>Mes évaluations</h1>
-    <p class="sous-titre">{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }}, de la plus récente à la plus ancienne.</p>
+    <p class="sous-titre">{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }}, de la plus récente à la plus ancienne{% if pagination.nb_pages > 1 %} · {{ pagination.debut }} à {{ pagination.fin }} affichées{% endif %}.</p>
     <div class="evaluations">
-      {% for evaluation in evaluations %}
+      {% for evaluation in pagination.elements %}
       {% set lecture = evaluation.lecture_score() %}
       <article class="evaluation">
         <header class="evaluation-haut">
@@ -73,6 +73,7 @@
       </article>
       {% endfor %}
     </div>
+    {% with point_terminaison = 'questionnaire.historique', parametres = {} %}{% include "_pagination.html" %}{% endwith %}
   </section>
 </div>
 {% else %}
