@@ -407,6 +407,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .recherche svg { width: 18px; height: 18px; flex: none; }
 .recherche input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; color: var(--texte); min-width: 0; }
 .recherche input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.recherche input:focus-visible { box-shadow: none; border-color: transparent; } /* le halo est porté par la pastille */
 .tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .tuile { display: grid; gap: 2px; padding: 18px 22px; border-radius: var(--rayon); background: var(--surface); border: 1.5px solid var(--ligne); text-decoration: none; color: var(--texte); box-shadow: var(--ombre); position: relative; overflow: hidden; }
 .tuile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--degrade); opacity: 0; }
