@@ -180,7 +180,7 @@ Pour créer le premier administrateur, une commande dédiée est fournie, `flask
 python -m pytest -q
 ```
 
-Au 16 décembre : 146 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
+Au 17 décembre : 158 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
 mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
 soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
 `.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull
@@ -195,7 +195,7 @@ exigence du sujet :
   `questionnaire`, `llm`, `extras`, `interface`, `ameliorations`, `administration`, `rapport`),
   chacune fusionnée dans `main` par une pull request relue par l'autre membre ; jamais de commit
   direct sur `main` ;
-- **mêmes noms dans l'UML et dans le code**, vérifiés par un script de comparaison (partie 3.3)
+- **mêmes noms dans l'UML et dans le code**, vérifiés par un test automatique (`tests/test_conformite_uml.py`, partie 3.3)
   et consignés dans `docs/correspondance.md` ;
 - **les tests partent avec la fonctionnalité**, dans la même branche ;
 - messages de commit en français, à l'infinitif, qui disent ce que la version apporte.

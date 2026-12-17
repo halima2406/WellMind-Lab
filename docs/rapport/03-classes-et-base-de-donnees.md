@@ -26,8 +26,8 @@ Sur le diagramme, le stéréotype **«ajout»** marque les attributs et méthode
 l'équipe au-delà du sujet (annexe A) ; les autres membres réalisent le cahier des charges.
 
 **Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`,
-`demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `/is_active`
-(dérivé, exigé par Flask-Login).
+`demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `type`
+(discriminant de l'héritage), `/is_active` (dérivé, exigé par Flask-Login).
 Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique), `definir_mot_de_passe(mot_de_passe)`,
 `verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`, `se_deconnecter()`,
 `demander_reactivation()` («ajout»), `est_administrateur()`, `repondre_questionnaire(valeurs, commentaire)`,
@@ -38,20 +38,26 @@ Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique), `defini
 aucune donnée de bien-être), `lister_comptes(actif)`, `desactiver_compte(compte)`,
 `reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`.
 
-**Questionnaire** : `nom`, `consigne` ; `valider_reponses(valeurs)`, `question(numero)`.
+**Questionnaire** : `nom`, `consigne`, constantes `NB_QUESTIONS = 5`, `VALEUR_MIN = 0`, `VALEUR_MAX = 5`,
+`ECHELLE` (les six libellés officiels) ; `valider_reponses(valeurs)`, `question(numero)`.
 **Question** : `numero`, `libelle`.
 
-**Evaluation** : `id`, `date`, `score`, `commentaire` (note personnelle facultative, 300 caractères) ;
+**Evaluation** : `id`, `date`, `score`, `commentaire` (note personnelle facultative, 300 caractères),
+constantes `COEFFICIENT = 4` (formule du sujet) et, en «ajout», `SEUIL_OMS = 50`, `VARIATION_NOTABLE = 10`,
+`INTERVALLE_JOURS = 14`, `LONGUEUR_MAX_COMMENTAIRE = 300` ;
 `calculer_score()`, `generer_plan(service)`, `ajouter_reponse(question, valeur)`, `lecture_score()`
 (lecture officielle de l'OMS), `nettoyer_commentaire(texte)` (statique).
-**Reponse** : `id`, `valeur`, `/question` ; `est_valide()`.
+**Reponse** : `id`, `valeur`, `numero_question`, `/question` ; `est_valide()`.
 
 **PlanBienEtre** : `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `/liste_jours`,
-`/liste_jours_realises` ; `get_jour(numero)`, `cocher_jour(numero, realise)`, `nb_jours_realises()`.
+`/liste_jours_realises`, constante `NB_JOURS = 7` ; `get_jour(numero)`, `cocher_jour(numero, realise)`,
+`nb_jours_realises()`, `_verifier_numero(numero)` (privée).
 
-**ServiceLLM** : `modele`, `url`, `delai_max` ; `generer_plan(score, commentaire)`, `est_disponible()`,
-`reponse_de_secours(score)`, `contient_recommandation_medicale(texte)`, `construire_prompt(score, commentaire)`,
-`appeler_modele(prompt)`, `depuis_config(config)` (statique).
+**ServiceLLM** : `modele`, `url`, `delai_max`, constantes `AVERTISSEMENT`, `TERMES_MEDICAUX` (filtre médical du
+sujet) et, en «ajout», `ECRITURES_ETRANGERES`, `TUTOIEMENT`, `NB_ESSAIS = 2`, puis `TEMPERATURE = 0.6`,
+`LONGUEUR_MAX = 600` ; `generer_plan(score, commentaire)`, `est_disponible()`, `reponse_de_secours(score)`,
+`contient_recommandation_medicale(texte)`, `construire_prompt(score, commentaire)`, `appeler_modele(prompt)`,
+`_interpreter(texte)` (privée), `depuis_config(config)` (statique).
 
 ### Extraits de code : une classe du diagramme, une classe Python
 
@@ -216,10 +222,11 @@ Choix de conception :
 
 ## 3.3 Vérification de la correspondance
 
-Un script de vérification compare les classes, attributs et méthodes du fichier StarUML avec
-le code Python : il instancie les classes et liste leurs membres publics. Au 16 décembre, le
-diagramme et le code sont **identiques** : chaque attribut et chaque méthode de chacune des huit
-classes existe des deux côtés, avec le même nom et les mêmes paramètres. Les attributs dérivés
+Le test `tests/test_conformite_uml.py` (douze vérifications) lit le fichier StarUML et le compare
+aux classes Python : mêmes huit classes, mêmes attributs (colonnes, constantes, propriétés), mêmes
+méthodes avec les mêmes paramètres, rôles d'association présents dans le code, héritage
+`Administrateur` → `Utilisateur`, stéréotype «ajout» sur les membres ajoutés. Il échoue dès qu'un
+côté change sans l'autre. Au 17 décembre, le diagramme et le code sont **identiques**. Les attributs dérivés
 (`/is_active`, `/question`, `/liste_jours`, `/liste_jours_realises`) sont des propriétés Python
 calculées, les méthodes soulignées (`creer_compte`, `nettoyer_commentaire`, `depuis_config`) sont
 des méthodes de classe ou statiques. À chaque ajout de fonctionnalité, le diagramme a été mis à

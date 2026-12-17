@@ -78,7 +78,7 @@ au fil du développement, au moment de chaque décision.
 - Flask (léger, chaque classe UML devient une classe Python visible) plutôt que Django.
 - SQLite : base relationnelle livrée avec Python, un fichier `instance/wellmind.db`, quatre tables = quatre
   classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy.
-- Diagramme de classes identique au code : vérifié par script à chaque ajout.
+- Diagramme de classes identique au code : vérifié par un test Pytest (`tests/test_conformite_uml.py`).
 
 ## 9. Séparation des rôles : l'administrateur ne porte aucune donnée de bien-être
 
@@ -126,6 +126,8 @@ au fil du développement, au moment de chaque décision.
 ## 12. Marquage des ajouts sur les diagrammes
 
 - **Règle** : sur les diagrammes de cas d'utilisation et de classes, chaque cas, attribut ou méthode ajouté
-  par l'équipe porte le stéréotype «ajout», et une note le rappelle sur chaque diagramme.
+  par l'équipe porte le stéréotype «ajout», et une note le rappelle sur chaque diagramme. Tout ce que
+  l'application fait est sur les diagrammes, y compris les ajouts (suivi du plan, rappel calendrier, note
+  personnelle, ressources d'écoute, démonstration, recherche d'un compte).
 - **Pourquoi** : le sujet autorisait des ajouts personnels ; la convention permet de distinguer d'un coup
   d'œil la modélisation du cahier des charges et la valeur ajoutée du binôme.

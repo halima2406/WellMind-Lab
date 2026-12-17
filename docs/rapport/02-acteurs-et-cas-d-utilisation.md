@@ -44,6 +44,11 @@ n'est pas développé.
 | Générer l'explication et le plan 7 jours | LLM | relié à l'acteur LLM ; `<<extend>>` Fournir la réponse de secours |
 | Fournir la réponse de secours | LLM indisponible | étend le cas précédent |
 | Demander la réactivation de son compte «ajout» | — (ajout de l'équipe) | depuis la page de connexion, compte désactivé et mot de passe vérifié |
+| Suivre son plan sur 7 jours «ajout» | — (ajout de l'équipe) | `<<extend>>` Consulter ses résultats : cocher les journées réalisées, bilan du plan |
+| Télécharger le rappel calendrier «ajout» | — (ajout de l'équipe) | `<<extend>>` Consulter l'historique : fichier `.ics` du prochain point |
+| Ajouter une note personnelle «ajout» | — (ajout de l'équipe) | `<<extend>>` Répondre au questionnaire : note facultative transmise au modèle |
+| Consulter les ressources d'écoute «ajout» | — (ajout de l'équipe) | page publique des lignes d'écoute |
+| Essayer la démonstration du questionnaire «ajout» | — (ajout de l'équipe) | sur l'accueil, sans compte : score calculé en direct, rien n'est enregistré |
 
 **Convention de lecture.** Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que
 l'équipe a ajouté au-delà du sujet (cas d'utilisation, attributs, méthodes) ; une note le
@@ -62,6 +67,8 @@ Deux conventions UML structurent ce diagramme :
   réponse de secours n'intervient que si le LLM est indisponible, s'il répond de façon
   inexploitable ou si sa réponse franchit la limite médicale. Dans le code, cette condition est
   portée par `ServiceLLM.generer_plan()`, qui appelle `reponse_de_secours()` dans ces trois cas.
+  Les ajouts de l'équipe qui enrichissent une page existante (suivi du plan, rappel calendrier,
+  note personnelle) sont eux aussi des extensions : la page fonctionne sans eux.
 
 ## 2.4 Cas d'utilisation de l'Administrateur
 
@@ -74,14 +81,15 @@ Deux conventions UML structurent ce diagramme :
 | Consulter la liste des comptes | gestion des comptes | `<<include>>` Se connecter |
 | Filtrer par compte actif | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
 | Filtrer par compte désactivé | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
+| Rechercher un compte «ajout» | — (ajout de l'équipe) | `<<extend>>` Consulter la liste des comptes : recherche instantanée par nom ou e-mail |
 | Désactiver un compte | gestion des comptes | `<<include>>` Se connecter |
 | Réactiver un compte «ajout» | — (ajout de l'équipe) | `<<include>>` Se connecter |
 | Supprimer un compte | gestion des comptes | `<<include>>` Se connecter |
 
 Le sujet demande une « gestion des comptes » sans la détailler. Nous l'avons décomposée en
 quatre actions concrètes, chacune vérifiable : lister, filtrer, désactiver, supprimer, auxquelles
-nous avons ajouté la réactivation (stéréotype «ajout», voir ci-dessous). Les
-filtres sont des extensions de la consultation (ils sont facultatifs), tandis que la connexion
+nous avons ajouté la réactivation et la recherche d'un compte (stéréotype «ajout», voir ci-dessous). Les
+filtres et la recherche sont des extensions de la consultation (ils sont facultatifs), tandis que la connexion
 est incluse partout : aucune action d'administration n'est possible sans authentification, et
 le code refuse l'accès (erreur 403) à un utilisateur connecté qui n'est pas administrateur.
 
@@ -123,3 +131,9 @@ Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'e
 | Gestion des comptes | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `/admin/comptes` |
 | Réactiver un compte «ajout» | `Administrateur.reactiver_compte()` | `/admin/comptes` |
 | Demander la réactivation de son compte «ajout» | `Utilisateur.demander_reactivation()` | `/connexion` |
+| Suivre son plan sur 7 jours «ajout» | `PlanBienEtre.cocher_jour()`, `nb_jours_realises()` | `/resultats/<id>` |
+| Télécharger le rappel calendrier «ajout» | route `rappel_calendrier` (`Evaluation.INTERVALLE_JOURS`) | `/historique/rappel.ics` |
+| Ajouter une note personnelle «ajout» | `Evaluation.commentaire`, `nettoyer_commentaire()` | `/questionnaire` |
+| Consulter les ressources d'écoute «ajout» | gabarit `ressources.html` | `/ressources` |
+| Essayer la démonstration du questionnaire «ajout» | gabarit `accueil.html` (calcul 4 × somme côté navigateur) | `/` |
+| Rechercher un compte «ajout» | gabarit `administration.html` (filtre côté navigateur) | `/admin/comptes` |
