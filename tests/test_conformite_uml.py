@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect as inspecter_sqla
 
-from app.models import Administrateur, Evaluation, PlanBienEtre, Question, Questionnaire, Reponse, Utilisateur
+from app.models import Administrateur, Compte, Evaluation, PlanBienEtre, Question, Questionnaire, Reponse, Utilisateur
 from app.services.service_llm import ServiceLLM
 
 MDJ = Path(__file__).resolve().parent.parent / "docs" / "uml" / "WellMind-Lab.mdj"
 CLASSES_PYTHON = {c.__name__: c for c in
-                  (Utilisateur, Administrateur, Evaluation, Reponse, PlanBienEtre, Questionnaire, Question, ServiceLLM)}
+                  (Compte, Utilisateur, Administrateur, Evaluation, Reponse, PlanBienEtre, Questionnaire, Question, ServiceLLM)}
 # Membres techniques de SQLAlchemy / Flask-Login qui ne sont pas des éléments de conception.
 MEMBRES_TECHNIQUES = {"query", "metadata", "registry", "query_class"}
 
@@ -74,7 +74,7 @@ def membres_python(classe):
     return attributs, noms_params
 
 
-def test_les_huit_classes_du_diagramme_sont_les_classes_python():
+def test_les_neuf_classes_du_diagramme_sont_les_classes_python():
     assert set(CLASSES_UML) == set(CLASSES_PYTHON)
 
 
@@ -107,18 +107,19 @@ def test_les_roles_d_association_sont_des_attributs_de_relation():
                 assert hasattr(cible, bout["name"]), f"{porteuse['name']}.{bout['name']} manque dans le code"
 
 
-def test_la_generalisation_est_un_heritage_python():
-    gen = [e for e in INDEX.values() if e.get("_type") == "UMLGeneralization"
-           and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"]
-    assert len(gen) == 1
-    assert INDEX[gen[0]["source"]["$ref"]]["name"] == "Administrateur"
-    assert INDEX[gen[0]["target"]["$ref"]]["name"] == "Utilisateur"
-    assert issubclass(Administrateur, Utilisateur)
+def test_les_generalisations_sont_des_heritages_python():
+    """Utilisateur et Administrateur héritent tous deux de Compte, et de rien d'autre."""
+    gen = {(INDEX[e["source"]["$ref"]]["name"], INDEX[e["target"]["$ref"]]["name"])
+           for e in INDEX.values() if e.get("_type") == "UMLGeneralization"
+           and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"}
+    assert gen == {("Utilisateur", "Compte"), ("Administrateur", "Compte")}
+    assert issubclass(Utilisateur, Compte) and issubclass(Administrateur, Compte)
+    assert not issubclass(Administrateur, Utilisateur) and not issubclass(Utilisateur, Administrateur)
 
 
 def test_les_membres_ajoutes_portent_le_stereotype_ajout():
     """Les ajouts de l'équipe au-delà du sujet sont marqués «ajout» sur le diagramme."""
-    attendus = {("Utilisateur", "demande_reactivation"), ("Utilisateur", "demander_reactivation"),
+    attendus = {("Compte", "demande_reactivation"), ("Compte", "demander_reactivation"),
                 ("Administrateur", "reactiver_compte"), ("Evaluation", "commentaire"), ("Evaluation", "lecture_score"),
                 ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises")}
     marques = set()

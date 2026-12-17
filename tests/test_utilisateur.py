@@ -2,7 +2,7 @@
 import pytest
 
 from app.extensions import db
-from app.models import Administrateur, Utilisateur
+from app.models import Administrateur, Compte, Utilisateur
 
 DONNEES = dict(nom="Camara", prenom="Halima", email="halima@example.org", mot_de_passe="motdepasse123")
 
@@ -59,11 +59,15 @@ def test_utilisateur_n_est_pas_administrateur(app):
     assert creer().est_administrateur() is False
 
 
-def test_administrateur_herite_et_est_administrateur(app):
+def test_utilisateur_et_administrateur_sont_deux_comptes(app):
+    """Les deux classes héritent de Compte (même table, colonne type) ; un administrateur n'est pas un utilisateur."""
     admin = Administrateur.creer_compte(nom="Admin", prenom="Root", email="admin@example.org", mot_de_passe="administration")
-    assert isinstance(admin, Utilisateur)
-    assert admin.est_administrateur() is True
-    assert db.session.get(Utilisateur, admin.id).type == "administrateur"
+    utilisateur = creer()
+    assert isinstance(admin, Compte) and isinstance(utilisateur, Compte)
+    assert not isinstance(admin, Utilisateur)
+    assert admin.est_administrateur() is True and utilisateur.est_administrateur() is False
+    assert db.session.get(Compte, admin.id).type == "administrateur"
+    assert db.session.get(Compte, utilisateur.id).type == "utilisateur"
 
 
 # -------------------------------------------------------------------- session

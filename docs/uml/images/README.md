@@ -7,7 +7,7 @@ Exportées depuis StarUML (`docs/uml/WellMind-Lab.mdj`). À réexporter à chaqu
 | `contexte.png` | Diagramme de contexte : les trois acteurs autour du système |
 | `cas-utilisation-utilisateur.png` | Cas d'utilisation de l'utilisateur, avec le LLM en acteur secondaire |
 | `cas-utilisation-administrateur.png` | Cas d'utilisation de l'administrateur |
-| `diagramme-de-classes.png` | Diagramme de classes (8 classes, identique au code : `tests/test_conformite_uml.py`) |
+| `diagramme-de-classes.png` | Diagramme de classes (9 classes dont `Compte` abstraite, identique au code : `tests/test_conformite_uml.py`) |
 
 Sur chaque diagramme, le stéréotype «ajout» (et la note qui l'explique) marque ce que l'équipe a
 ajouté au-delà du sujet : cas d'utilisation, attributs, méthodes. Le reste modélise le cahier des charges.

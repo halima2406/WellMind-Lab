@@ -84,14 +84,15 @@ au fil du développement, au moment de chaque décision.
 
 - **Règle** : un administrateur gère les comptes (lister, filtrer, désactiver, supprimer) et rien d'autre.
   Le questionnaire, les résultats, l'historique et le rappel agenda lui sont fermés (erreur 403), et la
-  classe `Administrateur` redéfinit `repondre_questionnaire()` pour refuser. S'il veut essayer l'application,
-  il crée un compte utilisateur, comme tout le monde.
+  classe `Administrateur` ne possède pas ces méthodes. S'il veut essayer l'application, il crée un compte
+  utilisateur, comme tout le monde.
 - **Pourquoi** : dans un vrai service, la personne qui administre le système ne mélange pas son usage
   personnel et ses droits techniques. Le compte administrateur ne contient donc aucune donnée sensible,
   ce qui renforce la protection des données de chaque utilisateur demandée par le sujet.
-- **Modélisation** : l'héritage Administrateur → Utilisateur reste (connexion, mot de passe haché, compte
-  actif sont réutilisés) ; la redéfinition de `repondre_questionnaire()` figure sur le diagramme, à côté de
-  `est_administrateur()`. Tests dans `tests/test_roles.py`.
+- **Modélisation** : une classe abstraite `Compte` porte ce que les deux rôles partagent (identité, mot de
+  passe haché, connexion, état actif) ; `Utilisateur` et `Administrateur` en héritent chacune de leur côté.
+  Une première version faisait hériter Administrateur d'Utilisateur : l'administrateur héritait alors du
+  questionnaire et de l'historique, ce qui était faux. Tests dans `tests/test_roles.py`.
 
 ## 10. Réactivation d'un compte et demande de réactivation
 
@@ -108,7 +109,7 @@ au fil du développement, au moment de chaque décision.
   tourne en local sans serveur d'envoi.
 - **Modélisation** : cas d'utilisation « Réactiver un compte » (administrateur) et « Demander la
   réactivation de son compte » (utilisateur), attribut `demande_reactivation` et méthode
-  `demander_reactivation()` sur `Utilisateur`, méthode `reactiver_compte()` sur `Administrateur`, tous
+  `demander_reactivation()` sur `Compte`, méthode `reactiver_compte()` sur `Administrateur`, tous
   marqués «ajout». Tests dans `tests/test_utilisateur.py`, `tests/test_administrateur.py`,
   `tests/test_pages_admin.py`.
 

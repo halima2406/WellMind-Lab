@@ -85,6 +85,7 @@ Après une mise à jour qui ajoute une colonne, le plus simple est de supprimer 
 sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realises TEXT NOT NULL DEFAULT '[]';"
 sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
 sqlite3 instance/wellmind.db "ALTER TABLE utilisateur ADD COLUMN demande_reactivation DATETIME;"
+sqlite3 instance/wellmind.db "DROP TABLE IF EXISTS compte; ALTER TABLE utilisateur RENAME TO compte;"  # la table des comptes s'appelle désormais compte ; sinon, supprimer instance/wellmind.db et recréer les comptes
 ```
 
 **Sessions** : le cookie de session est `HttpOnly`, `SameSite=Lax` et expire après trente minutes

@@ -4,15 +4,16 @@
 
 ![Diagramme de classes](../uml/images/diagramme-de-classes.png)
 
-Le diagramme compte huit classes. Il a été conçu pour être transposé **tel quel** en Python :
+Le diagramme compte neuf classes. Il a été conçu pour être transposé **tel quel** en Python :
 chaque classe du diagramme est une classe Python du même nom, chaque attribut et chaque
 méthode portent le même nom dans le modèle et dans le code (style Python, en français). Le prof
 peut ainsi vérifier la correspondance ligne à ligne.
 
 | Classe | Rôle | Fichier Python |
 |---|---|---|
-| `Utilisateur` | compte, authentification, accès à ses propres évaluations | `app/models/utilisateur.py` |
-| `Administrateur` | hérite d'`Utilisateur` ; gestion des comptes | `app/models/utilisateur.py` |
+| `Compte` (abstraite) | ce que partagent les deux rôles : identité, mot de passe haché, connexion, état actif | `app/models/compte.py` |
+| `Utilisateur` | hérite de `Compte` ; répond au questionnaire, consulte ses résultats et son historique | `app/models/utilisateur.py` |
+| `Administrateur` | hérite de `Compte` ; gestion des comptes, aucune donnée de bien-être | `app/models/utilisateur.py` |
 | `Questionnaire` | le WHO-5 officiel : consigne, cinq questions, validation des réponses | `app/models/questionnaire.py` |
 | `Question` | une question du WHO-5 : numéro et libellé | `app/models/questionnaire.py` |
 | `Evaluation` | une passation : date, cinq réponses, score, plan | `app/models/evaluation.py` |
@@ -25,18 +26,19 @@ peut ainsi vérifier la correspondance ligne à ligne.
 Sur le diagramme, le stéréotype **«ajout»** marque les attributs et méthodes ajoutés par
 l'équipe au-delà du sujet (annexe A) ; les autres membres réalisent le cahier des charges.
 
-**Utilisateur** : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`,
-`demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `type`
+**Compte** (abstraite, en italique sur le diagramme) : `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`,
+`actif`, `demande_reactivation` («ajout», date de la demande de réactivation, vide sinon), `type`
 (discriminant de l'héritage), `/is_active` (dérivé, exigé par Flask-Login).
-Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique), `definir_mot_de_passe(mot_de_passe)`,
-`verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`, `se_deconnecter()`,
-`demander_reactivation()` («ajout»), `est_administrateur()`, `repondre_questionnaire(valeurs, commentaire)`,
-`consulter_resultat(id_evaluation)`, `consulter_historique()`.
+Méthodes : `creer_compte(nom, prenom, email, mot_de_passe)` (statique, crée un compte de la classe appelante),
+`definir_mot_de_passe(mot_de_passe)`, `verifier_mot_de_passe(mot_de_passe)`, `se_connecter(mot_de_passe)`,
+`se_deconnecter()`, `demander_reactivation()` («ajout»), `est_administrateur()` (faux par défaut).
 
-**Administrateur** (hérite d'Utilisateur) : `est_administrateur()` redéfinie (vrai),
-`repondre_questionnaire(valeurs, commentaire)` redéfinie («ajout» : refuse, un administrateur ne porte
-aucune donnée de bien-être), `lister_comptes(actif)`, `desactiver_compte(compte)`,
-`reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`.
+**Utilisateur** (hérite de Compte) : `repondre_questionnaire(valeurs, commentaire)`,
+`consulter_resultat(id_evaluation)`, `consulter_historique()`, et la composition `evaluations`.
+
+**Administrateur** (hérite de Compte) : `est_administrateur()` redéfinie (vrai), `lister_comptes(actif)`,
+`desactiver_compte(compte)`, `reactiver_compte(compte)` («ajout»), `supprimer_compte(compte)`. Il n'hérite
+d'aucune méthode de bien-être : un administrateur n'est pas un utilisateur.
 
 **Questionnaire** : `nom`, `consigne`, constantes `NB_QUESTIONS = 5`, `VALEUR_MIN = 0`, `VALEUR_MAX = 5`,
 `ECHELLE` (les six libellés officiels) ; `valider_reponses(valeurs)`, `question(numero)`.
@@ -102,31 +104,46 @@ class Evaluation(db.Model):
         return self.plan
 ```
 
-L'héritage `Administrateur` → `Utilisateur` est un héritage Python classique, que SQLAlchemy
-range dans une seule table grâce à la colonne discriminante `type` :
+Les deux héritages `Utilisateur` → `Compte` et `Administrateur` → `Compte` sont des héritages
+Python classiques, que SQLAlchemy range dans une seule table `compte` grâce à la colonne
+discriminante `type`. Chaque sous-classe n'ajoute que ce qui lui est propre :
 
 ```python
-# app/models/utilisateur.py
-class Utilisateur(UserMixin, db.Model):
-    __tablename__ = "utilisateur"
+# app/models/compte.py
+class Compte(UserMixin, db.Model):
+    __tablename__ = "compte"
     ...
-    type = db.Column(db.String(20), nullable=False, default="utilisateur")
-    __mapper_args__ = {"polymorphic_on": type, "polymorphic_identity": "utilisateur"}
+    type = db.Column(db.String(20), nullable=False)  # utilisateur / administrateur
+    __mapper_args__ = {"polymorphic_on": type}
 
+    def se_connecter(self, mot_de_passe): ...
     def est_administrateur(self):
         return False
 
 
-class Administrateur(Utilisateur):
+# app/models/utilisateur.py
+class Utilisateur(Compte):
+    __mapper_args__ = {"polymorphic_identity": "utilisateur"}
+    evaluations = db.relationship("Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", ...)
+
+    def repondre_questionnaire(self, valeurs, commentaire=None): ...
+    def consulter_resultat(self, id_evaluation): ...
+    def consulter_historique(self): ...
+
+
+class Administrateur(Compte):
     __mapper_args__ = {"polymorphic_identity": "administrateur"}
 
     def est_administrateur(self):
         return True
 
-    def repondre_questionnaire(self, valeurs, commentaire=None):
-        """Un administrateur gère les comptes, il ne porte aucune donnée de bien-être."""
-        raise PermissionError("Un administrateur ne répond pas au questionnaire : créez un compte utilisateur.")
+    def lister_comptes(self, actif=None): ...
+    def desactiver_compte(self, compte): ...
 ```
+
+Une première version faisait hériter `Administrateur` d'`Utilisateur`. C'était faux : l'administrateur
+héritait alors du questionnaire, des résultats et de l'historique, qu'il fallait interdire après coup.
+Remonter le tronc commun dans `Compte` supprime la contradiction.
 
 Enfin, le questionnaire officiel est une instance unique construite en mémoire, dont les cinq
 questions reprennent mot pour mot la version française du WHO-5 :
@@ -165,7 +182,7 @@ WHO5 = Questionnaire()
 
 | Relation | Lecture | Traduction dans le code |
 |---|---|---|
-| `Administrateur` → `Utilisateur` (généralisation) | un administrateur **est un** utilisateur | héritage Python, une seule table avec une colonne discriminante `type` |
+| `Utilisateur` → `Compte`, `Administrateur` → `Compte` (généralisations) | un utilisateur et un administrateur **sont des** comptes ; aucun n'est l'autre | héritage Python, une seule table `compte` avec une colonne discriminante `type` |
 | `Utilisateur` ◆— `Evaluation` (composition, 1 — 0..\*) | un utilisateur possède ses évaluations ; elles disparaissent avec lui | relation SQLAlchemy avec `cascade="all, delete-orphan"` |
 | `Evaluation` ◆— `Reponse` (composition, 1 — 5) | une évaluation est faite d'exactement cinq réponses | relation en cascade ; `calculer_score()` refuse autre chose que cinq réponses valides |
 | `Evaluation` ◆— `PlanBienEtre` (composition, 1 — 0..1) | au plus un plan par évaluation, supprimé avec elle | relation `uselist=False` en cascade, clé étrangère unique |
@@ -194,14 +211,14 @@ lancement. Elle comporte quatre tables, dérivées directement des classes persi
 
 | Table | Colonnes | Clés |
 |---|---|---|
-| `utilisateur` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `demande_reactivation`, `type` | `id` primaire ; `email` unique |
-| `evaluation` | `id`, `date`, `score`, `commentaire`, `utilisateur_id` | `utilisateur_id` → `utilisateur.id` |
+| `compte` | `id`, `nom`, `prenom`, `email`, `mot_de_passe_hash`, `actif`, `demande_reactivation`, `type` | `id` primaire ; `email` unique |
+| `evaluation` | `id`, `date`, `score`, `commentaire`, `utilisateur_id` | `utilisateur_id` → `compte.id` |
 | `reponse` | `id`, `valeur`, `numero_question`, `evaluation_id` | `evaluation_id` → `evaluation.id` |
 | `plan_bien_etre` | `id`, `explication`, `jours`, `genere_par_llm`, `jours_realises`, `evaluation_id` | `evaluation_id` → `evaluation.id`, unique |
 
 Choix de conception :
 
-- **Une table pour `Utilisateur` et `Administrateur`** (héritage à table unique). La colonne
+- **Une table `compte` pour `Utilisateur` et `Administrateur`** (héritage à table unique). La colonne
   `type` vaut `utilisateur` ou `administrateur` ; SQLAlchemy instancie automatiquement la bonne
   classe Python. L'administrateur n'a aucun attribut supplémentaire, une seconde table n'aurait
   rien apporté.
@@ -217,15 +234,15 @@ Choix de conception :
 - **La note personnelle** est une colonne texte facultative de 300 caractères (`commentaire`),
   nettoyée avant enregistrement (`nettoyer_commentaire()` : espaces réduits, vide → NULL, trop
   long → refusé).
-- **Suppressions en cascade** : effacer une ligne d'`utilisateur` efface ses `evaluation`, leurs
+- **Suppressions en cascade** : effacer une ligne de `compte` efface ses `evaluation`, leurs
   `reponse` et leur `plan_bien_etre`.
 
 ## 3.3 Vérification de la correspondance
 
-Le test `tests/test_conformite_uml.py` (douze vérifications) lit le fichier StarUML et le compare
-aux classes Python : mêmes huit classes, mêmes attributs (colonnes, constantes, propriétés), mêmes
-méthodes avec les mêmes paramètres, rôles d'association présents dans le code, héritage
-`Administrateur` → `Utilisateur`, stéréotype «ajout» sur les membres ajoutés. Il échoue dès qu'un
+Le test `tests/test_conformite_uml.py` (treize vérifications) lit le fichier StarUML et le compare
+aux classes Python : mêmes neuf classes, mêmes attributs (colonnes, constantes, propriétés), mêmes
+méthodes avec les mêmes paramètres, rôles d'association présents dans le code, héritages
+`Utilisateur` → `Compte` et `Administrateur` → `Compte` (et aucun autre), stéréotype «ajout» sur les membres ajoutés. Il échoue dès qu'un
 côté change sans l'autre. Au 17 décembre, le diagramme et le code sont **identiques**. Les attributs dérivés
 (`/is_active`, `/question`, `/liste_jours`, `/liste_jours_realises`) sont des propriétés Python
 calculées, les méthodes soulignées (`creer_compte`, `nettoyer_commentaire`, `depuis_config`) sont

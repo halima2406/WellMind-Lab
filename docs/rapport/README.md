@@ -24,4 +24,4 @@ Conventions :
 - diagrammes référencés depuis `../uml/images/`, captures depuis `../captures/` ;
 - extraits de code courts (la méthode qui réalise la consigne, jamais un fichier entier),
   avec le chemin du fichier en légende ;
-- noms de classes et de méthodes exactement comme dans le code (`Utilisateur.se_connecter()`).
+- noms de classes et de méthodes exactement comme dans le code (`Compte.se_connecter()`).

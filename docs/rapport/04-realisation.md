@@ -27,7 +27,7 @@ app/
   __init__.py        create_app() : crée l'application, la base, enregistre les pages
   config.py          Config (développement) et TestConfig (tests : base en mémoire, LLM coupé)
   extensions.py      db (SQLAlchemy) et login_manager (Flask-Login)
-  models/            Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre
+  models/            Compte, Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre
   services/          ServiceLLM
   routes/            un blueprint par partie : principal, authentification, questionnaire, administration
   templates/         pages HTML (héritent toutes de base.html)
@@ -180,7 +180,7 @@ Pour créer le premier administrateur, une commande dédiée est fournie, `flask
 python -m pytest -q
 ```
 
-Au 17 décembre : 158 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
+Au 17 décembre : 159 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
 mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
 soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
 `.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull

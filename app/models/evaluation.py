@@ -19,7 +19,7 @@ class Evaluation(db.Model):
     date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     score = db.Column(db.Integer, nullable=False, default=0)
     commentaire = db.Column(db.String(LONGUEUR_MAX_COMMENTAIRE))  # « ce qui a marqué ces deux semaines », facultatif
-    utilisateur_id = db.Column(db.Integer, db.ForeignKey("utilisateur.id"), nullable=False, index=True)
+    utilisateur_id = db.Column(db.Integer, db.ForeignKey("compte.id"), nullable=False, index=True)
 
     utilisateur = db.relationship("Utilisateur", back_populates="evaluations")
     reponses = db.relationship(

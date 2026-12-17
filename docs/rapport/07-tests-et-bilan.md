@@ -2,7 +2,7 @@
 
 ## 7.1 Les tests Pytest
 
-La suite compte **158 tests**, répartis en treize fichiers, un par classe du modèle ou par groupe
+La suite compte **159 tests**, répartis en treize fichiers, un par classe du modèle ou par groupe
 de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytest -q`.
 
 | Fichier | Tests | Ce qui est vérifié |
@@ -17,8 +17,8 @@ de pages. Ils s'exécutent en une cinquantaine de secondes avec `python -m pytes
 | `test_plan_evaluation.py` | 13 | plan enregistré avec l'évaluation, régénération, score affiché avant le plan, plan généré à la demande, jours cochés, note personnelle, bilan du plan précédent, rappel calendrier |
 | `test_administrateur.py` | 9 | lister, filtrer, désactiver, réactiver, supprimer, refus sur son propre compte, cascade |
 | `test_pages_admin.py` | 13 | accès (redirection, 403), filtres, actions, demande de réactivation affichée puis effacée, erreurs 404 |
-| `test_roles.py` | 7 | un administrateur ne répond pas au questionnaire, pages de bien-être fermées (403), menus distincts |
-| `test_conformite_uml.py` | 12 | le fichier StarUML et le code décrivent les mêmes classes, attributs, méthodes et paramètres ; rôles d'association, héritage, stéréotype «ajout» |
+| `test_roles.py` | 7 | un administrateur n'a aucune méthode de bien-être (il hérite de `Compte`, pas d'`Utilisateur`), pages de bien-être fermées (403), menus distincts |
+| `test_conformite_uml.py` | 13 | le fichier StarUML et le code décrivent les mêmes neuf classes, attributs, méthodes et paramètres ; rôles d'association, les deux héritages vers `Compte`, stéréotype «ajout» |
 | `test_sessions.py` | 6 | cookie `HttpOnly`/`SameSite` à durée limitée, pages connectées jamais en cache, bouton « retour » après déconnexion, session vierge à chaque connexion, retour `next` vers une page seulement et jamais vers un autre site |
 
 Trois principes ont guidé l'écriture des tests :
@@ -43,7 +43,7 @@ la version livrée passe tous les tests, sans rien installer.
 | Exigence du sujet | Réalisation | Où le vérifier |
 |---|---|---|
 | Diagrammes UML avant le code | contexte, deux diagrammes de cas d'utilisation, diagramme de classes (StarUML), conformité au code testée | `docs/uml/`, parties 2 et 3, `test_conformite_uml.py` |
-| Application Flask orientée objet | huit classes du diagramme = huit classes Python, routes sans logique métier | `app/models/`, `app/services/` |
+| Application Flask orientée objet | neuf classes du diagramme = neuf classes Python, routes sans logique métier | `app/models/`, `app/services/` |
 | Pages demandées | inscription, connexion, questionnaire, résultats, historique, plus administration et ressources | captures en partie 4 |
 | Base relationnelle | SQLite via SQLAlchemy, quatre tables, cascades | partie 3.2 |
 | Sécurité | PBKDF2-SHA256, Flask-Login, sessions à durée limitée, pages connectées jamais en cache, validation côté serveur, données par utilisateur, 403 pour les rôles | partie 5 |
@@ -51,7 +51,7 @@ la version livrée passe tous les tests, sans rien installer.
 | LLM local, plan sur sept jours | Qwen3-4B via Ollama, JSON strict, sept journées | partie 6 |
 | Réponse de secours | plan générique adapté au niveau du score, annoncé comme tel | partie 6.4 |
 | Aucune recommandation médicale | prompt, filtre, deux essais puis secours, avertissement sur chaque page | partie 6.5 |
-| Tests Pytest | 158 tests, intégration continue | partie 7.1 |
+| Tests Pytest | 159 tests, intégration continue | partie 7.1 |
 | GitHub et documentation | une branche par partie, pull requests, correspondance UML ↔ code | partie 4.7 |
 
 Toutes les exigences du sujet sont réalisées et testées.

@@ -3,7 +3,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from flask_login import current_user, login_required
 
 from app.extensions import db, login_manager
-from app.models import Utilisateur
+from app.models import Compte, Utilisateur
 
 bp = Blueprint("auth", __name__)
 
@@ -54,16 +54,16 @@ def connexion():
         return redirect(url_for("principal.accueil"))
     if request.method == "POST":
         email = (request.form.get("email") or "").strip().lower()
-        utilisateur = Utilisateur.query.filter_by(email=email).first()
+        compte = Compte.query.filter_by(email=email).first()
         mot_de_passe = request.form.get("mot_de_passe")
-        if utilisateur is not None and not utilisateur.actif and utilisateur.verifier_mot_de_passe(mot_de_passe):
+        if compte is not None and not compte.actif and compte.verifier_mot_de_passe(mot_de_passe):
             # Le mot de passe est bon : la personne est bien titulaire du compte. On lui dit qu'il est désactivé et on
             # lui permet de demander sa réactivation (le compte est mémorisé dans la session signée, pas le mot de passe).
-            session["reactivation_pour"] = utilisateur.id
-            return render_template("connexion.html", saisie=request.form, compte_desactive=utilisateur), 403
+            session["reactivation_pour"] = compte.id
+            return render_template("connexion.html", saisie=request.form, compte_desactive=compte), 403
         session.pop("reactivation_pour", None)
         # Sinon, même message dans tous les cas : on ne révèle pas si l'adresse existe.
-        if utilisateur is None or not utilisateur.se_connecter(mot_de_passe):
+        if compte is None or not compte.se_connecter(mot_de_passe):
             flash("Adresse e-mail ou mot de passe incorrect.", "erreur")
             return render_template("connexion.html", saisie=request.form), 401
         flash("Connexion réussie.", "succes")
@@ -74,12 +74,12 @@ def connexion():
 @bp.route("/connexion/demander-reactivation", methods=["POST"])
 def demander_reactivation():
     """Le titulaire d'un compte désactivé (mot de passe vérifié juste avant) demande sa réactivation."""
-    utilisateur = db.session.get(Utilisateur, session.get("reactivation_pour", 0))
-    if utilisateur is None or utilisateur.actif:
+    compte = db.session.get(Compte, session.get("reactivation_pour", 0))
+    if compte is None or compte.actif:
         session.pop("reactivation_pour", None)
         return redirect(url_for("auth.connexion"))
-    utilisateur.demander_reactivation()
-    return render_template("connexion.html", saisie={"email": utilisateur.email}, compte_desactive=utilisateur), 403
+    compte.demander_reactivation()
+    return render_template("connexion.html", saisie={"email": compte.email}, compte_desactive=compte), 403
 
 
 @bp.route("/deconnexion", methods=["POST"])

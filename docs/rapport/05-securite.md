@@ -13,7 +13,7 @@ vérification compare le haché stocké au mot de passe saisi, sans jamais recon
 de passe original.
 
 ```python
-# app/models/utilisateur.py
+# app/models/compte.py
 METHODE_HACHAGE = "pbkdf2:sha256"
 
 def definir_mot_de_passe(self, mot_de_passe):
@@ -41,7 +41,7 @@ secrète de l'application. Les pages protégées utilisent le décorateur `@logi
 toute requête sans session valide est redirigée vers `/connexion`.
 
 ```python
-# app/models/utilisateur.py
+# app/models/compte.py
 def se_connecter(self, mot_de_passe):
     """Ouvre la session si le mot de passe est bon et le compte actif."""
     if not self.actif or not self.verifier_mot_de_passe(mot_de_passe):
@@ -91,10 +91,10 @@ Un compte désactivé par un administrateur ne peut plus se connecter : la condi
 `not self.actif` refuse la connexion même si le mot de passe est correct. De plus, la
 propriété `is_active` (exigée par Flask-Login) renvoie `self.actif`, ce qui invalide la
 session d'un compte désactivé après coup : Flask-Login recharge l'utilisateur à chaque
-requête via `charger_utilisateur()` et refuse les sessions dont `is_active` est faux.
+requête via `charger_compte()` et refuse les sessions dont `is_active` est faux.
 
 ```python
-# app/models/utilisateur.py
+# app/models/compte.py
 @property
 def is_active(self):
     """Flask-Login refuse les sessions des comptes désactivés."""
@@ -107,7 +107,7 @@ révèle pas si un compte existe. Si le mot de passe est correct mais le compte 
 personne est bien le titulaire : la page lui dit alors clairement que son compte a été
 désactivé, que ses données sont conservées, et lui propose de demander la réactivation. Le
 compte concerné est mémorisé dans la session signée, jamais le mot de passe, et la demande
-(`Utilisateur.demander_reactivation()`) n'est acceptée que dans cette session. Le test
+(`Compte.demander_reactivation()`) n'est acceptée que dans cette session. Le test
 `test_connexion_signale_un_compte_desactive_au_titulaire` vérifie les deux messages.
 
 ![Connexion d'un compte désactivé](../captures/10-connexion-compte-desactive.png)
@@ -230,14 +230,9 @@ administrateur depuis le site : c'est un choix délibéré pour éviter l'élév
 
 Le compte administrateur sert à gérer les comptes et à rien d'autre. Il ne peut ni répondre au
 questionnaire, ni consulter des résultats ou un historique : ces pages lui renvoient une erreur
-403, et la classe `Administrateur` redéfinit `repondre_questionnaire()` pour refuser, même en
-cas d'appel direct :
-
-```python
-# app/models/utilisateur.py (classe Administrateur)
-def repondre_questionnaire(self, valeurs, commentaire=None):
-    raise PermissionError("Un administrateur ne répond pas au questionnaire : créez un compte utilisateur.")
-```
+403. Surtout, la classe `Administrateur` ne possède pas ces méthodes : elle hérite de `Compte`
+(connexion, mot de passe, état actif) et non d'`Utilisateur`, si bien qu'un appel direct à
+`repondre_questionnaire()` sur un administrateur n'existe tout simplement pas (`test_roles.py`).
 
 ```python
 # app/routes/questionnaire.py
@@ -260,5 +255,5 @@ chaque utilisateur demandée par le sujet. Tests : `tests/test_roles.py`.
 | Validation des saisies | `creer_compte()`, `valider_reponses()`, `calculer_score()` | `test_saisies_invalides_refusees`, `test_valider_reponses_*` |
 | Protection des données | `consulter_resultat()` vérifie `utilisateur_id` ; page 404 | `test_consulter_resultat_protege_les_donnees_de_chacun`, `test_resultats_d_un_autre_utilisateur_introuvables` |
 | Gestion des comptes | `Administrateur`, décorateur `administrateur_requis`, 403 | `test_administrateur.py`, `test_pages_admin.py` |
-| Séparation des rôles | `Administrateur.repondre_questionnaire()` refuse, pages de bien-être fermées (403) | `test_roles.py` |
+| Séparation des rôles | `Administrateur` hérite de `Compte`, pas d'`Utilisateur` : aucune méthode de bien-être ; pages fermées (403) | `test_roles.py` |
 | Compte désactivé | message explicite seulement si le mot de passe est bon ; demande de réactivation liée à la session | `test_connexion_signale_un_compte_desactive_au_titulaire`, `test_demande_de_reactivation_depuis_la_page_de_connexion` |

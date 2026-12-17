@@ -11,11 +11,14 @@ def connecter_admin(client):
     client.post("/connexion", data=ADMIN)
 
 
-def test_un_administrateur_ne_repond_pas_au_questionnaire(app):
+def test_un_administrateur_n_a_aucune_methode_de_bien_etre(app):
+    """Administrateur et Utilisateur héritent de Compte, pas l'un de l'autre : l'administrateur n'a ni questionnaire,
+    ni résultats, ni historique, et il n'est pas un Utilisateur."""
     admin = Administrateur.creer_compte(nom="Root", prenom="Admin", email=ADMIN["email"], mot_de_passe=ADMIN["mot_de_passe"])
-    with pytest.raises(PermissionError, match="compte utilisateur"):
-        admin.repondre_questionnaire([3, 3, 3, 3, 3])
-    assert admin.consulter_historique() == []
+    assert not isinstance(admin, Utilisateur)
+    for methode in ("repondre_questionnaire", "consulter_resultat", "consulter_historique", "evaluations"):
+        assert not hasattr(admin, methode), methode
+    assert admin.est_administrateur() and admin.verifier_mot_de_passe(ADMIN["mot_de_passe"])  # mais il a tout ce qu'a un Compte
 
 
 @pytest.mark.parametrize("url", ["/questionnaire", "/historique", "/resultats/1", "/historique/rappel.ics"])

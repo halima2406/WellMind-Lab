@@ -5,7 +5,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models import Utilisateur
+from app.models import Compte
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -44,7 +44,7 @@ def comptes():
 @bp.route("/comptes/<int:id>/desactiver", methods=["POST"])
 @administrateur_requis
 def desactiver(id):
-    compte = db.session.get(Utilisateur, id)
+    compte = db.session.get(Compte, id)
     if compte is None:
         abort(404)
     try:
@@ -58,7 +58,7 @@ def desactiver(id):
 @bp.route("/comptes/<int:id>/reactiver", methods=["POST"])
 @administrateur_requis
 def reactiver(id):
-    compte = db.session.get(Utilisateur, id)
+    compte = db.session.get(Compte, id)
     if compte is None:
         abort(404)
     current_user.reactiver_compte(compte)
@@ -69,7 +69,7 @@ def reactiver(id):
 @bp.route("/comptes/<int:id>/supprimer", methods=["POST"])
 @administrateur_requis
 def supprimer(id):
-    compte = db.session.get(Utilisateur, id)
+    compte = db.session.get(Compte, id)
     if compte is None:
         abort(404)
     try:

@@ -11,7 +11,7 @@ cas d'utilisation, un par acteur principal.
 | Acteur | Rôle | Type |
 |---|---|---|
 | **Utilisateur** | Personne qui crée un compte, répond au questionnaire WHO-5, consulte son score, son plan et son historique. | principal |
-| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il hérite de l'Utilisateur (généralisation). | principal |
+| **Administrateur** | Utilisateur disposant de droits supplémentaires : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il n'est **pas** un utilisateur : les deux acteurs partagent seulement un compte de connexion (classe `Compte`, partie 3). | principal |
 | **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
 
 Le LLM est un acteur **secondaire** : il est dessiné à droite du système et relié uniquement au
@@ -76,7 +76,7 @@ Deux conventions UML structurent ce diagramme :
 
 | Cas d'utilisation | Exigence du sujet | Relation |
 |---|---|---|
-| Se connecter / Se déconnecter | hérités de l'Utilisateur | — |
+| Se connecter / Se déconnecter | communs aux deux acteurs (classe `Compte`) | — |
 | Répondre au questionnaire, consulter résultats et historique | **non accessibles** à l'administrateur (séparation des rôles) | refus 403 |
 | Consulter la liste des comptes | gestion des comptes | `<<include>>` Se connecter |
 | Filtrer par compte actif | gestion des comptes | `<<extend>>` Consulter la liste des comptes |
@@ -96,13 +96,13 @@ le code refuse l'accès (erreur 403) à un utilisateur connecté qui n'est pas a
 **L'administrateur ne porte aucune donnée de bien-être.** Dans la vraie vie, la personne qui
 administre un système ne mélange pas son usage personnel et ses droits techniques. Le compte
 administrateur n'a donc accès qu'à la gestion des comptes : le questionnaire, les résultats et
-l'historique lui sont fermés (erreur 403), et la classe `Administrateur` redéfinit
-`repondre_questionnaire()` pour refuser. S'il souhaite essayer l'application, il crée un compte
-utilisateur comme tout le monde. L'héritage reste justifié : il réutilise la connexion, le
-mot de passe haché et l'état actif du compte (annexe A, point 9).
+l'historique lui sont fermés (erreur 403), et la classe `Administrateur` ne possède même pas ces
+méthodes : `Utilisateur` et `Administrateur` héritent toutes deux d'une classe `Compte` (identité,
+mot de passe haché, connexion, état actif) et non l'une de l'autre. S'il souhaite essayer
+l'application, il crée un compte utilisateur comme tout le monde (annexe A, point 9).
 
 La désactivation est distincte de la suppression : un compte désactivé conserve ses données
-mais ne peut plus se connecter (`Utilisateur.se_connecter()` refuse un compte dont l'attribut
+mais ne peut plus se connecter (`Compte.se_connecter()` refuse un compte dont l'attribut
 `actif` est faux), alors que la suppression efface le compte et, par composition, toutes ses
 évaluations.
 
@@ -121,8 +121,8 @@ Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'e
 
 | Cas d'utilisation | Méthode | Page |
 |---|---|---|
-| Créer un compte | `Utilisateur.creer_compte()` | `/inscription` |
-| Se connecter | `Utilisateur.se_connecter()` | `/connexion` |
+| Créer un compte | `Compte.creer_compte()` (appelée sur `Utilisateur`) | `/inscription` |
+| Se connecter | `Compte.se_connecter()` | `/connexion` |
 | Répondre au questionnaire WHO-5 | `Utilisateur.repondre_questionnaire()` | `/questionnaire` |
 | Générer l'explication et le plan 7 jours | `Evaluation.generer_plan()`, `ServiceLLM.generer_plan()` | `/resultats/<id>` |
 | Fournir la réponse de secours | `ServiceLLM.reponse_de_secours()` | `/resultats/<id>` |

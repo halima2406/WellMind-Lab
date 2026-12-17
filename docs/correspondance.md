@@ -6,13 +6,13 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 
 | Exigence du sujet | Cas d'utilisation | Classe et méthode | Test | Page |
 |---|---|---|---|---|
-| Créer un compte | Créer un compte | `Utilisateur.creer_compte()`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | `/inscription` |
-| Se connecter, sessions | Se connecter, Se déconnecter | `Utilisateur.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()`, `charger_utilisateur()`, cookie `HttpOnly`/`SameSite`/30 min, pages connectées jamais en cache, retour `next` encadré | `tests/test_utilisateur.py`, `tests/test_sessions.py` | `/connexion` |
-| Mots de passe hachés | Se connecter | `Utilisateur.mot_de_passe_hash`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | — |
+| Créer un compte | Créer un compte | `Compte.creer_compte()`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | `/inscription` |
+| Se connecter, sessions | Se connecter, Se déconnecter | `Compte.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()`, `charger_compte()`, cookie `HttpOnly`/`SameSite`/30 min, pages connectées jamais en cache, retour `next` encadré | `tests/test_utilisateur.py`, `tests/test_sessions.py` | `/connexion` |
+| Mots de passe hachés | Se connecter | `Compte.mot_de_passe_hash`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | — |
 | Validation des saisies | Répondre au questionnaire WHO-5 | `Questionnaire.valider_reponses()`, `Reponse.est_valide()` | `tests/test_questionnaire.py` | `/questionnaire` |
 | Questionnaire WHO-5 officiel (5 questions, deux dernières semaines) | Répondre au questionnaire WHO-5 | `Questionnaire`, `Question` | `tests/test_questionnaire.py` | `/questionnaire` |
 | Score = 4 × somme des cinq réponses | Répondre au questionnaire WHO-5 | `Evaluation.calculer_score()` | `tests/test_evaluation.py` | `/resultats` |
-| Enregistrer utilisateurs, réponses et scores | Répondre au questionnaire WHO-5 | `Utilisateur`, `Evaluation`, `Reponse` (tables SQLite) | `tests/test_evaluation.py` | — |
+| Enregistrer utilisateurs, réponses et scores | Répondre au questionnaire WHO-5 | `Compte`/`Utilisateur`, `Evaluation`, `Reponse` (tables SQLite) | `tests/test_evaluation.py` | — |
 | LLM : expliquer le score, plan sur 7 jours | Générer l'explication et le plan 7 jours | `ServiceLLM.generer_plan()`, `Evaluation.generer_plan()`, `PlanBienEtre.get_jour()` | `tests/test_service_llm.py`, `tests/test_plan_evaluation.py` | `/resultats` |
 | Réponse de secours si le LLM est indisponible | Fournir la réponse de secours | `ServiceLLM.est_disponible()`, `reponse_de_secours()` | `tests/test_service_llm.py` | `/resultats` |
 | Empêcher les recommandations médicales | Générer l'explication et le plan 7 jours | `ServiceLLM.contient_recommandation_medicale()`, `construire_prompt()` (interdits dans le prompt) | `tests/test_service_llm.py` | `/resultats` |
@@ -20,7 +20,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Historique des évaluations | Consulter l'historique de ses évaluations | `Utilisateur.consulter_historique()` | `tests/test_pages.py` | `/historique` |
 | Protection des données de chaque utilisateur | Consulter ses résultats | `Utilisateur.consulter_resultat()` refuse l'accès aux évaluations d'autrui | `tests/test_pages.py` | — |
 | Gestion des comptes par l'administrateur | Consulter la liste, Désactiver, Supprimer, Filtrer | `Administrateur.lister_comptes()`, `desactiver_compte()`, `supprimer_compte()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py` | `/admin/comptes` |
-| *Ajout au-delà du sujet* : réactiver un compte désactivé, et demande de réactivation par le titulaire (message explicite à la connexion, demande datée visible par l'administrateur) | Réactiver un compte «ajout», Demander la réactivation de son compte «ajout» | `Administrateur.reactiver_compte()`, `Utilisateur.demande_reactivation`, `Utilisateur.demander_reactivation()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py`, `tests/test_utilisateur.py` | `/connexion`, `/admin/comptes` |
+| *Ajout au-delà du sujet* : réactiver un compte désactivé, et demande de réactivation par le titulaire (message explicite à la connexion, demande datée visible par l'administrateur) | Réactiver un compte «ajout», Demander la réactivation de son compte «ajout» | `Administrateur.reactiver_compte()`, `Compte.demande_reactivation`, `Compte.demander_reactivation()` | `tests/test_administrateur.py`, `tests/test_pages_admin.py`, `tests/test_utilisateur.py` | `/connexion`, `/admin/comptes` |
 | *Ajout au-delà du sujet* : page d'accueil avec démonstration du questionnaire (score calculé en direct, rien n'est enregistré) | Essayer la démonstration du questionnaire «ajout» | gabarit `accueil.html` (calcul côté navigateur de 4 × somme) | `tests/test_structure.py` | `/` |
 | *Ajout au-delà du sujet* : lecture officielle OMS du score (sous 50, bien-être faible, orientation sans diagnostic) | Consulter ses résultats | `Evaluation.lecture_score()` | `tests/test_lecture_score.py` | `/resultats/<id>`, `/historique` |
 | *Ajout au-delà du sujet* : score affiché immédiatement, plan généré en arrière-plan | Générer l'explication et le plan 7 jours | route `/resultats/<id>/plan` (POST génère, GET interroge), `Evaluation.generer_plan()` | `tests/test_plan_evaluation.py` | `/resultats/<id>` |
@@ -32,7 +32,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | *Ajout au-delà du sujet* : bilan de fin de plan (jours réalisés du plan précédent, lien avec l'évolution du score) | Suivre son plan sur 7 jours «ajout», Consulter ses résultats | `principal.plan_termine()`, gabarits `resultats.html` et `accueil.html` | `tests/test_plan_evaluation.py`, `tests/test_pages.py` | `/`, `/resultats/<id>` |
 | *Ajout au-delà du sujet* : rappel du prochain point au format calendrier (.ics) | Télécharger le rappel calendrier «ajout» | route `questionnaire.rappel_calendrier` | `tests/test_plan_evaluation.py` | `/historique/rappel.ics` |
 | *Ajout au-delà du sujet* : recherche instantanée d'un compte dans la gestion des comptes | Rechercher un compte «ajout» | gabarit `administration.html` (filtre côté navigateur) | — | `/admin/comptes` |
-| Séparation des rôles (ajout au-delà du sujet) | — | `Administrateur.repondre_questionnaire()` refuse ; pages de bien-être fermées à l'administrateur (403) | `tests/test_roles.py` | `/`, menu |
+| Séparation des rôles (ajout au-delà du sujet) | — | `Utilisateur` et `Administrateur` héritent de `Compte`, pas l'un de l'autre : l'administrateur n'a aucune méthode de bien-être ; pages fermées (403) | `tests/test_roles.py` | `/`, menu |
 | Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/uml/` | `tests/test_conformite_uml.py` (diagramme de classes = code) | — |
