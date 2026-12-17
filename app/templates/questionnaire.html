@@ -9,6 +9,7 @@
       <div class="aq-center">
         <p class="aq-eyebrow">Question {{ question.numero }} sur {{ questionnaire.NB_QUESTIONS }}</p>
         <h2 class="aq-title">{{ question.libelle }}</h2>
+        {% if loop.first %}<p class="aq-hint">{{ questionnaire.consigne }}</p>{% endif %}
         <div class="aq-options">
           {% for valeur, libelle in questionnaire.ECHELLE %}
           <label class="aq-pill" style="--i:{{ loop.index0 }}">
@@ -24,10 +25,10 @@
 
     <section class="aq-slide" data-idx="{{ questionnaire.NB_QUESTIONS }}">
       <div class="aq-center">
-        <p class="aq-eyebrow">Derniere etape</p>
+        <p class="aq-eyebrow">Dernière étape</p>
         <h2 class="aq-title">Souhaitez-vous ajouter une note ?</h2>
-        <p class="aq-hint">Facultatif. Elle sera prise en compte dans votre plan personnalise.</p>
-        <textarea id="commentaire" name="commentaire" class="aq-textarea" rows="3" maxlength="{{ longueur_max }}" placeholder="Ce qui a marque ces deux dernieres semaines…">{{ saisie.get('commentaire', '') }}</textarea>
+        <p class="aq-hint">Facultatif. Elle sera prise en compte dans votre plan personnalisé.</p>
+        <textarea id="commentaire" name="commentaire" class="aq-textarea" rows="3" maxlength="{{ longueur_max }}" placeholder="Ce qui a marqué ces deux dernières semaines…">{{ saisie.get('commentaire', '') }}</textarea>
         <button class="aq-cta" type="submit" id="envoyer">Calculer mon score</button>
         <p class="aq-loading" id="patience" hidden>Calcul en cours…</p>
       </div>
