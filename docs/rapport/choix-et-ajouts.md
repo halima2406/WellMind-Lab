@@ -64,6 +64,9 @@ au fil du développement, au moment de chaque décision.
 - **Pourquoi** : le modèle écrit environ 30 jetons par seconde sur un ordinateur portable, soit 10 à 14 s
   par plan. Réglages : réponses courtes (`LONGUEUR_MAX = 600` jetons), modèle gardé en mémoire 30 minutes.
 - Si la page est quittée, la génération continue et le plan est disponible dans l'historique.
+- **Modélisation** : la composition Evaluation ◆— PlanBienEtre est bien 1 — 1. Les quelques secondes de
+  génération sont un détail d'exécution, pas de conception : toute évaluation a son plan, la réponse de
+  secours le garantit même sans modèle.
 
 ## 7. Garde-fous du modèle de langage
 

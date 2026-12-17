@@ -17387,7 +17387,7 @@
         "reference": {
          "$ref": "AAAAAAKFduEgATksbm0="
         },
-        "multiplicity": "0..1",
+        "multiplicity": "1",
         "name": "plan",
         "visibility": "private"
        }

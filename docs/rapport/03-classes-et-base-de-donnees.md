@@ -184,7 +184,7 @@ WHO5 = Questionnaire()
 | `Utilisateur` → `Compte`, `Administrateur` → `Compte` (généralisations) | un utilisateur et un administrateur **sont des** comptes ; aucun n'est l'autre | héritage Python, une seule table `compte` avec une colonne discriminante `type` |
 | `Utilisateur` ◆— `Evaluation` (composition, 1 — 0..\*) | un utilisateur possède ses évaluations ; elles disparaissent avec lui | relation SQLAlchemy avec `cascade="all, delete-orphan"` |
 | `Evaluation` ◆— `Reponse` (composition, 1 — 5) | une évaluation est faite d'exactement cinq réponses | relation en cascade ; `calculer_score()` refuse autre chose que cinq réponses valides |
-| `Evaluation` ◆— `PlanBienEtre` (composition, 1 — 0..1) | au plus un plan par évaluation, supprimé avec elle | relation `uselist=False` en cascade, clé étrangère unique |
+| `Evaluation` ◆— `PlanBienEtre` (composition, 1 — 1) | chaque évaluation a son plan, et un seul, supprimé avec elle ; la réponse de secours garantit qu'il existe toujours, même sans modèle | relation `uselist=False` en cascade, clé étrangère unique ; le plan est produit quelques secondes après le score (partie 6.1) |
 | `Questionnaire` ◆— `Question` (composition, 1 — 5) | le WHO-5 est fait de ses cinq questions | liste construite dans `Questionnaire.__init__` |
 | `Reponse` — `Question` (association, 0..\* — 1) | chaque réponse se rapporte à une question | `Reponse.numero_question` ; la question est retrouvée dans le questionnaire officiel |
 | `Evaluation` ⇢ `ServiceLLM` (dépendance) | l'évaluation utilise le service pour produire son plan | `generer_plan(service)` reçoit le service en paramètre |
