@@ -12,17 +12,7 @@ uniquement un haché PBKDF2-SHA256 avec un sel aléatoire, produit par Werkzeug.
 vérification compare le haché stocké au mot de passe saisi, sans jamais reconstruire le mot
 de passe original.
 
-```python
-# app/models/compte.py
-METHODE_HACHAGE = "pbkdf2:sha256"
-
-def definir_mot_de_passe(self, mot_de_passe):
-    """Enregistre uniquement le haché du mot de passe : PBKDF2-SHA256 avec sel aléatoire."""
-    self.mot_de_passe_hash = generate_password_hash(mot_de_passe, method=METHODE_HACHAGE)
-
-def verifier_mot_de_passe(self, mot_de_passe):
-    return check_password_hash(self.mot_de_passe_hash, mot_de_passe or "")
-```
+![Hachage, vérification et connexion (app/models/compte.py, lignes 58 à 74)](../captures/code/compte-mot-de-passe.png)
 
 Le test `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` crée un compte et vérifie
 que la colonne `mot_de_passe_hash` ne contient pas le mot de passe en clair, qu'elle commence
@@ -40,17 +30,7 @@ La gestion des sessions repose sur Flask-Login. Après vérification du mot de p
 secrète de l'application. Les pages protégées utilisent le décorateur `@login_required` :
 toute requête sans session valide est redirigée vers `/connexion`.
 
-```python
-# app/models/compte.py
-def se_connecter(self, mot_de_passe):
-    """Ouvre la session si le mot de passe est bon et le compte actif."""
-    if not self.actif or not self.verifier_mot_de_passe(mot_de_passe):
-        return False
-    session.clear()  # nouvelle session à chaque connexion : rien de l'ancienne ne survit
-    session.permanent = True  # la durée de vie configurée (30 minutes) s'applique
-    login_user(self)
-    return True
-```
+![La route de connexion : compte désactivé prévenu, message générique sinon (app/routes/authentification.py, lignes 51 à 77)](../captures/code/authentification-connexion.png)
 
 ### Règles simples sur la session
 
@@ -72,15 +52,7 @@ Flask-Login :
   fait que vers une page de ce site, jamais vers une autre adresse, et jamais vers une action
   (formulaire POST) : une action tentée après l'expiration de la session n'est pas rejouée.
 
-```python
-# app/routes/authentification.py
-@login_manager.unauthorized_handler
-def connexion_requise():
-    flash("Connectez-vous pour accéder à cette page.", "info")
-    if request.method == "GET":
-        return redirect(url_for("auth.connexion", next=request.full_path.rstrip("?")))
-    return redirect(url_for("auth.connexion"))
-```
+![Redirection vers la connexion et retour « next » encadré (app/routes/authentification.py, lignes 11 à 29)](../captures/code/authentification-connexion-requise.png)
 
 Nous avions d'abord lié la session au navigateur qui l'avait ouverte (empreinte de l'adresse et du
 navigateur vérifiée à chaque requête). Cette règle, plus lourde que nécessaire pour une application
@@ -93,13 +65,7 @@ propriété `is_active` (exigée par Flask-Login) renvoie `self.actif`, ce qui i
 session d'un compte désactivé après coup : Flask-Login recharge l'utilisateur à chaque
 requête via `charger_compte()` et refuse les sessions dont `is_active` est faux.
 
-```python
-# app/models/compte.py
-@property
-def is_active(self):
-    """Flask-Login refuse les sessions des comptes désactivés."""
-    return self.actif
-```
+![Déconnexion et propriété is_active lue par Flask-Login (app/models/compte.py, lignes 75 à 83)](../captures/code/compte-is-active.png)
 
 Le message affiché dépend de ce que la personne a prouvé. Si l'adresse est inconnue ou le mot
 de passe faux, le message reste générique (« adresse e-mail ou mot de passe incorrect ») : on ne
@@ -116,18 +82,7 @@ Les pages d'administration ajoutent un second niveau de contrôle. Le décorateu
 `administrateur_requis` vérifie que l'utilisateur connecté est un administrateur ; sinon, il
 renvoie une erreur 403 :
 
-```python
-# app/routes/administration.py
-def administrateur_requis(vue):
-    """Décorateur : connecté ET administrateur, sinon 403."""
-    @wraps(vue)
-    @login_required
-    def verifier(*args, **kwargs):
-        if not isinstance(current_user._get_current_object(), Administrateur):
-            abort(403)
-        return vue(*args, **kwargs)
-    return verifier
-```
+![Le décorateur qui réserve les pages d'administration (app/routes/administration.py, lignes 16 à 26)](../captures/code/administration-requis.png)
 
 Les tests `test_anonyme_redirige_vers_connexion` et `test_utilisateur_simple_recoit_403`
 vérifient ces deux niveaux : un visiteur anonyme est redirigé, un utilisateur simple reçoit
@@ -163,15 +118,7 @@ Chaque utilisateur ne peut consulter que ses propres évaluations. La méthode
 `consulter_resultat()` vérifie que l'évaluation demandée appartient bien à l'utilisateur
 connecté :
 
-```python
-# app/models/utilisateur.py
-def consulter_resultat(self, id_evaluation):
-    """Retourne une de SES évaluations ; LookupError sinon (protection des données de chacun)."""
-    evaluation = db.session.get(Evaluation, id_evaluation)
-    if evaluation is None or evaluation.utilisateur_id != self.id:
-        raise LookupError("Cette évaluation n'existe pas ou ne vous appartient pas.")
-    return evaluation
-```
+![Chaque utilisateur ne voit que ses évaluations (app/models/utilisateur.py, lignes 48 à 59)](../captures/code/utilisateur-consulter.png)
 
 Le test `test_consulter_resultat_protege_les_donnees_de_chacun` crée deux utilisateurs, fait
 passer le questionnaire à l'un et vérifie que l'autre reçoit une erreur en tentant de
@@ -201,28 +148,7 @@ et rappelle que l'action est définitive.
 
 Deux garde-fous empêchent un administrateur de se couper l'accès :
 
-```python
-# app/models/utilisateur.py (classe Administrateur)
-def desactiver_compte(self, compte):
-    if compte.id == self.id:
-        raise ValueError("Un administrateur ne peut pas désactiver son propre compte.")
-    compte.actif = False
-    if isinstance(compte, Utilisateur):
-        compte.demande_reactivation = None
-    db.session.commit()
-
-def reactiver_compte(self, compte):
-    compte.actif = True
-    if isinstance(compte, Utilisateur):
-        compte.demande_reactivation = None  # la demande est satisfaite
-    db.session.commit()
-
-def supprimer_compte(self, compte):
-    if compte.id == self.id:
-        raise ValueError("Un administrateur ne peut pas supprimer son propre compte.")
-    db.session.delete(compte)
-    db.session.commit()
-```
+![Les méthodes de gestion des comptes et leurs garde-fous (app/models/utilisateur.py, lignes 60 à 100)](../captures/code/administrateur-classe.png)
 
 La suppression efface le compte et, par composition (cascade SQLAlchemy), toutes ses
 évaluations, réponses et plans. Le test `test_supprimer_un_compte_supprime_ses_evaluations` le
@@ -240,13 +166,7 @@ questionnaire, ni consulter des résultats ou un historique : ces pages lui renv
 (connexion, mot de passe, état actif) et non d'`Utilisateur`, si bien qu'un appel direct à
 `repondre_questionnaire()` sur un administrateur n'existe tout simplement pas (`test_roles.py`).
 
-```python
-# app/routes/questionnaire.py
-@bp.before_request
-def refuser_aux_administrateurs():
-    if isinstance(current_user._get_current_object(), Administrateur):
-        abort(403)
-```
+![Les pages de bien-être sont fermées aux administrateurs (app/routes/questionnaire.py, lignes 23 à 29)](../captures/code/questionnaire-refus-admin.png)
 
 Le menu et l'accueil s'adaptent au rôle. Ainsi, le compte qui détient les droits techniques ne
 contient aucune donnée sensible de bien-être, ce qui renforce la protection des données de

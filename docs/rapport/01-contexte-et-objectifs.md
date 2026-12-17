@@ -51,18 +51,7 @@ professionnel de santé. Cet avertissement figure sur chaque page, et plusieurs 
 techniques (partie 6) empêchent le modèle de langage de franchir cette limite. Lorsque le score
 est faible, l'application oriente vers des lignes d'écoute réelles et vers un professionnel.
 
-## 1.5 Équipe et organisation
-
-| Membre | Parties réalisées |
-|---|---|
-| Halima Lena Camara | modélisation UML, structure Flask, authentification, questionnaire et score, service LLM, interface, améliorations, parties 1 à 4 et 7 du rapport |
-| Joseph Auryl Akakpo | administration (gestion des comptes), commande de création d'administrateur, parties 5 et 6 du rapport |
-
-Le travail a suivi l'ordre du sujet : modélisation validée contre le cahier des charges, puis
-code écrit classe par classe en suivant le diagramme, chaque fonctionnalité accompagnée de ses
-tests et développée sur sa propre branche GitHub, fusionnée par pull request (partie 4.7).
-
-## 1.6 Plan du rapport
+## 1.5 Plan du rapport
 
 - **Partie 2** : acteurs et cas d'utilisation.
 - **Partie 3** : diagramme de classes et base de données.

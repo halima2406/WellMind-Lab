@@ -26,6 +26,9 @@ for nom in PARTIES:
                              extension_configs={"codehilite": {"guess_lang": False}})
     # Une légende suivie d'une image forment un bloc insécable : la légende ne reste pas seule en bas de page.
     html = re.sub(r"<p>(<strong>\d\d\. .*?)</p>\s*<p>(<img[^>]*>)</p>", r'<div class="capture"><p>\1</p>\2</div>', html, flags=re.S)
+    # Captures du code et du Terminal : une figure avec sa légende, sans bordure (la fenêtre a la sienne).
+    html = re.sub(r'<p><img alt="([^"]*)" src="([^"]*/captures/(?:code|terminal)/[^"]*)"\s*/?></p>',
+                  r'<figure class="fenetre"><img alt="\1" src="\2"><figcaption>\1</figcaption></figure>', html)
     corps.append(f'<section class="partie">{html}</section>')
 
 css_code = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
@@ -50,6 +53,9 @@ pre {{ font-size: 8.5pt; line-height: 1.35; padding: 8pt 10pt; border: 1px solid
 pre code {{ background: none; padding: 0; }}
 img {{ max-width: 100%; max-height: 215mm; object-fit: contain; display: block; margin: 8pt auto; border: 1px solid #dfe6e8; page-break-inside: avoid; }}
 .capture {{ page-break-inside: avoid; margin: 10pt 0; }}
+figure.fenetre {{ margin: 10pt 0 14pt; page-break-inside: avoid; }}
+figure.fenetre img {{ border: 0; margin: 0 auto; max-height: 225mm; }}
+figure.fenetre figcaption {{ font-size: 9pt; color: #555; text-align: center; margin-top: 4pt; }}
 .capture p {{ margin: 0 0 4pt; }}
 blockquote {{ margin: 8pt 0; padding: 6pt 12pt; border-left: 3px solid #0f766e; background: #f3f6f7; }}
 .codehilite {{ background: transparent; }}

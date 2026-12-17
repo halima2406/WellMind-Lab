@@ -4,14 +4,9 @@
 
 La suite compte **170 tests**, répartis en treize fichiers, un par classe du modèle ou par groupe
 de pages. Ils s'exécutent avec `python -m pytest -q` : moins d'une minute sur GitHub Actions,
-environ une minute et demie sur un ordinateur portable. Sortie réelle du 17 décembre 2026 :
+environ une minute et demie sur un ordinateur portable. Capture réelle du 17 décembre 2026 :
 
-```
-$ python -m pytest -q
-...................................................................................... [ 50%]
-...................................................................................... [100%]
-170 passed, 1 warning in 83.76s (0:01:23)
-```
+![La suite complète dans le Terminal : 170 tests réussis](../captures/terminal/07-pytest.png)
 
 | Fichier | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -28,6 +23,8 @@ $ python -m pytest -q
 | `test_roles.py` | 9 | un administrateur n'a aucune méthode de bien-être (il hérite de `Compte`, pas d'`Utilisateur`), pages de bien-être fermées (403), menus et pied de page distincts |
 | `test_conformite_uml.py` | 15 | le fichier StarUML et le code décrivent les mêmes neuf classes, attributs, méthodes et paramètres ; rôles d'association, les deux héritages vers `Compte`, valeurs par défaut des paramètres, dépendances dessinées réelles, unicité des éléments du modèle, stéréotype «ajout» |
 | `test_sessions.py` | 6 | cookie `HttpOnly`/`SameSite` à durée limitée, pages connectées jamais en cache, bouton « retour » après déconnexion, session vierge à chaque connexion, retour `next` vers une page seulement et jamais vers un autre site |
+
+![Exemple : les tests de la formule du score et de l'enregistrement (tests/test_evaluation.py)](../captures/code/test-evaluation.png)
 
 Trois principes ont guidé l'écriture des tests :
 
@@ -46,24 +43,7 @@ Le fichier `.github/workflows/tests.yml` lance `pytest -q` sur GitHub Actions à
 chaque pull request, sous Python 3.12. Un correcteur peut ainsi vérifier sur la page du dépôt que
 la version livrée passe tous les tests, sans rien installer.
 
-```yaml
-# .github/workflows/tests.yml
-name: Tests
-on:
-  push:
-    branches: ["**"]
-  pull_request:
-jobs:
-  pytest:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: pytest -q
-```
+![Le workflow GitHub Actions (.github/workflows/tests.yml)](../captures/code/workflow-tests.png)
 
 Plus de cent exécutions ont eu lieu pendant le projet ; la capture montre les dernières, toutes
 vertes, chacune en moins d'une minute.

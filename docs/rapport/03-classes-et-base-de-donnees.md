@@ -68,77 +68,19 @@ La classe `Evaluation` montre la transposition : les attributs du diagramme devi
 colonnes, les compositions deviennent des relations en cascade, et la formule du sujet est
 portée par la méthode `calculer_score()` qui refuse toute évaluation incomplète.
 
-```python
-# app/models/evaluation.py
-class Evaluation(db.Model):
-    """Une passation du questionnaire par un utilisateur : date, cinq réponses, score sur 100."""
+![Classe Evaluation : attributs, relations et calcul du score (app/models/evaluation.py, lignes 8 à 52)](../captures/code/evaluation-classe.png)
 
-    __tablename__ = "evaluation"
-    COEFFICIENT = 4  # Score = 4 × somme des cinq réponses (0 à 25) -> 0 à 100
-
-    id = db.Column(db.Integer, primary_key=True)
-    date = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-    score = db.Column(db.Integer, nullable=False, default=0)
-    commentaire = db.Column(db.String(LONGUEUR_MAX_COMMENTAIRE))  # note personnelle facultative
-    utilisateur_id = db.Column(db.Integer, db.ForeignKey("utilisateur.id"), nullable=False, index=True)
-
-    utilisateur = db.relationship("Utilisateur", back_populates="evaluations")
-    reponses = db.relationship("Reponse", back_populates="evaluation",
-                               cascade="all, delete-orphan", order_by="Reponse.numero_question")
-    plan = db.relationship("PlanBienEtre", back_populates="evaluation", uselist=False,
-                           cascade="all, delete-orphan")
-
-    def calculer_score(self):
-        """Applique la formule officielle du WHO-5 et mémorise le résultat."""
-        if len(self.reponses) != WHO5.NB_QUESTIONS or not all(r.est_valide() for r in self.reponses):
-            raise ValueError("Une évaluation doit contenir cinq réponses valides (0 à 5).")
-        self.score = self.COEFFICIENT * sum(r.valeur for r in self.reponses)
-        return self.score
-
-    def generer_plan(self, service):
-        """Demande au service LLM l'explication du score et le plan 7 jours, puis les enregistre."""
-        if self.plan is not None:  # régénération : l'ancien plan est remplacé (un seul plan par évaluation)
-            db.session.delete(self.plan)
-            db.session.flush()
-        self.plan = service.generer_plan(self.score, self.commentaire)
-        db.session.commit()
-        return self.plan
-```
+![Lecture OMS du score et génération du plan (app/models/evaluation.py, lignes 53 à 78)](../captures/code/evaluation-lecture-et-plan.png)
 
 Les deux héritages `Utilisateur` → `Compte` et `Administrateur` → `Compte` sont des héritages
 Python classiques, que SQLAlchemy range dans une seule table `compte` grâce à la colonne
 discriminante `type`. Chaque sous-classe n'ajoute que ce qui lui est propre :
 
-```python
-# app/models/compte.py
-class Compte(UserMixin, db.Model):
-    __tablename__ = "compte"
-    ...
-    type = db.Column(db.String(20), nullable=False)  # utilisateur / administrateur
-    __mapper_args__ = {"polymorphic_on": type}
+![Classe Compte, tronc commun des deux rôles (app/models/compte.py, lignes 15 à 57)](../captures/code/compte-classe.png)
 
-    def se_connecter(self, mot_de_passe): ...
-    def se_deconnecter(self): ...
+![Classe Utilisateur (app/models/utilisateur.py, lignes 16 à 59)](../captures/code/utilisateur-classe.png)
 
-
-# app/models/utilisateur.py
-class Utilisateur(Compte):
-    __mapper_args__ = {"polymorphic_identity": "utilisateur"}
-    demande_reactivation = db.Column(db.DateTime, nullable=True)
-    evaluations = db.relationship("Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", ...)
-
-    def demander_reactivation(self): ...
-    def repondre_questionnaire(self, valeurs, commentaire=None): ...
-    def consulter_resultat(self, id_evaluation): ...
-    def consulter_historique(self): ...
-
-
-class Administrateur(Compte):
-    __mapper_args__ = {"polymorphic_identity": "administrateur"}
-
-    def lister_comptes(self, actif=None): ...
-    def desactiver_compte(self, compte): ...
-```
+![Classe Administrateur (app/models/utilisateur.py, lignes 60 à 100)](../captures/code/administrateur-classe.png)
 
 Une première version faisait hériter `Administrateur` d'`Utilisateur`. C'était faux : l'administrateur
 héritait alors du questionnaire, des résultats et de l'historique, qu'il fallait interdire après coup.
@@ -147,35 +89,7 @@ Remonter le tronc commun dans `Compte` supprime la contradiction.
 Enfin, le questionnaire officiel est une instance unique construite en mémoire, dont les cinq
 questions reprennent mot pour mot la version française du WHO-5 :
 
-```python
-# app/models/questionnaire.py
-class Questionnaire:
-    NB_QUESTIONS = 5
-    VALEUR_MIN = 0
-    VALEUR_MAX = 5
-
-    def __init__(self):
-        self.nom = "WHO-5"
-        self.consigne = ("Veuillez indiquer, pour chacune des cinq affirmations, laquelle se rapproche "
-                         "le plus de ce que vous avez ressenti au cours des deux dernières semaines.")
-        self.questions = [
-            Question(1, "Je me suis senti(e) bien et de bonne humeur"),
-            Question(2, "Je me suis senti(e) calme et tranquille"),
-            Question(3, "Je me suis senti(e) plein(e) d'énergie et vigoureux(se)"),
-            Question(4, "Je me suis réveillé(e) en me sentant frais (fraîche) et reposé(e)"),
-            Question(5, "Ma vie quotidienne a été remplie de choses intéressantes"),
-        ]
-
-    def valider_reponses(self, valeurs):
-        """Vrai si on a exactement cinq réponses entières comprises entre 0 et 5."""
-        if valeurs is None or len(valeurs) != self.NB_QUESTIONS:
-            return False
-        return all(isinstance(v, int) and not isinstance(v, bool)
-                   and self.VALEUR_MIN <= v <= self.VALEUR_MAX for v in valeurs)
-
-
-WHO5 = Questionnaire()
-```
+![Classes Questionnaire et Question : les cinq questions officielles et la validation (app/models/questionnaire.py, lignes 18 à 62)](../captures/code/questionnaire-classe.png)
 
 ### Les relations
 
