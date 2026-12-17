@@ -54,6 +54,18 @@
   </footer>
   <script>
     (function () {
+      // Bouton œil : afficher ou masquer un mot de passe pendant la saisie.
+      document.querySelectorAll('.oeil').forEach(function (bouton) {
+        bouton.addEventListener('click', function () {
+          var champ = document.getElementById(bouton.dataset.pour), visible = champ.type === 'password';
+          champ.type = visible ? 'text' : 'password';
+          bouton.setAttribute('aria-pressed', visible);
+          bouton.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+          bouton.querySelector('.oeil-ouvert').toggleAttribute('hidden', visible);   // (les SVG n'ont pas de propriété hidden)
+          bouton.querySelector('.oeil-ferme').toggleAttribute('hidden', !visible);
+          champ.focus();
+        });
+      });
       var messages = document.querySelectorAll('.message');
       function retirer(m) { m.classList.add('message-sortie'); setTimeout(function () { m.remove(); }, 400); }
       messages.forEach(function (m) {

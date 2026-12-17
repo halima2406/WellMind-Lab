@@ -97,6 +97,12 @@ input[type="text"], input[type="email"], input[type="password"] {
 }
 input:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 118, 110, .15); }
 .aide { color: var(--texte-doux); font-size: 14px; margin: 0; }
+.mot-de-passe { position: relative; }
+.mot-de-passe input { padding-right: 52px; }
+.oeil { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--texte-doux); cursor: pointer; transition: background .2s, color .2s; }
+.oeil:hover, .oeil:focus-visible { background: var(--accent-doux); color: var(--accent-encre); outline: 0; }
+.oeil svg { width: 20px; height: 20px; }
+.oeil svg[hidden] { display: none; }
 .lien-bas { text-align: center; margin: 20px 0 0; color: var(--texte-doux); }
 
 /* ---------------------------------------------------------------- tableaux */

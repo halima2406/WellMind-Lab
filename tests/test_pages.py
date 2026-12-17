@@ -129,3 +129,11 @@ def test_historique_pagine_les_evaluations_par_six(client, utilisateur):
     assert html.count("Voir le détail") == 2 and 'rel="prev"' in html and 'rel="next"' not in html
     assert client.get("/historique?page=99").get_data(as_text=True).count("Voir le détail") == 2
     assert client.get("/historique?page=zéro").get_data(as_text=True).count("Voir le détail") == 6
+
+
+@pytest.mark.parametrize("url", ["/inscription", "/connexion"])
+def test_le_mot_de_passe_peut_etre_affiche_pendant_la_saisie(client, url):
+    """Un bouton œil accompagne chaque champ mot de passe ; le champ reste masqué par défaut."""
+    html = client.get(url).get_data(as_text=True)
+    assert 'id="mot_de_passe" name="mot_de_passe" type="password"' in html
+    assert 'class="oeil" aria-label="Afficher le mot de passe"' in html and 'data-pour="mot_de_passe"' in html
