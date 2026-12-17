@@ -1,18 +1,24 @@
 # Captures d'écran
 
-Captures des pages de l'application, réalisées les 15 et 16 décembre 2026 avec un compte fictif
-(Marie Dupont) et un plan réellement généré par le modèle `qwen3:4b` via Ollama.
-Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
+Captures des pages de l'application, réalisées le 17 décembre 2026 avec des comptes fictifs
+(Marie Dupont, utilisatrice ; Halima Camara, administratrice) et un plan réellement généré par le
+modèle `qwen3:4b` via Ollama. Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
+Elles sont reproductibles : script Playwright sur une base de démonstration, fenêtre de 1280 pixels,
+densité 2.
 
 | Fichier | Page | Consigne du sujet |
 |---|---|---|
 | `01-accueil.png` | accueil, visiteur non connecté (démonstration du questionnaire en direct) | interface graphique |
-| `02-inscription.png` | création de compte | inscription |
+| `02-inscription.png` | création de compte, mot de passe affiché grâce au bouton « œil » | inscription |
 | `03-connexion.png` | connexion | connexion, sessions |
-| `04-accueil-connecte.png` | accueil, utilisateur connecté | sessions |
-| `05-questionnaire.png` | questionnaire WHO-5 officiel | questionnaire |
-| `06-questionnaire-incomplet.png` | questionnaire refusé (réponses manquantes, code 400) | validation des saisies |
-| `07-resultats-llm.png` | score, réponses, explication et plan 7 jours générés par le LLM | score, LLM, limites médicales |
-| `08-historique.png` | historique des évaluations, courbe d'évolution | historique |
-| `09-administration.png` | gestion des comptes (administrateur) : liste, recherche, filtres, demande de réactivation, actions | gestion des comptes |
-| `10-connexion-compte-desactive.png` | connexion d'un compte désactivé : message explicite et demande de réactivation envoyée | ajout de l'équipe |
+| `04-accueil-connecte.png` | accueil, utilisatrice connectée | sessions |
+| `05-questionnaire.png` | questionnaire WHO-5 officiel, note personnelle | questionnaire |
+| `06-questionnaire-incomplet.png` | questionnaire refusé (réponses manquantes) | validation des saisies |
+| `07-resultats-llm.png` | score, lecture OMS, réponses, explication et plan 7 jours générés par le LLM, suivi du plan | score, LLM, limites médicales |
+| `08-historique.png` | historique des évaluations paginé, courbe d'évolution | historique |
+| `09-administration.png` | gestion des comptes (administratrice) : compteurs, liste paginée, demande de réactivation, actions | gestion des comptes |
+| `10-administration-recherche.png` | recherche instantanée d'un compte | gestion des comptes |
+| `11-administration-confirmation.png` | confirmation détaillée avant une suppression définitive | gestion des comptes |
+| `12-ressources.png` | page publique des lignes d'écoute | ajout de l'équipe |
+| `13-connexion-compte-desactive.png` | connexion d'un compte désactivé : message explicite et demande de réactivation envoyée | ajout de l'équipe |
+| `14-integration-continue.png` | GitHub Actions : les exécutions de la suite de tests, toutes vertes | tests |

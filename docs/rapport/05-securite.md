@@ -110,7 +110,7 @@ compte concerné est mémorisé dans la session signée, jamais le mot de passe,
 (`Utilisateur.demander_reactivation()`, réservée aux utilisateurs : un administrateur désactivé s'adresse à un autre administrateur) n'est acceptée que dans cette session. Le test
 `test_connexion_signale_un_compte_desactive_au_titulaire` vérifie les deux messages.
 
-![Connexion d'un compte désactivé](../captures/10-connexion-compte-desactive.png)
+![Connexion d'un compte désactivé](../captures/13-connexion-compte-desactive.png)
 
 Les pages d'administration ajoutent un second niveau de contrôle. Le décorateur
 `administrateur_requis` vérifie que l'utilisateur connecté est un administrateur ; sinon, il
@@ -194,6 +194,10 @@ passe par une boîte de confirmation qui détaille ce qui sera effacé (compte, 
 et rappelle que l'action est définitive.
 
 ![Page d'administration](../captures/09-administration.png)
+
+![Recherche d'un compte](../captures/10-administration-recherche.png)
+
+![Confirmation détaillée avant une suppression définitive](../captures/11-administration-confirmation.png)
 
 Deux garde-fous empêchent un administrateur de se couper l'accès :
 

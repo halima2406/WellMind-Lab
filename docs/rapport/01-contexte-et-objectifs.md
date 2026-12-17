@@ -60,13 +60,14 @@ est faible, l'application oriente vers des lignes d'écoute réelles et vers un 
 
 Le travail a suivi l'ordre du sujet : modélisation validée contre le cahier des charges, puis
 code écrit classe par classe en suivant le diagramme, chaque fonctionnalité accompagnée de ses
-tests et livrée sur sa propre branche GitHub (partie 4.7).
+tests et développée sur sa propre branche GitHub, fusionnée par pull request (partie 4.7).
 
 ## 1.6 Plan du rapport
 
 - **Partie 2** : acteurs et cas d'utilisation.
 - **Partie 3** : diagramme de classes et base de données.
-- **Partie 4** : réalisation, installation et lancement.
+- **Partie 4** : réalisation : choix techniques, structure Flask, installation pas à pas de
+  l'environnement et du modèle de langage, lancement, l'application page par page, organisation du dépôt.
 - **Partie 5** : sécurité.
 - **Partie 6** : modèle de langage et limites médicales.
 - **Partie 7** : tests, bilan et perspectives.

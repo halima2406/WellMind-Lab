@@ -29,13 +29,8 @@ cp docs/conception/images/*.png "$TRAVAIL/conception/images/"
 cp "$LIVRABLES/README-conception.md" "$TRAVAIL/conception/README.md"
 construire conception "$TRAVAIL/conception" "Conception UML : modèle StarUML, diagrammes et documentation d'architecture (état de main à $SOURCE)"
 
-# --- rapport : PDF, sources, captures, images des diagrammes, sujet, correspondance
-rm -rf "$TRAVAIL/rapport"; mkdir -p "$TRAVAIL/rapport/rapport" "$TRAVAIL/rapport/captures" "$TRAVAIL/rapport/conception/images" "$TRAVAIL/rapport/sujet"
+# --- rapport : le PDF seul, avec un README qui pointe vers lui
+rm -rf "$TRAVAIL/rapport"; mkdir -p "$TRAVAIL/rapport"
 cp docs/rapport/rapport.pdf "$TRAVAIL/rapport/rapport.pdf"
-cp docs/rapport/*.md docs/rapport/construire_pdf.py "$TRAVAIL/rapport/rapport/"
-cp docs/captures/*.png docs/captures/README.md "$TRAVAIL/rapport/captures/"
-cp docs/conception/images/*.png "$TRAVAIL/rapport/conception/images/"
-cp docs/sujet/* "$TRAVAIL/rapport/sujet/"
-cp docs/correspondance.md "$TRAVAIL/rapport/"
 cp "$LIVRABLES/README-rapport.md" "$TRAVAIL/rapport/README.md"
-construire rapport "$TRAVAIL/rapport" "Rapport technique : PDF, sources, captures d'écran et correspondance avec le sujet (état de main à $SOURCE)"
+construire rapport "$TRAVAIL/rapport" "Rapport technique en PDF (état de main à $SOURCE)"

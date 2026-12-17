@@ -19,7 +19,7 @@ Le dépôt est organisé en trois branches, une par livrable demandé par le suj
 |---|---|
 | [`main`](https://github.com/halima2406/WellMind-Lab/tree/main) | **le code source** complet : application Flask orientée objet, tests Pytest, et toute la documentation dans `docs/` |
 | [`conception`](https://github.com/halima2406/WellMind-Lab/tree/conception) | **la conception UML** : modèle StarUML `WellMind-Lab.mdj`, images des quatre diagrammes et documentation de l'architecture |
-| [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rapport) | **le rapport technique** : `rapport.pdf` à la racine, ses sources, les captures d'écran, le sujet et la correspondance sujet → UML → code → tests |
+| [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rapport) | **le rapport technique** : un seul fichier, `rapport.pdf` (ses sources Markdown et les captures restent dans `docs/` sur `main`) |
 
 Les branches `conception` et `rapport` sont des extraits de `main`, republiés par `docs/livrables/publier.sh`
 à chaque version. Dans `main`, les mêmes éléments sont dans [`docs/conception/`](docs/conception/),
