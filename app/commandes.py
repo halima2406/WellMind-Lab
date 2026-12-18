@@ -37,5 +37,23 @@ def creer_admin_depuis_config(app):
         return admin
 
 
+def completer_schema(app):
+    """Ajoute à une base existante les colonnes apparues depuis sa création (`db.create_all()` ne modifie pas une
+    table déjà là). Les comptes existants sont considérés comme vérifiés. Renvoie les colonnes ajoutées."""
+    from sqlalchemy import inspect, text
+
+    from app.extensions import db
+
+    ajoutees = []
+    with app.app_context():
+        colonnes = {c["name"] for c in inspect(db.engine).get_columns("compte")}
+        if "email_verifie" not in colonnes:
+            db.session.execute(text("ALTER TABLE compte ADD COLUMN email_verifie BOOLEAN NOT NULL DEFAULT 1"))
+            db.session.commit()
+            ajoutees.append("compte.email_verifie")
+            app.logger.info("Schéma complété : colonne compte.email_verifie ajoutée")
+    return ajoutees
+
+
 def enregistrer_commandes(app):
     app.cli.add_command(creer_admin)

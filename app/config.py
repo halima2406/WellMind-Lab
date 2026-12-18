@@ -36,6 +36,13 @@ class Config:
     OLLAMA_MODELE = os.environ.get("OLLAMA_MODELE", "qwen3:4b")
     OLLAMA_CLE = os.environ.get("OLLAMA_CLE")  # clé API de l'hébergeur ; absente en local
     LLM_API = os.environ.get("LLM_API", "ollama")  # format de l'API : « ollama » ou « openai »
+
+    # Serveur e-mail (SMTP) pour le code de vérification à l'inscription («ajout»). Sans MAIL_HOTE, le code est
+    # journalisé et affiché à l'écran : l'inscription reste possible en local sans boîte mail.
+    MAIL_HOTE = os.environ.get("MAIL_HOTE")
+    MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
+    MAIL_EXPEDITEUR = os.environ.get("MAIL_EXPEDITEUR")  # sert aussi d'identifiant SMTP
+    MAIL_CLE = os.environ.get("MAIL_CLE")  # mot de passe ou clé SMTP
     OLLAMA_DELAI_MAX = int(os.environ.get("OLLAMA_DELAI_MAX", "120"))  # secondes
 
 
@@ -50,4 +57,5 @@ class TestConfig(Config):
     OLLAMA_CLE = None
     LLM_API = "ollama"
     OLLAMA_DELAI_MAX = 1
+    MAIL_HOTE = None  # pas d'envoi dans les tests : le code est journalisé
     ADMIN_EMAIL = None

@@ -73,6 +73,14 @@ source .venv/bin/activate        # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+### E-mail de vérification à l'inscription (facultatif, ajout)
+
+À l'inscription, un code à six chiffres est envoyé à l'adresse saisie ; le compte n'est utilisable qu'une fois
+le code confirmé (dix minutes, trois essais). L'envoi passe par un serveur SMTP décrit par `MAIL_HOTE`,
+`MAIL_PORT` (défaut 587), `MAIL_EXPEDITEUR` (sert aussi d'identifiant SMTP) et `MAIL_CLE` (mot de passe ou clé
+SMTP). **Sans `MAIL_HOTE`, rien n'est envoyé** : le code est écrit dans le terminal et affiché sur la page,
+pour que l'inscription reste possible en local sans boîte mail.
+
 ### Modèle de langage (facultatif pour lancer l'application)
 
 ```bash
@@ -130,6 +138,7 @@ distinguent la mise en ligne du lancement local :
 |---|---|---|
 | Base de données | SQLite `instance/wellmind.db` | PostgreSQL (Neon, gratuit) : `WELLMIND_DATABASE_URI=postgresql://…?sslmode=require`. Sans cette variable, Render utilise une base SQLite **effacée à chaque déploiement**. |
 | Modèle de langage | Ollama et `qwen3:4b` sur la machine | Un modèle **open source hébergé** chez Groq (offre gratuite, format d'API OpenAI) : `LLM_API=openai`, `OLLAMA_URL=https://api.groq.com/openai/v1`, `OLLAMA_MODELE=openai/gpt-oss-20b`, `OLLAMA_CLE` (clé créée sur https://console.groq.com/keys). `ServiceLLM` parle les deux formats (`_appeler_ollama()`, `_appeler_openai()`) ; Ollama Cloud reste possible avec `LLM_API=ollama`, `OLLAMA_URL=https://ollama.com` et une clé d'ollama.com (payant à l'usage). |
+| E-mail de vérification | code affiché à l'écran | serveur SMTP gratuit (Brevo, ou Gmail avec un mot de passe d'application) : `MAIL_HOTE`, `MAIL_PORT`, `MAIL_EXPEDITEUR`, `MAIL_CLE` |
 | Premier administrateur | `flask creer-admin` | créé au démarrage s'il n'existe pas : `WELLMIND_ADMIN_EMAIL`, `WELLMIND_ADMIN_MOT_DE_PASSE`, `WELLMIND_ADMIN_NOM`, `WELLMIND_ADMIN_PRENOM` |
 
 `WELLMIND_HTTPS=1` marque le cookie de session `Secure` (le site est servi en HTTPS) et

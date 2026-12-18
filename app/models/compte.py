@@ -27,7 +27,13 @@ class Compte(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     mot_de_passe_hash = db.Column(db.String(255), nullable=False)
     actif = db.Column(db.Boolean, nullable=False, default=True)
+    # «ajout» : vrai par défaut (comptes créés par l'administrateur ou la commande) ; l'inscription publique le
+    # repasse à faux jusqu'à la confirmation du code OTP reçu par e-mail.
+    email_verifie = db.Column(db.Boolean, nullable=False, default=True)
     type = db.Column(db.String(20), nullable=False)  # discriminant de l'héritage (utilisateur / administrateur)
+
+    # Code de vérification en attente (au plus un) ; supprimé avec le compte.
+    code_otp = db.relationship("CodeOTP", back_populates="compte", uselist=False, cascade="all, delete-orphan")
 
     __mapper_args__ = {"polymorphic_on": type}
 
@@ -64,8 +70,8 @@ class Compte(UserMixin, db.Model):
 
     # ----------------------------------------------------------------- session
     def se_connecter(self, mot_de_passe):
-        """Ouvre la session si le mot de passe est bon et le compte actif."""
-        if not self.actif or not self.verifier_mot_de_passe(mot_de_passe):
+        """Ouvre la session si le mot de passe est bon, le compte actif et l'adresse e-mail vérifiée."""
+        if not self.actif or not self.email_verifie or not self.verifier_mot_de_passe(mot_de_passe):
             return False
         session.clear()  # nouvelle session à chaque connexion : rien de l'ancienne ne survit (fixation de session)
         session.permanent = True  # la durée de vie configurée (30 minutes) s'applique
@@ -78,8 +84,8 @@ class Compte(UserMixin, db.Model):
 
     @property
     def is_active(self):
-        """Flask-Login refuse les sessions des comptes désactivés."""
-        return self.actif
+        """Flask-Login refuse les sessions des comptes désactivés ou dont l'adresse n'est pas vérifiée."""
+        return self.actif and self.email_verifie
 
     def __repr__(self):
         return f"<{type(self).__name__} {self.email}>"

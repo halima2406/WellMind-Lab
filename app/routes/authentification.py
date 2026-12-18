@@ -1,9 +1,10 @@
 """Pages d'inscription, de connexion et de déconnexion."""
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
 from app.extensions import db, login_manager
-from app.models import Compte, Utilisateur
+from app.models import CodeOTP, Compte, Utilisateur
+from app.services import ServiceEmail
 
 bp = Blueprint("auth", __name__)
 
@@ -42,10 +43,63 @@ def inscription():
         except ValueError as erreur:
             flash(str(erreur), "erreur")
             return render_template("inscription.html", saisie=request.form), 400
-        utilisateur.se_connecter(request.form.get("mot_de_passe"))
-        flash("Votre compte est créé. Bienvenue !", "succes")
-        return redirect(url_for("principal.accueil"))
+        return _envoyer_code_et_rediriger(utilisateur, "Votre compte est créé. Il reste à vérifier votre adresse e-mail.")
     return render_template("inscription.html", saisie={})
+
+
+# ------------------------------------------------------------ vérification de l'adresse e-mail par code OTP («ajout»)
+def _envoyer_code_et_rediriger(utilisateur, message):
+    """Génère et envoie un code, mémorise le compte en attente dans la session signée, va à la page de saisie."""
+    code = utilisateur.demander_code_otp(ServiceEmail.depuis_config(current_app.config))
+    session["verification_pour"] = utilisateur.id
+    session["code_local"] = None if code.envoye else code.code  # affiché seulement sans serveur e-mail
+    flash(message, "succes")
+    return redirect(url_for("auth.verifier_email"))
+
+
+def _utilisateur_en_attente():
+    utilisateur = db.session.get(Utilisateur, session.get("verification_pour", 0))
+    if utilisateur is None or utilisateur.email_verifie:
+        session.pop("verification_pour", None)
+        session.pop("code_local", None)
+        return None
+    return utilisateur
+
+
+def _page_verification(utilisateur, statut=200):
+    code = utilisateur.code_otp
+    essais = max(0, CodeOTP.NB_ESSAIS_MAX - code.tentatives) if code is not None and not code.est_expire() else 0
+    return render_template("verifier_email.html", email=utilisateur.email, longueur=CodeOTP.LONGUEUR,
+                           validite=CodeOTP.VALIDITE_MINUTES, essais=essais,
+                           code_affiche=session.get("code_local")), statut
+
+
+@bp.route("/inscription/verifier", methods=["GET", "POST"])
+def verifier_email():
+    """Saisie du code reçu. Bon code : l'adresse est vérifiée et la personne peut se connecter."""
+    utilisateur = _utilisateur_en_attente()
+    if utilisateur is None:
+        return redirect(url_for("auth.inscription"))
+    if request.method == "POST":
+        if utilisateur.confirmer_email(request.form.get("code")):
+            session.pop("verification_pour", None)
+            session.pop("code_local", None)
+            flash("Adresse e-mail vérifiée. Vous pouvez vous connecter.", "succes")
+            return redirect(url_for("auth.connexion"))
+        if utilisateur.code_otp is None or utilisateur.code_otp.est_expire():
+            flash("Ce code n'est plus valable : demandez-en un nouveau.", "erreur")
+        else:
+            flash("Code incorrect.", "erreur")
+        return _page_verification(utilisateur, 400)
+    return _page_verification(utilisateur)
+
+
+@bp.route("/inscription/renvoyer", methods=["POST"])
+def renvoyer_code():
+    utilisateur = _utilisateur_en_attente()
+    if utilisateur is None:
+        return redirect(url_for("auth.inscription"))
+    return _envoyer_code_et_rediriger(utilisateur, "Un nouveau code vient d'être envoyé.")
 
 
 @bp.route("/connexion", methods=["GET", "POST"])
@@ -66,6 +120,11 @@ def connexion():
             return render_template("connexion.html", saisie=request.form, compte_desactive=compte,
                                    peut_demander=peut_demander), 403
         session.pop("reactivation_pour", None)
+        if isinstance(compte, Utilisateur) and compte.actif and not compte.email_verifie \
+                and compte.verifier_mot_de_passe(mot_de_passe):
+            # Titulaire authentifié mais adresse jamais confirmée : on relance la vérification.
+            return _envoyer_code_et_rediriger(compte, "Votre adresse e-mail n'est pas encore vérifiée : un nouveau code "
+                                                      "vient d'être envoyé.")
         # Sinon, même message dans tous les cas : on ne révèle pas si l'adresse existe.
         if compte is None or not compte.se_connecter(mot_de_passe):
             flash("Adresse e-mail ou mot de passe incorrect.", "erreur")

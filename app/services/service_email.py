@@ -1,0 +1,51 @@
+"""Classe ServiceEmail («ajout») : envoi du code de vérification par e-mail (SMTP).
+
+Sans serveur configuré (installation locale, tests), rien n'est envoyé : le code est écrit dans le journal de
+l'application et la page l'affiche, pour que l'inscription reste possible sans boîte mail.
+"""
+import smtplib
+from email.message import EmailMessage
+
+from flask import current_app
+
+
+class ServiceEmail:
+    """Parle au serveur d'envoi d'e-mails. L'identifiant SMTP est l'adresse expéditrice, la clé son mot de passe."""
+
+    SUJET = "WellMind-Lab : votre code de vérification"
+
+    def __init__(self, hote=None, port=587, expediteur=None, cle=None):
+        self.hote = hote
+        self.port = port
+        self.expediteur = expediteur
+        self.cle = cle
+
+    @classmethod
+    def depuis_config(cls, config):
+        """Construit le service à partir de la configuration Flask (MAIL_HOTE, MAIL_PORT, MAIL_EXPEDITEUR, MAIL_CLE)."""
+        return cls(hote=config.get("MAIL_HOTE"), port=config.get("MAIL_PORT", 587),
+                   expediteur=config.get("MAIL_EXPEDITEUR"), cle=config.get("MAIL_CLE"))
+
+    def est_configure(self):
+        """Vrai si un serveur et une adresse expéditrice sont renseignés."""
+        return bool(self.hote and self.expediteur)
+
+    def envoyer_code(self, email, code):
+        """Envoie le code à l'adresse. Renvoie vrai si un e-mail est parti, faux si le code n'a été que journalisé."""
+        if not self.est_configure():
+            current_app.logger.warning("Aucun serveur e-mail configuré : code de vérification pour %s = %s", email, code)
+            return False
+        message = EmailMessage()
+        message["Subject"] = self.SUJET
+        message["From"] = self.expediteur
+        message["To"] = email
+        message.set_content(
+            f"Bonjour,\n\nVotre code de vérification WellMind-Lab est : {code}\n\n"
+            "Il est valable dix minutes. Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n"
+        )
+        with smtplib.SMTP(self.hote, self.port, timeout=10) as smtp:
+            smtp.starttls()
+            if self.cle:
+                smtp.login(self.expediteur, self.cle)
+            smtp.send_message(message)
+        return True

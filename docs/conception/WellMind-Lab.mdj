@@ -4663,10 +4663,10 @@
               "font": "Arial;12;0",
               "left": 780,
               "top": 960,
-              "width": 440,
-              "height": 66,
+              "width": 330,
+              "height": 44,
               "fillColor": "#fff8e1",
-              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP.\n«prévu» : conçu, à coder (vérification de l'e-mail par code OTP à l'inscription)."
+              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP."
             },
             {
               "_type": "UMLUseCaseView",
@@ -7615,8 +7615,8 @@
                       "fillColor": "#000000",
                       "fontColor": "#ffffff",
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 48,
+                      "left": 252,
+                      "top": 170,
                       "height": 13
                     },
                     {
@@ -7628,8 +7628,8 @@
                       "fillColor": "#000000",
                       "fontColor": "#ffffff",
                       "font": "Arial;13;1",
-                      "left": 261,
-                      "top": 215,
+                      "left": 305,
+                      "top": 337,
                       "width": 383,
                       "height": 13,
                       "text": "WellMind-Lab"
@@ -7644,8 +7644,8 @@
                       "fillColor": "#000000",
                       "fontColor": "#ffffff",
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 48,
+                      "left": 252,
+                      "top": 170,
                       "width": 73.67724609375,
                       "height": 13,
                       "text": "(from Model)"
@@ -7660,17 +7660,17 @@
                       "fillColor": "#000000",
                       "fontColor": "#ffffff",
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 48,
+                      "left": 252,
+                      "top": 170,
                       "height": 13,
                       "horizontalAlignment": 1
                     }
                   ],
                   "fillColor": "#000000",
                   "font": "Arial;13;0",
-                  "left": 256,
-                  "top": 208,
-                  "width": 393,
+                  "left": 300,
+                  "top": 330,
+                  "width": 360,
                   "height": 25,
                   "stereotypeLabel": {
                     "$ref": "AAAAAAGhsPkVO6Pb1y4="
@@ -7688,10 +7688,10 @@
                 }
               ],
               "font": "Arial;13;0",
-              "left": 256,
-              "top": 208,
-              "width": 393,
-              "height": 665,
+              "left": 300,
+              "top": 330,
+              "width": 360,
+              "height": 240,
               "nameCompartment": {
                 "$ref": "AAAAAAGhsPkVO6PaVZQ="
               },
@@ -7727,8 +7727,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -144,
-                      "top": 192,
+                      "left": -128,
+                      "top": 130,
                       "height": 13
                     },
                     {
@@ -7738,8 +7738,8 @@
                         "$ref": "AAAAAAGhsPmipKP5Uls="
                       },
                       "font": "Arial;13;1",
-                      "left": 69,
-                      "top": 453,
+                      "left": 85,
+                      "top": 391,
                       "width": 63.57177734375,
                       "height": 13,
                       "text": "Utilisateur"
@@ -7752,8 +7752,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -144,
-                      "top": 192,
+                      "left": -128,
+                      "top": 130,
                       "width": 73.67724609375,
                       "height": 13,
                       "text": "(from Model)"
@@ -7766,15 +7766,15 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -144,
-                      "top": 192,
+                      "left": -128,
+                      "top": 130,
                       "height": 13,
                       "horizontalAlignment": 1
                     }
                   ],
                   "font": "Arial;13;0",
-                  "left": 64,
-                  "top": 446,
+                  "left": 80,
+                  "top": 384,
                   "width": 73.57177734375,
                   "height": 25,
                   "stereotypeLabel": {
@@ -7801,8 +7801,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -72,
-                  "top": 96,
+                  "left": -56,
+                  "top": 34,
                   "width": 10,
                   "height": 10
                 },
@@ -7817,8 +7817,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -72,
-                  "top": 96,
+                  "left": -56,
+                  "top": 34,
                   "width": 10,
                   "height": 10
                 },
@@ -7833,8 +7833,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -72,
-                  "top": 96,
+                  "left": -56,
+                  "top": 34,
                   "width": 10,
                   "height": 10
                 },
@@ -7849,16 +7849,16 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -72,
-                  "top": 96,
+                  "left": -56,
+                  "top": 34,
                   "width": 10,
                   "height": 10
                 }
               ],
               "font": "Arial;13;0",
               "containerChangeable": true,
-              "left": 64,
-              "top": 392,
+              "left": 80,
+              "top": 330,
               "width": 73.57177734375,
               "height": 80,
               "nameCompartment": {
@@ -7907,8 +7907,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -112,
-                      "top": -160,
+                      "left": -98,
+                      "top": -236,
                       "height": 13
                     },
                     {
@@ -7918,8 +7918,8 @@
                         "$ref": "AAAAAAGhsPmj+6QiYbE="
                       },
                       "font": "Arial;13;1",
-                      "left": 53,
-                      "top": 677,
+                      "left": 67,
+                      "top": 601,
                       "width": 99.68994140625,
                       "height": 13,
                       "text": "Administrateur"
@@ -7932,8 +7932,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -112,
-                      "top": -160,
+                      "left": -98,
+                      "top": -236,
                       "width": 73.67724609375,
                       "height": 13,
                       "text": "(from Model)"
@@ -7946,15 +7946,15 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": -112,
-                      "top": -160,
+                      "left": -98,
+                      "top": -236,
                       "height": 13,
                       "horizontalAlignment": 1
                     }
                   ],
                   "font": "Arial;13;0",
-                  "left": 48,
-                  "top": 670,
+                  "left": 62,
+                  "top": 594,
                   "width": 109.68994140625,
                   "height": 25,
                   "stereotypeLabel": {
@@ -7981,8 +7981,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -56,
-                  "top": -80,
+                  "left": -42,
+                  "top": -156,
                   "width": 10,
                   "height": 10
                 },
@@ -7997,8 +7997,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -56,
-                  "top": -80,
+                  "left": -42,
+                  "top": -156,
                   "width": 10,
                   "height": 10
                 },
@@ -8013,8 +8013,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -56,
-                  "top": -80,
+                  "left": -42,
+                  "top": -156,
                   "width": 10,
                   "height": 10
                 },
@@ -8029,16 +8029,16 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": -56,
-                  "top": -80,
+                  "left": -42,
+                  "top": -156,
                   "width": 10,
                   "height": 10
                 }
               ],
               "font": "Arial;13;0",
               "containerChangeable": true,
-              "left": 48,
-              "top": 616,
+              "left": 62,
+              "top": 540,
               "width": 109.68994140625,
               "height": 80,
               "nameCompartment": {
@@ -8087,8 +8087,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 252,
+                      "top": 164,
                       "height": 13
                     },
                     {
@@ -8098,8 +8098,8 @@
                         "$ref": "AAAAAAGhsPmoWKRLBZ4="
                       },
                       "font": "Arial;13;1",
-                      "left": 781,
-                      "top": 533,
+                      "left": 825,
+                      "top": 601,
                       "width": 41.17724609375,
                       "height": 13,
                       "text": "LLM"
@@ -8112,8 +8112,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 252,
+                      "top": 164,
                       "width": 73.67724609375,
                       "height": 13,
                       "text": "(from Model)"
@@ -8126,15 +8126,15 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 252,
+                      "top": 164,
                       "height": 13,
                       "horizontalAlignment": 1
                     }
                   ],
                   "font": "Arial;13;0",
-                  "left": 776,
-                  "top": 526,
+                  "left": 820,
+                  "top": 594,
                   "width": 51.17724609375,
                   "height": 25,
                   "stereotypeLabel": {
@@ -8161,8 +8161,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 148,
+                  "top": 116,
                   "width": 10,
                   "height": 10
                 },
@@ -8177,8 +8177,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 148,
+                  "top": 116,
                   "width": 10,
                   "height": 10
                 },
@@ -8193,8 +8193,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 148,
+                  "top": 116,
                   "width": 10,
                   "height": 10
                 },
@@ -8209,16 +8209,16 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 148,
+                  "top": 116,
                   "width": 10,
                   "height": 10
                 }
               ],
               "font": "Arial;13;0",
               "containerChangeable": true,
-              "left": 776,
-              "top": 472,
+              "left": 820,
+              "top": 540,
               "width": 51.17724609375,
               "height": 80,
               "nameCompartment": {
@@ -8323,7 +8323,7 @@
                 "$ref": "AAAAAAGhsPmipKP4Udk="
               },
               "lineStyle": 1,
-              "points": "138:443;255:479",
+              "points": "154:380;300:400",
               "showVisibility": true,
               "nameLabel": {
                 "$ref": "wM+hwixbjfW4L8wlq6kA"
@@ -8419,7 +8419,7 @@
                 "$ref": "AAAAAAGhsPmj+6QhSXo="
               },
               "lineStyle": 1,
-              "points": "158:637;255:605",
+              "points": "172:580;300:520",
               "showVisibility": true,
               "nameLabel": {
                 "$ref": "z4C+kiynJ7EM8iocXEXO"
@@ -8515,7 +8515,7 @@
                 "$ref": "AAAAAAGhsPkVO6PZVlw="
               },
               "lineStyle": 1,
-              "points": "649:524;775:513",
+              "points": "660:520;820:580",
               "showVisibility": true,
               "nameLabel": {
                 "$ref": "gsfW1fOssoVmDpX+sKUL"
@@ -8555,8 +8555,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 244,
+                      "top": 126,
                       "height": 13
                     },
                     {
@@ -8566,8 +8566,8 @@
                         "$ref": "zw5Mw9rVJfRzTenyoutP"
                       },
                       "font": "Arial;13;1",
-                      "left": 781,
-                      "top": 533,
+                      "left": 817,
+                      "top": 563,
                       "width": 41.17724609375,
                       "height": 13,
                       "text": "Serveur e-mail"
@@ -8580,8 +8580,8 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 244,
+                      "top": 126,
                       "width": 73.67724609375,
                       "height": 13,
                       "text": "(from Model)"
@@ -8594,15 +8594,15 @@
                       },
                       "visible": false,
                       "font": "Arial;13;0",
-                      "left": 208,
-                      "top": 96,
+                      "left": 244,
+                      "top": 126,
                       "height": 13,
                       "horizontalAlignment": 1
                     }
                   ],
                   "font": "Arial;13;0",
-                  "left": 776,
-                  "top": 526,
+                  "left": 812,
+                  "top": 556,
                   "width": 51.17724609375,
                   "height": 25,
                   "stereotypeLabel": {
@@ -8629,8 +8629,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 140,
+                  "top": 78,
                   "width": 10,
                   "height": 10
                 },
@@ -8645,8 +8645,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 140,
+                  "top": 78,
                   "width": 10,
                   "height": 10
                 },
@@ -8661,8 +8661,8 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 140,
+                  "top": 78,
                   "width": 10,
                   "height": 10
                 },
@@ -8677,16 +8677,16 @@
                   },
                   "visible": false,
                   "font": "Arial;13;0",
-                  "left": 104,
-                  "top": 48,
+                  "left": 140,
+                  "top": 78,
                   "width": 10,
                   "height": 10
                 }
               ],
               "font": "Arial;13;0",
               "containerChangeable": true,
-              "left": 760,
-              "top": 300,
+              "left": 796,
+              "top": 330,
               "width": 100,
               "height": 80,
               "nameCompartment": {
@@ -8791,7 +8791,7 @@
                 "$ref": "AAAAAAGhsPkVO6PZVlw="
               },
               "lineStyle": 1,
-              "points": "649:340;760:340",
+              "points": "660:400;796:380",
               "showVisibility": true,
               "nameLabel": {
                 "$ref": "aczun5dl8mS459bNAZ6d"
@@ -12833,10 +12833,10 @@
               "font": "Arial;12;0",
               "left": 800,
               "top": 640,
-              "width": 440,
-              "height": 66,
+              "width": 330,
+              "height": 44,
               "fillColor": "#fff8e1",
-              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP.\n«prévu» : conçu, à coder (vérification de l'e-mail par code OTP à l'inscription)."
+              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP."
             },
             {
               "_type": "UMLUseCaseView",
@@ -17276,10 +17276,10 @@
               "font": "Arial;12;0",
               "left": 540,
               "top": 50,
-              "width": 400,
-              "height": 66,
+              "width": 330,
+              "height": 44,
               "fillColor": "#fff8e1",
-              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP.\n«prévu» : conçu, à coder (vérification de l'e-mail par code OTP à l'inscription)."
+              "text": "«ajout» : valeur ajoutée par l'équipe, au-delà du sujet du TP."
             },
             {
               "_type": "UMLClassView",
@@ -18493,6 +18493,36 @@
           "operations": [
             {
               "_type": "UMLOperation",
+              "_id": "OvZYH3w9FvL0+5RjHluI",
+              "_parent": {
+                "$ref": "AAAAAAGhsVo9jzlHLzo="
+              },
+              "name": "demander_code_otp",
+              "visibility": "public",
+              "stereotype": "ajout",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "dWVBcWdLcuektJ49ZO3Y",
+                  "_parent": {
+                    "$ref": "OvZYH3w9FvL0+5RjHluI"
+                  },
+                  "name": "service",
+                  "type": "ServiceEmail"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "KupQItyuiJiC1np96KIU",
+                  "_parent": {
+                    "$ref": "OvZYH3w9FvL0+5RjHluI"
+                  },
+                  "type": "CodeOTP",
+                  "direction": "return"
+                }
+              ]
+            },
+            {
+              "_type": "UMLOperation",
               "_id": "w1bNrRRgdd7tn3Y0FnP4",
               "_parent": {
                 "$ref": "AAAAAAGhsVo9jzlHLzo="
@@ -18519,7 +18549,7 @@
                   "direction": "return"
                 }
               ],
-              "stereotype": "prévu"
+              "stereotype": "ajout"
             },
             {
               "_type": "UMLOperation",
@@ -20414,8 +20444,8 @@
               "name": "email_verifie",
               "visibility": "private",
               "type": "bool",
-              "stereotype": "prévu",
-              "defaultValue": "False"
+              "stereotype": "ajout",
+              "defaultValue": "True"
             },
             {
               "_type": "UMLAttribute",
@@ -20623,9 +20653,19 @@
             "$ref": "AAAAAAFF+qBWK6M3Z8Y="
           },
           "name": "CodeOTP",
-          "stereotype": "prévu",
-          "documentation": "Code à usage unique (six chiffres, dix minutes, trois essais) envoyé par e-mail à l'inscription. Le code n'est jamais stocké en clair : seul son hachage l'est. Prévu : à coder.",
+          "stereotype": "ajout",
+          "documentation": "Code à usage unique (six chiffres, dix minutes, trois essais) envoyé par e-mail à l'inscription. Le code n'est jamais stocké en clair : seul son hachage l'est.",
           "attributes": [
+            {
+              "_type": "UMLAttribute",
+              "_id": "wYfANb042xFt5ZDvym6a",
+              "_parent": {
+                "$ref": "WIpt4LEHa6XUZ19tOunD"
+              },
+              "name": "id",
+              "visibility": "private",
+              "type": "int"
+            },
             {
               "_type": "UMLAttribute",
               "_id": "yDNzU21AgxXXMaqCTmJd",
@@ -20634,8 +20674,7 @@
               },
               "name": "code_hache",
               "visibility": "private",
-              "type": "str",
-              "stereotype": "prévu"
+              "type": "str"
             },
             {
               "_type": "UMLAttribute",
@@ -20645,8 +20684,7 @@
               },
               "name": "expire_le",
               "visibility": "private",
-              "type": "datetime",
-              "stereotype": "prévu"
+              "type": "datetime"
             },
             {
               "_type": "UMLAttribute",
@@ -20657,8 +20695,43 @@
               "name": "tentatives",
               "visibility": "private",
               "type": "int",
-              "stereotype": "prévu",
               "defaultValue": "0"
+            },
+            {
+              "_type": "UMLAttribute",
+              "_id": "EFY09ZVOtqeNtPs7TB5m",
+              "_parent": {
+                "$ref": "WIpt4LEHa6XUZ19tOunD"
+              },
+              "name": "LONGUEUR",
+              "visibility": "public",
+              "type": "int",
+              "defaultValue": "6",
+              "isStatic": true
+            },
+            {
+              "_type": "UMLAttribute",
+              "_id": "w2axDX/wU73WzI7M/Tc8",
+              "_parent": {
+                "$ref": "WIpt4LEHa6XUZ19tOunD"
+              },
+              "name": "VALIDITE_MINUTES",
+              "visibility": "public",
+              "type": "int",
+              "defaultValue": "10",
+              "isStatic": true
+            },
+            {
+              "_type": "UMLAttribute",
+              "_id": "SU5pVmFS9492LRPqhLEQ",
+              "_parent": {
+                "$ref": "WIpt4LEHa6XUZ19tOunD"
+              },
+              "name": "NB_ESSAIS_MAX",
+              "visibility": "public",
+              "type": "int",
+              "defaultValue": "3",
+              "isStatic": true
             }
           ],
           "operations": [
@@ -20690,7 +20763,6 @@
                   "direction": "return"
                 }
               ],
-              "stereotype": "prévu",
               "isStatic": true
             },
             {
@@ -20720,8 +20792,7 @@
                   "type": "bool",
                   "direction": "return"
                 }
-              ],
-              "stereotype": "prévu"
+              ]
             },
             {
               "_type": "UMLOperation",
@@ -20741,8 +20812,7 @@
                   "type": "bool",
                   "direction": "return"
                 }
-              ],
-              "stereotype": "prévu"
+              ]
             }
           ]
         },
@@ -20753,8 +20823,8 @@
             "$ref": "AAAAAAFF+qBWK6M3Z8Y="
           },
           "name": "ServiceEmail",
-          "stereotype": "prévu",
-          "documentation": "Envoi du code OTP par SMTP (serveur configuré par variables d'environnement). Sans serveur configuré (local, tests), le code est écrit dans le journal de l'application. Prévu : à coder.",
+          "stereotype": "ajout",
+          "documentation": "Envoi du code OTP par SMTP (serveur configuré par variables d'environnement). Sans serveur configuré (local, tests), le code est écrit dans le journal de l'application.",
           "attributes": [
             {
               "_type": "UMLAttribute",
@@ -20764,8 +20834,7 @@
               },
               "name": "hote",
               "visibility": "private",
-              "type": "str",
-              "stereotype": "prévu"
+              "type": "str"
             },
             {
               "_type": "UMLAttribute",
@@ -20776,7 +20845,6 @@
               "name": "port",
               "visibility": "private",
               "type": "int",
-              "stereotype": "prévu",
               "defaultValue": "587"
             },
             {
@@ -20787,8 +20855,7 @@
               },
               "name": "expediteur",
               "visibility": "private",
-              "type": "str",
-              "stereotype": "prévu"
+              "type": "str"
             },
             {
               "_type": "UMLAttribute",
@@ -20799,8 +20866,18 @@
               "name": "cle",
               "visibility": "private",
               "type": "str[0..1]",
-              "stereotype": "prévu",
               "defaultValue": "None"
+            },
+            {
+              "_type": "UMLAttribute",
+              "_id": "FYL1uPcAJcpP5cWoU8yp",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "SUJET",
+              "visibility": "public",
+              "type": "str",
+              "isStatic": true
             }
           ],
           "operations": [
@@ -20831,8 +20908,7 @@
                   "name": "code",
                   "type": "str"
                 }
-              ],
-              "stereotype": "prévu"
+              ]
             },
             {
               "_type": "UMLOperation",
@@ -20852,8 +20928,7 @@
                   "type": "bool",
                   "direction": "return"
                 }
-              ],
-              "stereotype": "prévu"
+              ]
             },
             {
               "_type": "UMLOperation",
@@ -20883,7 +20958,6 @@
                   "direction": "return"
                 }
               ],
-              "stereotype": "prévu",
               "isStatic": true
             }
           ]
@@ -20895,8 +20969,8 @@
             "$ref": "AAAAAAFF+qBWK6M3Z8Y="
           },
           "name": "Vérifier son adresse e-mail par code OTP",
-          "stereotype": "prévu",
-          "documentation": "À l'inscription seulement : un code à six chiffres est envoyé à l'adresse saisie ; le compte n'est utilisable qu'une fois le code confirmé. Prévu : à coder."
+          "stereotype": "ajout",
+          "documentation": "À l'inscription seulement : un code à six chiffres est envoyé à l'adresse saisie ; le compte n'est utilisable qu'une fois le code confirmé."
         },
         {
           "_type": "UMLActor",
@@ -20905,7 +20979,7 @@
             "$ref": "AAAAAAFF+qBWK6M3Z8Y="
           },
           "name": "Serveur e-mail",
-          "stereotype": "prévu",
+          "stereotype": "ajout",
           "documentation": "Service d'envoi d'e-mails (SMTP). Acteur secondaire : le système le sollicite pour envoyer le code OTP.",
           "ownedElements": [
             {
