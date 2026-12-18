@@ -262,23 +262,72 @@ tbody tr:last-child td { border-bottom: 0; }
 @keyframes tracer { to { stroke-dashoffset: 0; } }
 @keyframes deriver { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.15); } }
 
-/* ---------------------------------------------------------------- questionnaire */
-.progression { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; font-size: 14px; color: var(--texte-doux); }
-.progression .barre { flex: 1; height: 10px; border-radius: 999px; background: var(--accent-doux); overflow: hidden; }
-.progression .barre i { display: block; height: 100%; width: 0; background: var(--degrade); border-radius: 999px; transition: width .35s ease; }
-.formulaire-large { max-width: none; gap: 14px; }
-.question { border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 10px 16px 12px; margin: 0; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
-.question:has(input:checked) { border-color: #9ad5cf; box-shadow: 0 0 0 4px rgba(15, 118, 110, .07); }
-.question legend { font-weight: 600; font-size: 17px; padding: 0 8px; display: flex; gap: 10px; align-items: center; }
-.numero { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--degrade); color: #fff; font-size: 14px; font-weight: 700; flex: none; }
-.options { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
-.option { position: relative; display: flex; flex-direction: column; gap: 0; line-height: 1.35; padding: 7px 10px 8px; border: 1.5px solid var(--ligne); border-radius: 14px; background: #fbfdfd; font-weight: 500; font-size: 14px; cursor: pointer; transition: transform .15s, border-color .2s, background .2s, box-shadow .2s; }
-.option:hover { transform: translateY(-2px); border-color: #bcd9d6; }
-.option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.option .valeur { font-family: var(--police-titres); font-size: 18px; font-weight: 700; color: var(--texte-doux); order: -1; }
-.option:has(input:checked) { border-color: var(--accent); background: var(--accent-doux); box-shadow: 0 8px 20px rgba(15, 118, 110, .16); }
-.option:has(input:checked) .valeur { color: var(--accent-encre); }
-.option:has(input:focus-visible) { outline: 3px solid rgba(79, 70, 229, .45); outline-offset: 2px; }
+/* ---------------------------------------------------------------- questionnaire (présentation « magazine ») */
+.mag-cadre { display: grid; grid-template-columns: minmax(300px, 360px) 1fr; gap: 24px; align-items: start; }
+.mag-panneau { padding: 28px 28px 24px; }
+.mag-etiquette { margin: 0 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.mag-titre { margin: 0 0 10px; font-size: 30px; line-height: 1.12; }
+.mag-consigne { font-size: 14.5px; margin-bottom: 20px; }
+.mag-etapes { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 4px; }
+.mag-etape { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: transparent; font: inherit; font-size: 13.5px; line-height: 1.35; text-align: left; color: var(--texte-doux); cursor: pointer; transition: background .2s, color .2s; }
+.mag-etape i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; border: 1.5px solid var(--ligne); background: var(--surface); font-style: normal; font-family: var(--police-titres); font-size: 13px; font-weight: 700; color: var(--texte-doux); transition: all .2s; }
+.mag-etape:hover { background: #f3f7f8; color: var(--texte); }
+.mag-etape.mag-courante { background: var(--accent-doux); color: var(--accent-encre); font-weight: 600; }
+.mag-etape.mag-courante i { border-color: var(--accent); color: var(--accent-encre); }
+.mag-etape.mag-faite i { background: var(--degrade); border-color: transparent; color: #fff; }
+.mag-etape.mag-faite:not(.mag-courante) span { text-decoration: line-through; text-decoration-color: rgba(15, 118, 110, .5); }
+.mag-echelle { padding: 14px 16px 12px; border-radius: var(--rayon-petit); background: #f6f9fa; border: 1px solid var(--ligne); margin-bottom: 14px; }
+.mag-echelle-titre { margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texte-doux); }
+.mag-graduation { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.mag-graduation span { height: 30px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) calc(12% + var(--i) * 16%), #fff); }
+.mag-graduation b { font-family: var(--police-titres); font-size: 13px; color: var(--accent-encre); }
+.mag-graduation span[style*="--i: 4"] b, .mag-graduation span[style*="--i: 5"] b { color: #fff; }
+.mag-bornes { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--texte-doux); }
+.mag-formule { font-size: 13px; line-height: 1.5; }
+
+.magazine { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: calc(100vh - 170px); padding: 28px 36px 0; margin-bottom: 0; }
+.mag-halo { position: absolute; width: 520px; height: 520px; right: -140px; top: -180px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(14, 116, 144, .14), rgba(79, 70, 229, .06) 60%, transparent); animation: flotter 9s ease-in-out infinite; }
+.mag-halo::after { content: ""; position: absolute; left: -620px; top: 560px; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, rgba(15, 118, 110, .12), transparent); }
+.mag-pages { position: relative; flex: 1; display: grid; align-items: center; justify-items: center; padding: 16px 0 28px; }
+.mag-page { border: 0; margin: 0; padding: 0; width: 100%; max-width: 860px; min-width: 0; }
+.mag-js .mag-page { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
+.mag-js .mag-page.mag-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.magazine:not(.mag-js) .mag-page { margin: 0 auto 48px; }
+.mag-double { display: grid; grid-template-columns: auto 1fr; gap: 44px; align-items: start; }
+.mag-numero { font-family: var(--police-titres); font-size: clamp(96px, 11vw, 168px); font-weight: 800; line-height: .95; background: var(--degrade); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; user-select: none; }
+.mag-contenu { padding-top: 14px; min-width: 0; }
+.mag-legende { display: block; padding: 0; margin: 0; }
+.mag-surtitre { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.mag-surtitre::after { content: ""; flex: 1; height: 1px; background: var(--ligne); }
+.mag-question { display: block; font-family: var(--police-titres); font-size: clamp(22px, 2.8vw, 34px); font-weight: 700; line-height: 1.25; margin: 0 0 34px; color: var(--texte); }
+.mag-reponses { display: flex; flex-direction: column; gap: 6px; }
+.mag-reponse { position: relative; cursor: pointer; }
+.mag-reponse input { position: absolute; z-index: 1; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.mag-face { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-radius: 10px; font-size: 15px; font-weight: 500; color: var(--texte); border-bottom: 2px solid var(--ligne); background: transparent; transition: border-color .2s, background .2s, color .2s, transform .2s; }
+.mag-valeur { font-family: var(--police-titres); font-size: 13px; font-weight: 700; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 8px; display: grid; place-items: center; color: var(--texte-doux); background: #eef3f4; transition: all .2s; }
+.mag-reponse:hover .mag-face { border-color: #bcd9d6; background: rgba(15, 118, 110, .04); transform: translateX(4px); }
+.mag-reponse:has(input:checked) .mag-face { border-color: var(--accent); color: var(--accent-encre); background: var(--accent-doux); font-weight: 600; }
+.mag-reponse:has(input:checked) .mag-valeur { background: var(--degrade); color: #fff; }
+.mag-reponse:has(input:focus-visible) .mag-face { outline: 3px solid rgba(79, 70, 229, .45); outline-offset: 2px; }
+.mag-alerte { margin: 14px 0 0; font-size: 13.5px; font-weight: 600; color: var(--alerte); }
+.mag-facultatif { margin: -22px 0 20px; font-size: 13.5px; color: var(--texte-doux); }
+.mag-contenu textarea { width: 100%; padding: 14px; border: 0; border-bottom: 2px solid var(--ligne); border-radius: 0; font: inherit; font-size: 15.5px; resize: none; background: transparent; color: var(--texte); transition: border-color .2s; }
+.mag-contenu textarea:focus { outline: none; border-color: var(--accent); }
+.mag-contenu textarea::placeholder { color: var(--texte-doux); }
+.mag-compteur { margin: 6px 0 0; font-size: 12px; text-align: right; color: var(--texte-doux); }
+.mag-recap { margin: 18px 0 0; padding: 10px 14px; border-radius: var(--rayon-petit); background: var(--accent-doux); color: var(--accent-encre); font-size: 14px; }
+.mag-recap b { font-family: var(--police-titres); }
+.mag-envoyer { margin-top: 22px; padding: 14px 40px; font-size: 15.5px; }
+.mag-envoyer + .aide { margin-top: 10px; font-size: 13px; }
+.mag-navigation { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; height: 72px; margin: 0 -36px; padding: 0 36px; border-top: 1px solid var(--ligne); background: var(--surface); }
+.magazine:not(.mag-js) .mag-navigation { display: none; }
+.mag-position { font-family: var(--police-titres); font-size: 13px; font-weight: 700; letter-spacing: .05em; color: var(--accent-encre); }
+.mag-progression { height: 8px; border-radius: 999px; background: var(--accent-doux); overflow: hidden; }
+.mag-progression i { display: block; height: 100%; width: 0; background: var(--degrade); border-radius: 999px; transition: width .4s ease; }
+.mag-fleches { display: flex; gap: 8px; }
+.mag-fleche { width: 42px; height: 42px; border: 1.5px solid var(--ligne); border-radius: 10px; background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--texte); transition: border-color .2s, background .2s, color .2s, transform .15s; }
+.mag-fleche:hover:not(:disabled), .mag-fleche:focus-visible:not(:disabled) { border-color: transparent; background: var(--degrade); color: #fff; transform: translateY(-2px); }
+.mag-fleche:disabled { opacity: .25; cursor: default; }
 
 /* ---------------------------------------------------------------- résultats */
 .anneau { position: relative; width: 180px; height: 180px; margin: 6px auto 14px; }
@@ -490,19 +539,28 @@ tbody tr:last-child td { border-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 960px) {
-  .deux-colonnes { grid-template-columns: 1fr; }
+  .deux-colonnes, .mag-cadre { grid-template-columns: 1fr; }
+  .mag-etapes span { display: none; }
+  .mag-etapes { grid-auto-flow: column; justify-content: start; }
+  .mag-etape { grid-template-columns: 30px; padding: 4px; }
+  .magazine { min-height: 0; }
   .tuiles, .atouts, .bande-interieur, .duo, .duo-inverse, .frise, .limites-interieur { grid-template-columns: 1fr; }
   .bande { padding: 48px 0 56px; }
   .accueil-visiteur .bande { min-height: 0; }
   .frise::before, .bulle { display: none; }
   .duo-inverse .duo-texte { order: -1; }
   .colonne-fixe { position: static; margin-bottom: 20px; }
-  .options { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 700px) {
   .entete { flex-direction: column; align-items: flex-start; padding: 12px 16px; }
   .contenu { padding: 16px 16px 40px; }
   .carte { padding: 22px 18px; }
   .deux-champs { grid-template-columns: 1fr; }
-  .options { grid-template-columns: repeat(2, 1fr); }
+  .magazine { padding: 20px 18px 0; }
+  .mag-navigation { margin: 0 -18px; padding: 0 18px; gap: 14px; }
+  .mag-double { grid-template-columns: 1fr; gap: 0; }
+  .mag-numero { font-size: 64px; margin-bottom: -8px; }
+  .mag-contenu { padding-top: 0; }
+  .mag-question { font-size: 20px; margin-bottom: 28px; }
+  .mag-face { padding: 11px 16px; font-size: 13px; }
 }
