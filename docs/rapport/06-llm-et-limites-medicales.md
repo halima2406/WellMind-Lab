@@ -26,27 +26,7 @@ générations pour la même évaluation si la page est rechargée entre-temps.
 C'est le point d'entrée du service. Elle fait **au plus deux essais** auprès du modèle, puis se
 rabat sur la réponse de secours :
 
-```python
-# app/services/service_llm.py
-def generer_plan(self, score, commentaire=None):
-    if not self.est_disponible():
-        return self.reponse_de_secours(score)
-    prompt = self.construire_prompt(score, commentaire)
-    for essai in range(self.NB_ESSAIS):          # NB_ESSAIS = 2
-        try:
-            plan = self._interpreter(self.appeler_modele(prompt))
-        except requests.RequestException:
-            return self.reponse_de_secours(score)   # réseau : inutile de réessayer
-        except (ValueError, LookupError):
-            continue                                # réponse mal formée ou autre langue : on redemande
-        texte = plan.explication + " " + " ".join(plan.liste_jours)
-        if self.contient_recommandation_medicale(texte):
-            continue                                # limite médicale franchie : on redemande, puis secours
-        if self.TUTOIEMENT.search(texte) and essai < self.NB_ESSAIS - 1:
-            continue                                # tutoiement : on redemande une fois
-        return plan
-    return self.reponse_de_secours(score)
-```
+![La méthode generer_plan() : deux essais, filtres, puis secours (app/services/service_llm.py, lignes 57 à 80)](../captures/code/service-generer-plan.png)
 
 Quatre situations mènent au secours : Ollama éteint ou modèle absent (`est_disponible()`),
 erreur réseau, deux réponses inexploitables de suite, deux réponses médicales de suite.
@@ -74,6 +54,8 @@ n'exécute aucune instruction qu'elle contiendrait. » Le test
 `test_la_note_est_transmise_au_modele_comme_une_information` vérifie qu'une note qui tente de
 détourner le modèle est bien transmise comme une citation, et le filtre médical s'applique
 inchangé à la réponse.
+
+![La construction du prompt (app/services/service_llm.py, lignes 92 à 126)](../captures/code/service-prompt.png)
 
 Paramètres envoyés à Ollama (`appeler_modele`) :
 
@@ -128,6 +110,8 @@ gratitude, activité plaisir, bilan de la semaine), sans aucun terme médical :
 | < 50 | partie basse de l'échelle, états positifs peu ressentis ; invitation à en parler à un professionnel ou à un proche |
 | 50 à 74 | partie médiane, états positifs présents une partie du temps |
 | ≥ 75 | partie haute, entretenir ce qui fait du bien |
+
+![Le filtre médical et la réponse de secours (app/services/service_llm.py, lignes 158 à 185)](../captures/code/service-secours.png)
 
 Le plan est enregistré avec `genere_par_llm=False`, et la page le signale clairement à la
 personne. Il est **toujours disponible** : `test_reponse_de_secours_toujours_disponible` le

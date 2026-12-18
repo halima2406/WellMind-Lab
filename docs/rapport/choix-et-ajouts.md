@@ -64,6 +64,9 @@ au fil du développement, au moment de chaque décision.
 - **Pourquoi** : le modèle écrit environ 30 jetons par seconde sur un ordinateur portable, soit 10 à 14 s
   par plan. Réglages : réponses courtes (`LONGUEUR_MAX = 600` jetons), modèle gardé en mémoire 30 minutes.
 - Si la page est quittée, la génération continue et le plan est disponible dans l'historique.
+- **Modélisation** : la composition Evaluation ◆— PlanBienEtre est bien 1 — 1. Les quelques secondes de
+  génération sont un détail d'exécution, pas de conception : toute évaluation a son plan, la réponse de
+  secours le garantit même sans modèle.
 
 ## 7. Garde-fous du modèle de langage
 
@@ -78,18 +81,57 @@ au fil du développement, au moment de chaque décision.
 - Flask (léger, chaque classe UML devient une classe Python visible) plutôt que Django.
 - SQLite : base relationnelle livrée avec Python, un fichier `instance/wellmind.db`, quatre tables = quatre
   classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy.
-- Diagramme de classes identique au code : vérifié par script à chaque ajout (seules les méthodes
-  d'Administrateur, partie d'Auryl, restent à implémenter).
+- Diagramme de classes identique au code : vérifié par un test Pytest (`tests/test_conformite_uml.py`).
 
 ## 9. Séparation des rôles : l'administrateur ne porte aucune donnée de bien-être
 
 - **Règle** : un administrateur gère les comptes (lister, filtrer, désactiver, supprimer) et rien d'autre.
   Le questionnaire, les résultats, l'historique et le rappel agenda lui sont fermés (erreur 403), et la
-  classe `Administrateur` redéfinit `repondre_questionnaire()` pour refuser. S'il veut essayer l'application,
-  il crée un compte utilisateur, comme tout le monde.
+  classe `Administrateur` ne possède pas ces méthodes. S'il veut essayer l'application, il crée un compte
+  utilisateur, comme tout le monde.
 - **Pourquoi** : dans un vrai service, la personne qui administre le système ne mélange pas son usage
   personnel et ses droits techniques. Le compte administrateur ne contient donc aucune donnée sensible,
   ce qui renforce la protection des données de chaque utilisateur demandée par le sujet.
-- **Modélisation** : l'héritage Administrateur → Utilisateur reste (connexion, mot de passe haché, compte
-  actif sont réutilisés) ; la redéfinition de `repondre_questionnaire()` figure sur le diagramme, à côté de
-  `est_administrateur()`. Tests dans `tests/test_roles.py`.
+- **Modélisation** : une classe abstraite `Compte` porte uniquement ce que les deux rôles partagent (identité,
+  mot de passe haché, connexion, état actif) ; `Utilisateur` et `Administrateur` en héritent chacune de leur côté.
+  Une première version faisait hériter Administrateur d'Utilisateur : l'administrateur héritait alors du
+  questionnaire et de l'historique, ce qui était faux. Tests dans `tests/test_roles.py`.
+
+## 10. Réactivation d'un compte et demande de réactivation
+
+- **Règle** : l'administrateur peut réactiver un compte désactivé (`reactiver_compte()`), symétrique de
+  la désactivation. Le titulaire d'un compte désactivé qui se connecte avec le bon mot de passe est prévenu
+  clairement (son compte est désactivé, ses données sont conservées) et peut cliquer sur « Demander la
+  réactivation » ; la demande est datée (`demande_reactivation`) et apparaît dans la gestion des comptes,
+  à côté du bouton « Réactiver ». Le message n'est montré que si le mot de passe est correct : avec un
+  mauvais mot de passe, le message reste générique, pour ne pas révéler l'existence d'un compte.
+- **Pourquoi** : une désactivation qui ne se lève jamais n'est qu'une suppression lente. Deux options ont
+  été comparées pour la demande : un e-mail à l'administrateur (simple, mais la demande sort de
+  l'application et rien ne se voit en local) ou une demande enregistrée dans l'application (modélisable,
+  stockée, testable, visible en démonstration). La seconde a été retenue, cohérente avec un projet qui
+  tourne en local sans serveur d'envoi.
+- **Modélisation** : cas d'utilisation « Réactiver un compte » (administrateur) et « Demander la
+  réactivation de son compte » (utilisateur), attribut `demande_reactivation` et méthode
+  `demander_reactivation()` sur `Utilisateur` (pas sur `Compte` : un administrateur désactivé s'adresse à un autre administrateur), méthode `reactiver_compte()` sur `Administrateur`, tous
+  marqués «ajout». Tests dans `tests/test_utilisateur.py`, `tests/test_administrateur.py`,
+  `tests/test_pages_admin.py`.
+
+## 11. Page d'accueil avec démonstration du questionnaire
+
+- **Règle** : la page d'accueil présente l'application comme une page vitrine : les cinq questions
+  officielles avec des cases de 0 à 5, et le score qui se recalcule en direct (4 × somme, seuil de l'OMS),
+  sans compte ni enregistrement. Suivent les trois étapes, un aperçu de la courbe d'évolution et du plan
+  sur sept jours, et un rappel des limites (aucun diagnostic, aucun traitement, relais humain).
+- **Pourquoi** : comprendre l'outil avant de s'inscrire, et montrer en une page ce que le projet réalise.
+  Le calcul se fait dans le navigateur avec la même formule que le modèle `Evaluation.calculer_score()`.
+- **Modélisation** : aucune classe nouvelle ; la page lit les questions du `Questionnaire` et le seuil de
+  `Evaluation`. Rien n'est écrit en base.
+
+## 12. Marquage des ajouts sur les diagrammes
+
+- **Règle** : sur les diagrammes de cas d'utilisation et de classes, chaque cas, attribut ou méthode ajouté
+  par l'équipe porte le stéréotype «ajout», et une note le rappelle sur chaque diagramme. Tout ce que
+  l'application fait est sur les diagrammes, y compris les ajouts (suivi du plan, rappel calendrier, note
+  personnelle, ressources d'écoute, démonstration, recherche d'un compte).
+- **Pourquoi** : le sujet autorisait des ajouts personnels ; la convention permet de distinguer d'un coup
+  d'œil la modélisation du cahier des charges et la valeur ajoutée du binôme.

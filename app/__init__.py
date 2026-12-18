@@ -2,7 +2,8 @@
 import os
 from datetime import datetime, timezone
 
-from flask import Flask
+from flask import Flask, request
+from flask_login import current_user
 
 from app.config import Config
 from app.extensions import db, login_manager
@@ -24,10 +25,21 @@ def create_app(config_class=Config):
     enregistrer_blueprints(app)
     enregistrer_commandes(app)
 
+    @app.after_request
+    def interdire_la_mise_en_cache(reponse):
+        """Les pages vues en étant connecté ne sont pas gardées par le navigateur : après une déconnexion,
+        le bouton « retour » redemande la page au serveur, qui renvoie vers la connexion."""
+        if request.endpoint != "static" and current_user.is_authenticated:
+            reponse.headers["Cache-Control"] = "no-store"
+        return reponse
+
     @app.context_processor
     def variables_globales():
-        """La date et l'heure courantes (UTC, comme les évaluations) pour tous les gabarits."""
-        return {"now": datetime.now(timezone.utc).replace(tzinfo=None)}
+        """Pour tous les gabarits : la date courante (UTC, comme les évaluations) et le test de rôle."""
+        from app.models import Administrateur
+
+        return {"now": datetime.now(timezone.utc).replace(tzinfo=None),
+                "est_administrateur": lambda compte: isinstance(compte, Administrateur)}
 
     with app.app_context():
         db.create_all()

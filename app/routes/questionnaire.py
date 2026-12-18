@@ -5,11 +5,14 @@ from datetime import datetime, timezone
 from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from app.models import WHO5, Evaluation
+from app.models import WHO5, Administrateur, Evaluation
 from app.routes.principal import prochain_point
 from app.services import ServiceLLM
+from app.routes.pagination import numero_de_page, paginer
 
 bp = Blueprint("questionnaire", __name__)
+
+EVALUATIONS_PAR_PAGE = 6  # la courbe garde toutes les évaluations, la liste est découpée
 
 # Évaluations dont le plan est en cours de génération (le modèle met une dizaine de secondes à répondre) :
 # évite de lancer deux générations pour la même évaluation si la page est rechargée entre-temps.
@@ -20,7 +23,7 @@ _verrou = threading.Lock()
 @bp.before_request
 def refuser_aux_administrateurs():
     """Un administrateur gère les comptes et rien d'autre : ces pages lui sont fermées (403)."""
-    if current_user.is_authenticated and current_user.est_administrateur():
+    if isinstance(current_user._get_current_object(), Administrateur):
         abort(403)
 
 
@@ -124,8 +127,9 @@ def rappel_calendrier():
 @login_required
 def historique():
     evaluations = current_user.consulter_historique()
-    return render_template("historique.html", evaluations=evaluations, courbe=_courbe(evaluations),
-                           prochain=prochain_point(evaluations))
+    pagination = paginer(evaluations, numero_de_page(request.args.get("page")), EVALUATIONS_PAR_PAGE)
+    return render_template("historique.html", evaluations=evaluations, pagination=pagination,
+                           courbe=_courbe(evaluations), prochain=prochain_point(evaluations))
 
 
 def _courbe(evaluations, largeur=360, hauteur=230):

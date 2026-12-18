@@ -77,11 +77,11 @@ def test_historique_trace_la_courbe_d_evolution(client, utilisateur):
 def test_le_rythme_conseille_est_affiche(client, utilisateur):
     connecter(client, COMPTE)
     html = client.get("/").get_data(as_text=True)
-    assert "première évaluation" in html and "<h2>Les cinq questions</h2>" in html
+    assert "première évaluation" in html and "Ma dernière évaluation" not in html
     client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
     html = client.get("/").get_data(as_text=True)
-    assert "Prochain point : <strong>" in html and "Rappel dans mon agenda" in html
-    assert "Ma dernière évaluation" in html and "<h2>Les cinq questions</h2>" not in html
+    assert "Prochain point : <strong>" in html
+    assert "Ma dernière évaluation" in html and "première évaluation" not in html
     assert "dans mon agenda" in client.get("/historique").get_data(as_text=True)
 
 
@@ -113,3 +113,27 @@ def test_le_bilan_du_plan_termine_sur_l_accueil(client, utilisateur, app):
     db.session.commit()
     html = client.get("/").get_data(as_text=True)
     assert "Plan terminé" in html and "2 / 7" in html
+
+
+def test_historique_pagine_les_evaluations_par_six(client, utilisateur):
+    """La courbe garde toutes les évaluations ; la liste est découpée en pages de six, une page hors limites
+    est ramenée à la dernière, une page invalide à la première."""
+    connecter(client, COMPTE)
+    for _ in range(8):
+        client.post("/questionnaire", data={"q1": "3", "q2": "3", "q3": "3", "q4": "3", "q5": "3"})
+    html = client.get("/historique").get_data(as_text=True)
+    assert html.count("Voir le détail") == 6 and html.count('class="point"') == 8
+    assert "8 évaluations" in html and "1 à 6 affichées" in html and 'aria-current="page">1<' in html
+    assert 'rel="next"' in html and 'rel="prev"' not in html
+    html = client.get("/historique?page=2").get_data(as_text=True)
+    assert html.count("Voir le détail") == 2 and 'rel="prev"' in html and 'rel="next"' not in html
+    assert client.get("/historique?page=99").get_data(as_text=True).count("Voir le détail") == 2
+    assert client.get("/historique?page=zéro").get_data(as_text=True).count("Voir le détail") == 6
+
+
+@pytest.mark.parametrize("url", ["/inscription", "/connexion"])
+def test_le_mot_de_passe_peut_etre_affiche_pendant_la_saisie(client, url):
+    """Un bouton œil accompagne chaque champ mot de passe ; le champ reste masqué par défaut."""
+    html = client.get(url).get_data(as_text=True)
+    assert 'id="mot_de_passe" name="mot_de_passe" type="password"' in html
+    assert 'class="oeil" aria-label="Afficher le mot de passe"' in html and 'data-pour="mot_de_passe"' in html

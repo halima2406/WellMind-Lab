@@ -60,6 +60,16 @@ def test_desactiver_son_propre_compte_refuse(app):
         admin.desactiver_compte(admin)
 
 
+# -------------------------------------------------------- reactiver_compte
+def test_reactiver_un_compte_desactive(app):
+    admin = creer_admin()
+    utilisateur = creer_utilisateur()
+    admin.desactiver_compte(utilisateur)
+    admin.reactiver_compte(utilisateur)
+    assert utilisateur.actif is True
+    assert utilisateur.verifier_mot_de_passe("motdepasse123")  # ses données et son mot de passe sont intacts
+
+
 # -------------------------------------------------------- supprimer_compte
 def test_supprimer_un_compte(app):
     admin = creer_admin()
@@ -81,3 +91,17 @@ def test_supprimer_son_propre_compte_refuse(app):
     admin = creer_admin()
     with pytest.raises(ValueError, match="propre compte"):
         admin.supprimer_compte(admin)
+
+
+def test_lister_comptes_avec_une_recherche(app):
+    """La recherche porte sur « prénom nom e-mail », sans tenir compte de la casse, et se combine au filtre actif."""
+    admin = Administrateur.creer_compte(nom="Admin", prenom="Root", email="admin@example.org", mot_de_passe="administration")
+    Utilisateur.creer_compte(nom="Dupont", prenom="Alice", email="alice@example.org", mot_de_passe="motdepasse123")
+    bob = Utilisateur.creer_compte(nom="Martin", prenom="Bob", email="bob.martin@example.org", mot_de_passe="motdepasse123")
+    assert [c.prenom for c in admin.lister_comptes(recherche="DUP")] == ["Alice"]
+    assert [c.prenom for c in admin.lister_comptes(recherche="bob.martin")] == ["Bob"]
+    assert [c.prenom for c in admin.lister_comptes(recherche="Alice Dupont")] == ["Alice"]
+    assert admin.lister_comptes(recherche="introuvable") == []
+    assert [c.prenom for c in admin.lister_comptes(recherche="  ")] == ["Root", "Alice", "Bob"]
+    admin.desactiver_compte(bob)
+    assert [c.prenom for c in admin.lister_comptes(actif=True, recherche="example.org")] == ["Root", "Alice"]

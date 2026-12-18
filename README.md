@@ -11,10 +11,25 @@ l'historique de ses évaluations. Un administrateur gère les comptes.
 > **Avertissement** : application réalisée uniquement à des fins éducatives, avec des
 > données fictives. Elle n'établit aucun diagnostic et ne propose aucun traitement médical.
 
+## Livrables
+
+Le dépôt est organisé en trois branches, une par livrable demandé par le sujet :
+
+| Branche | Contenu |
+|---|---|
+| [`main`](https://github.com/halima2406/WellMind-Lab/tree/main) | **le code source** complet : application Flask orientée objet, tests Pytest, et toute la documentation dans `docs/` |
+| [`conception`](https://github.com/halima2406/WellMind-Lab/tree/conception) | **la conception UML** : modèle StarUML `WellMind-Lab.mdj`, images des quatre diagrammes et documentation de l'architecture |
+| [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rapport) | **le rapport technique** : un seul fichier, `rapport.pdf` (ses sources Markdown et les captures restent dans `docs/` sur `main`) |
+
+Les branches `conception` et `rapport` sont des extraits de `main`, republiés par `docs/livrables/publier.sh`
+à chaque version. Dans `main`, les mêmes éléments sont dans [`docs/conception/`](docs/conception/),
+[`docs/rapport/rapport.pdf`](docs/rapport/rapport.pdf), [`docs/captures/`](docs/captures/),
+[`docs/correspondance.md`](docs/correspondance.md) et [`docs/sujet/`](docs/sujet/).
+
 ## Équipe
 
 - Halima Lena Camara
-- Auryl
+- Joseph Auryl Akakpo
 
 ## Organisation du dépôt
 
@@ -28,7 +43,7 @@ app/                 code de l'application (Python, programmation orientée obje
 tests/               tests Pytest, un fichier par classe
 docs/
   sujet/             énoncé du TP
-  uml/               modèle StarUML (WellMind-Lab.mdj) et images des diagrammes
+  conception/        modèle StarUML (WellMind-Lab.mdj) et images des diagrammes
   rapport/           rapport final (PDF)
   correspondance.md  tableau de correspondance sujet → UML → code → tests
 ```
@@ -84,7 +99,12 @@ Après une mise à jour qui ajoute une colonne, le plus simple est de supprimer 
 ```bash
 sqlite3 instance/wellmind.db "ALTER TABLE plan_bien_etre ADD COLUMN jours_realises TEXT NOT NULL DEFAULT '[]';"
 sqlite3 instance/wellmind.db "ALTER TABLE evaluation ADD COLUMN commentaire VARCHAR(300);"
+sqlite3 instance/wellmind.db "ALTER TABLE utilisateur ADD COLUMN demande_reactivation DATETIME;"
+sqlite3 instance/wellmind.db "DROP TABLE IF EXISTS compte; ALTER TABLE utilisateur RENAME TO compte;"  # la table des comptes s'appelle désormais compte ; sinon, supprimer instance/wellmind.db et recréer les comptes
 ```
+
+**Sessions** : le cookie de session est `HttpOnly`, `SameSite=Lax` et expire après trente minutes
+sans activité. Les pages vues en étant connecté ne sont pas gardées en cache par le navigateur.
 
 ### Créer un compte administrateur
 
@@ -104,6 +124,6 @@ pytest
 
 ## Documentation
 
-- Diagrammes UML : `docs/uml/`
+- Diagrammes UML : `docs/conception/`
 - Correspondance sujet → UML → code → tests : `docs/correspondance.md`
 - Rapport : `docs/rapport/`

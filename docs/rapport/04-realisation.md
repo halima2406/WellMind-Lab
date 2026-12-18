@@ -16,6 +16,7 @@ elles sont identiques sous Linux et données pour Windows quand elles diffèrent
 | Appels HTTP vers Ollama | **requests** | simple, délai maximal configurable |
 | Tests | **Pytest** | demandé par le sujet |
 | Intégration continue | **GitHub Actions** | les tests tournent à chaque push et à chaque pull request |
+| Captures d'écran | **Playwright** (Chromium) | captures reproductibles de chaque page sur une base de démonstration |
 
 Dépendances exactes (`requirements.txt`) : Flask ≥ 3.0, Flask-SQLAlchemy ≥ 3.1,
 Flask-Login ≥ 0.6, requests ≥ 2.31, pytest ≥ 8.0. Python 3.9 ou plus récent.
@@ -27,7 +28,7 @@ app/
   __init__.py        create_app() : crée l'application, la base, enregistre les pages
   config.py          Config (développement) et TestConfig (tests : base en mémoire, LLM coupé)
   extensions.py      db (SQLAlchemy) et login_manager (Flask-Login)
-  models/            Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre
+  models/            Compte, Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre
   services/          ServiceLLM
   routes/            un blueprint par partie : principal, authentification, questionnaire, administration
   templates/         pages HTML (héritent toutes de base.html)
@@ -39,161 +40,228 @@ run.py               python run.py → http://127.0.0.1:5000
 Le cœur est la fabrique d'application. Elle reçoit une classe de configuration, ce qui permet
 aux tests de lancer exactement la même application sur une base en mémoire :
 
-```python
-# app/__init__.py
-def create_app(config_class=Config):
-    app = Flask(__name__, instance_relative_config=True)
-    app.config.from_object(config_class)
-    db.init_app(app)
-    login_manager.init_app(app)
-    from app import models  # enregistre les classes du modèle
-    enregistrer_blueprints(app)
-    with app.app_context():
-        db.create_all()  # crée les tables au premier lancement
-    return app
-```
+![La fabrique d'application (app/__init__.py)](../captures/code/create-app.png)
 
 La configuration lit les paramètres du LLM dans l'environnement, avec des valeurs par défaut
 qui correspondent à une installation standard d'Ollama :
 
-```python
-# app/config.py
-class Config:
-    SECRET_KEY = os.environ.get("WELLMIND_SECRET_KEY", "cle-de-developpement-a-changer")
-    SQLALCHEMY_DATABASE_URI = os.environ.get("WELLMIND_DATABASE_URI", "sqlite:///wellmind.db")
-    OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-    OLLAMA_MODELE = os.environ.get("OLLAMA_MODELE", "qwen3:4b")
-    OLLAMA_DELAI_MAX = int(os.environ.get("OLLAMA_DELAI_MAX", "120"))  # secondes
-
-
-class TestConfig(Config):
-    TESTING = True
-    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
-    OLLAMA_URL = "http://localhost:1"  # port fermé : la réponse de secours prend le relais
-    OLLAMA_DELAI_MAX = 1
-```
+![Configuration : base, clé secrète, paramètres du LLM lus dans l'environnement (app/config.py)](../captures/code/config.png)
 
 Chaque page suit le même schéma : la route lit le formulaire, appelle une méthode d'une classe
 du modèle, puis affiche un gabarit. La logique n'est jamais dans la route :
 
-```python
-# app/routes/questionnaire.py
-@bp.route("/questionnaire", methods=["GET", "POST"])
-@login_required
-def questionnaire():
-    if request.method == "POST":
-        valeurs = [...]  # lecture des cinq réponses q1..q5 du formulaire
-        if not WHO5.valider_reponses(valeurs):
-            flash("Veuillez répondre aux cinq questions.", "erreur")
-            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
-        try:
-            evaluation = current_user.repondre_questionnaire(valeurs, request.form.get("commentaire"))
-        except ValueError as erreur:  # note personnelle trop longue
-            flash(str(erreur), "erreur")
-            return render_template("questionnaire.html", questionnaire=WHO5, saisie=request.form), 400
-        # Le score s'affiche tout de suite ; le plan est demandé au modèle depuis la page des résultats.
-        return redirect(url_for("questionnaire.resultats", id_evaluation=evaluation.id))
-    return render_template("questionnaire.html", questionnaire=WHO5, saisie={})
-```
+![La route du questionnaire : lecture du formulaire, appel du modèle, affichage (app/routes/questionnaire.py, lignes 30 à 50)](../captures/code/route-questionnaire.png)
 
-## 4.3 Installation de l'environnement Python
+## 4.3 Installation de l'environnement Python, étape par étape
 
-```bash
-git clone https://github.com/halima2406/WellMind-Lab.git
-cd WellMind-Lab
-python3 -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-```
+Toutes les captures de cette partie et de la suivante ont été prises dans le Terminal de la
+machine de développement (macOS, 17 décembre 2026) : ce sont les commandes réellement exécutées
+et leurs sorties réelles. Les mêmes commandes fonctionnent sous Linux ; sous Windows,
+l'activation de l'environnement s'écrit `.venv\Scripts\activate`.
+
+1. **Récupérer le code** : `git clone https://github.com/halima2406/WellMind-Lab.git`, puis se
+   placer dans le dossier.
+2. **Créer un environnement virtuel** avec `python3 -m venv .venv` et l'activer avec
+   `source .venv/bin/activate` (le nom `(.venv)` apparaît alors devant l'invite). Python 3.9 ou
+   plus récent suffit.
+3. **Installer les dépendances** avec `pip install -r requirements.txt` (Flask ≥ 3.0,
+   Flask-SQLAlchemy ≥ 3.1, Flask-Login ≥ 0.6, requests ≥ 2.31, pytest ≥ 8.0), puis vérifier les
+   versions installées.
+
+![Étapes 2 et 3 : activation de l'environnement, installation et versions des bibliothèques](../captures/terminal/01-environnement-python.png)
 
 L'environnement virtuel `.venv/` et la base `wellmind.db` sont exclus du dépôt par le
 `.gitignore` : chaque machine crée les siens.
 
-## 4.4 Installation du modèle de langage
+## 4.4 Installation du modèle de langage (Ollama et Qwen3-4B), étape par étape
 
-Le sujet impose un LLM open source exécuté localement. Nous avons retenu **Ollama**, qui
-télécharge, sert et exécute les modèles derrière une API HTTP locale (port 11434).
+Le sujet impose un LLM open source exécuté localement. Nous avons retenu **Ollama**, un
+logiciel libre qui télécharge, sert et exécute les modèles derrière une API HTTP locale
+(port 11434), et le modèle **Qwen3-4B** (`qwen3:4b`) : un modèle ouvert de 4 milliards de
+paramètres, sous licence Apache 2.0, assez léger pour un ordinateur portable.
 
-1. Installer Ollama : sur macOS avec Homebrew, `brew install ollama` (ou le programme
-   d'installation de ollama.com sur macOS, Windows et Linux). Version utilisée : 0.40.1.
-2. Démarrer le serveur : `ollama serve` (l'application de bureau le fait automatiquement).
-3. Télécharger le modèle demandé par le sujet, Qwen3-4B (environ 2,5 Go) :
+1. **Installer Ollama.** Sur macOS nous l'avons installé avec Homebrew (`brew install ollama`) ;
+   le programme d'installation de ollama.com existe pour macOS et Windows, et sous Linux
+   `curl -fsSL https://ollama.com/install.sh | sh`. `ollama --version` confirme la version
+   installée (0.40.1).
+2. **Démarrer le serveur** avec `ollama serve` (l'application de bureau le fait automatiquement)
+   et vérifier qu'il répond sur le port 11434 : `curl http://localhost:11434/api/version`.
+3. **Télécharger le modèle** avec `ollama pull qwen3:4b` (environ 2,5 Go, une seule fois), puis
+   vérifier avec `ollama list` qu'il est installé.
 
-   ```bash
-   ollama pull qwen3:4b
-   ```
+![Étapes 1 à 3 : version d'Ollama, serveur en route, téléchargement du modèle, liste des modèles installés](../captures/terminal/02-ollama-installation.png)
 
-4. Vérifier que le serveur répond et connaît le modèle :
+4. **Lire la fiche du modèle** avec `ollama show qwen3:4b`. Elle confirme les caractéristiques
+   utiles au projet : 4 milliards de paramètres quantifiés en 4 bits (Q4_K_M, 2,5 Go en mémoire),
+   une fenêtre de contexte très large (notre prompt tient en quelques centaines de jetons), et
+   la capacité « thinking », que nous **désactivons** à chaque appel (`think: false`) pour
+   diviser le temps de réponse par deux ou trois sans changer la qualité du plan.
 
-   ```bash
-   curl http://localhost:11434/api/tags
-   ```
+![Étape 4 : la fiche du modèle qwen3:4b](../captures/terminal/03-ollama-fiche-du-modele.png)
 
-   C'est exactement ce que fait `ServiceLLM.est_disponible()` avant chaque génération.
+5. **Vérifier depuis l'API, comme le fait l'application.** `ServiceLLM.est_disponible()`
+   interroge `/api/tags` avant chaque génération et cherche `qwen3:4b` dans la liste des modèles.
 
-L'application appelle ensuite `POST /api/generate` avec le nom du modèle, le prompt, l'option
-`format: json` (Ollama contraint la réponse à un JSON valide) et `think: false` (Qwen3 est un
-modèle « raisonnant » ; désactiver cette phase divise le temps de réponse par deux ou trois sans
-changer la qualité du plan). Mesures sur un MacBook : le modèle écrit environ 30 jetons par
-seconde, soit 10 à 15 secondes par plan avec `qwen3:4b`, auxquelles s'ajoutent 3 secondes de
-chargement la première fois (le modèle est ensuite gardé en mémoire 30 minutes). C'est pourquoi
-le score s'affiche immédiatement et le plan est généré en arrière-plan (partie 6.1).
-Si Ollama n'est pas lancé ou si le modèle n'est pas téléchargé, l'application fonctionne quand
-même : la réponse de secours est affichée et annoncée comme telle (détail en partie 6).
+![Étape 5 : la réponse de l'API /api/tags, celle que lit est_disponible()](../captures/terminal/10-ollama-api-tags.png)
 
-## 4.5 Lancement et première utilisation
+![La méthode qui vérifie la disponibilité du modèle (app/services/service_llm.py, lignes 81 à 90)](../captures/code/service-est-disponible.png)
 
-```bash
-source .venv/bin/activate
-python run.py
-```
+6. **Premier appel de génération.** L'application envoie `POST /api/generate` avec le nom du
+   modèle, le prompt (partie 6.3), `format: json` (Ollama contraint la réponse à un JSON valide),
+   `think: false`, et garde le modèle en mémoire trente minutes entre deux questionnaires. La
+   capture montre un appel fait à la main, avec la réponse réelle du modèle ; le plan complet
+   produit pour un score de 72 est visible sur la capture 07 de la section 4.6.
 
-Puis ouvrir http://127.0.0.1:5000. La base `wellmind.db` est créée au premier lancement.
-Parcours complet : créer un compte (capture 02), se connecter (03), répondre au questionnaire
-(05), lire le score et le plan (07), retrouver ses évaluations dans l'historique (08). Un
-administrateur, lui, arrive sur la gestion des comptes (09). Captures réalisées le 15 et le
-16 décembre avec un compte fictif et un plan réellement produit par `qwen3:4b`.
+![Étape 6 : un appel de génération à la main et la réponse du modèle](../captures/terminal/04-ollama-generation.png)
 
-![Accueil](../captures/01-accueil.png)
+![L'appel HTTP à Ollama dans le code (app/services/service_llm.py, lignes 127 à 139)](../captures/code/service-appeler-modele.png)
 
-![Inscription](../captures/02-inscription.png)
+Mesures sur un MacBook : environ 30 jetons par seconde, soit 10 à 15 secondes par plan, plus
+3 secondes de chargement la première fois. C'est pourquoi le score s'affiche immédiatement et le
+plan est généré en arrière-plan (partie 6.1). **Si Ollama n'est pas lancé ou si le modèle n'est
+pas téléchargé**, l'application fonctionne quand même : `est_disponible()` renvoie faux et la
+réponse de secours est affichée et annoncée comme telle (partie 6.6). C'est le cas pendant toute
+la suite de tests, où Ollama est pointé vers un port fermé.
 
-![Questionnaire WHO-5](../captures/05-questionnaire.png)
+Les paramètres sont modifiables sans toucher au code, par variables d'environnement :
+`OLLAMA_URL` (défaut `http://localhost:11434`), `OLLAMA_MODELE` (défaut `qwen3:4b`),
+`OLLAMA_DELAI_MAX` (défaut 120 secondes).
 
-![Résultats, explication et plan générés par qwen3:4b](../captures/07-resultats-llm.png)
+## 4.5 Lancement de l'application
 
-![Historique](../captures/08-historique.png)
+1. **Créer le premier administrateur.** Il n'existe aucun moyen de devenir administrateur depuis
+   le site : la commande `flask creer-admin` crée ce compte, en demandant au clavier le nom, le
+   prénom, l'adresse e-mail et le mot de passe (masqué et confirmé), ou en les recevant en options
+   comme sur la capture. Ici la variable `WELLMIND_DATABASE_URI` désigne une base de
+   démonstration.
 
-![Administration : gestion des comptes](../captures/09-administration.png)
+![Étape 1 : l'aide de la commande, puis la création de l'administrateur](../captures/terminal/05-creer-admin.png)
 
-Pour créer le premier administrateur, une commande dédiée est fournie, `flask creer-admin`
-(voir le README) : il n'existe aucun moyen de devenir administrateur depuis le site.
+![La commande dans le code : elle appelle Administrateur.creer_compte() (app/commandes.py)](../captures/code/commandes.png)
 
-## 4.6 Tests et intégration continue
+2. **Lancer le serveur de développement** avec `python run.py`. La base `wellmind.db` et ses
+   quatre tables sont créées au premier lancement par `db.create_all()`.
 
-```bash
-python -m pytest -q
-```
+![Étape 2 : démarrage du serveur sur http://127.0.0.1:5000](../captures/terminal/06-lancement.png)
 
-Au 16 décembre : 135 tests, une cinquantaine de secondes (détail en partie 7). Les tests utilisent `TestConfig` : base SQLite en
-mémoire recréée à chaque test, LLM pointé vers un port fermé pour que la réponse de secours
-soit exercée, et un faux service pour tester le dialogue avec le modèle sans Ollama. Le fichier
-`.github/workflows/tests.yml` lance la même commande sur GitHub à chaque push et à chaque pull
-request : la coche verte sur `main` atteste que la version livrée passe tous les tests.
+![La base SQLite créée : les quatre tables, et le schéma de la table compte](../captures/terminal/08-base-de-donnees.png)
+
+3. **Ouvrir http://127.0.0.1:5000** dans un navigateur. Le parcours complet est illustré dans la
+   section suivante.
+
+## 4.6 L'application, page par page
+
+Les captures ont été réalisées les 17 et 18 décembre 2026 avec des comptes fictifs (Marie Dupont,
+utilisatrice ; Halima Camara, administratrice) et un plan réellement produit par `qwen3:4b`.
+Elles suivent l'ordre d'un parcours réel.
+
+**01. Accueil, visiteur.** La page d'accueil présente l'outil et propose une démonstration du
+questionnaire : les cinq questions officielles, le score calculé en direct dans le navigateur,
+rien n'est enregistré. Elle rappelle le cadre éducatif de l'application.
+
+![01. Accueil](../captures/01-accueil.png)
+
+**02. Inscription.** Nom, prénom, adresse e-mail et mot de passe (huit caractères au moins). Le
+bouton « œil » permet de vérifier le mot de passe saisi. Les règles sont vérifiées côté serveur
+(partie 5.3) et le mot de passe est haché avant d'être enregistré (partie 5.1).
+
+![02. Inscription](../captures/02-inscription.png)
+
+**03. Connexion.** Adresse e-mail et mot de passe ; le message d'erreur est identique que
+l'adresse existe ou non. Une session Flask-Login est ouverte pour trente minutes (partie 5.2).
+
+![03. Connexion](../captures/03-connexion.png)
+
+**04. Accueil, utilisatrice connectée.** La barre de navigation donne accès au questionnaire
+et à l'historique ; l'accueil rappelle la dernière évaluation et le prochain point conseillé.
+
+![04. Accueil connecté](../captures/04-accueil-connecte.png)
+
+**05. Questionnaire WHO-5.** Les cinq affirmations de l'OMS, mot pour mot, présentées une par
+écran : le numéro en filigrane, la question en grand, les six réponses de l'échelle (5, tout le
+temps, à 0, jamais) en lignes, et les flèches pour passer d'une question à l'autre. Dès qu'une
+réponse est choisie, la question suivante s'affiche. Le panneau de gauche reprend la consigne
+officielle, la liste des étapes (cochées au fur et à mesure, cliquables), l'échelle de réponse et
+le rappel du calcul ; la barre du bas indique la progression. La dernière étape propose une note
+personnelle facultative de 300 caractères, transmise au modèle de langage. Sans JavaScript, les
+cinq questions s'affichent à la suite et le formulaire reste utilisable.
+
+![05. Questionnaire](../captures/05-questionnaire.png)
+
+**06. Questionnaire incomplet.** Si l'on demande le calcul du score alors qu'il manque des
+réponses, la page revient à la première question sans réponse et la signale. Si le formulaire est
+quand même envoyé (par exemple sans JavaScript), le serveur le refuse avec le code 400 et un
+message, car `Questionnaire.valider_reponses()` exige cinq réponses entre 0 et 5.
+
+![06. Questionnaire incomplet](../captures/06-questionnaire-incomplet.png)
+
+**07. Résultats.** Le score (4 × la somme des réponses) s'affiche aussitôt avec la lecture
+officielle de l'OMS, la variation par rapport à l'évaluation précédente et le bilan du plan
+précédent. À droite, l'explication et le plan de sept jours produits par `qwen3:4b`, la mention
+de leur origine, les journées réalisées cochées et l'avertissement éducatif.
+
+![07. Résultats avec le plan généré par qwen3:4b](../captures/07-resultats-llm.png)
+
+**08. Historique.** Toutes les évaluations de la personne, de la plus récente à la plus
+ancienne, six par page, avec la courbe d'évolution, le seuil de l'OMS et le taux de réalisation
+de chaque plan.
+
+![08. Historique](../captures/08-historique.png)
+
+**09. Administration, gestion des comptes.** L'administratrice voit les compteurs (tous,
+actifs, inactifs avec le nombre de demandes de réactivation), la liste paginée par dix et, pour
+chaque compte, son rôle, son état, ses évaluations et les actions possibles. Son propre compte
+n'a aucune action.
+
+![09. Administration](../captures/09-administration.png)
+
+**10. Recherche d'un compte.** La recherche filtre instantanément sur le nom, le prénom ou
+l'adresse e-mail (`Administrateur.lister_comptes(recherche=…)`).
+
+![10. Administration, recherche](../captures/10-administration-recherche.png)
+
+**11. Confirmation avant suppression.** La suppression est définitive : une boîte de dialogue
+récapitule ce qui sera effacé (compte, évaluations, plans) et rappelle qu'une désactivation
+suffit pour bloquer l'accès en gardant les données.
+
+![11. Confirmation de suppression](../captures/11-administration-confirmation.png)
+
+**12. Ressources d'écoute.** Page publique qui liste des lignes d'écoute réelles ; elle est
+aussi proposée sur la page des résultats quand le score est inférieur à 50.
+
+![12. Ressources](../captures/12-ressources.png)
+
+**13. Connexion d'un compte désactivé.** Le titulaire est prévenu clairement et peut demander
+sa réactivation depuis l'application ; la demande datée apparaît à l'administrateur (capture 09,
+compte Lucas Martin).
+
+![13. Compte désactivé](../captures/13-connexion-compte-desactive.png)
 
 ## 4.7 Organisation du travail et du dépôt
 
-Le dépôt GitHub est le livrable. Il a été organisé pour qu'un correcteur retrouve chaque
-exigence du sujet :
+Le dépôt GitHub (https://github.com/halima2406/WellMind-Lab, public) est le livrable. Il est
+organisé en **trois branches, une par livrable demandé par le sujet** :
 
-- **une branche par partie du sujet** (`conception`, `structure`, `authentification`,
-  `questionnaire`, `llm`, `extras`, `interface`, `ameliorations`, `administration`, `rapport`),
-  chacune fusionnée dans `main` par une pull request relue par l'autre membre ; jamais de commit
-  direct sur `main` ;
-- **mêmes noms dans l'UML et dans le code**, vérifiés par un script de comparaison (partie 3.3)
-  et consignés dans `docs/correspondance.md` ;
-- **les tests partent avec la fonctionnalité**, dans la même branche ;
+| Branche | Contenu |
+|---|---|
+| `main` | le code source complet, les tests et la documentation (`docs/`) |
+| `conception` | la conception UML : le modèle StarUML `WellMind-Lab.mdj` et les images des quatre diagrammes |
+| `rapport` | ce rapport, en PDF |
+
+Règles suivies pendant tout le projet :
+
+- **jamais de commit direct sur `main`** : chaque fonctionnalité a été développée sur sa propre
+  branche (`conception`, `structure`, `authentification`, `questionnaire`, `llm`, `interface`,
+  `administration`…), fusionnée dans `main` par une pull request relue par l'autre membre, puis
+  la branche a été supprimée ;
+- **mêmes noms dans l'UML et dans le code**, vérifiés par un test automatique
+  (`tests/test_conformite_uml.py`, partie 3.3) et consignés dans `docs/correspondance.md` ;
+- **les tests partent avec la fonctionnalité**, dans la même branche et la même pull request ;
+- **intégration continue** : GitHub Actions lance la suite de tests à chaque push et à chaque
+  pull request (partie 7.2) ;
 - messages de commit en français, à l'infinitif, qui disent ce que la version apporte.
+
+![Les branches du dépôt et les derniers commits](../captures/terminal/09-git.png)
 
 La modélisation (StarUML) a été faite en premier et validée contre le cahier des charges avant
 d'écrire la moindre ligne de code ; le code a ensuite été écrit classe par classe en suivant le

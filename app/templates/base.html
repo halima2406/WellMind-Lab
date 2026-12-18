@@ -15,9 +15,9 @@
       <span>WellMind-Lab</span>
     </a>
     <nav aria-label="Navigation principale">
-      <a href="{{ url_for('principal.accueil') }}">Accueil</a>
       {% if current_user.is_authenticated %}
-        {% if current_user.est_administrateur() %}
+        <a href="{{ url_for('principal.accueil') }}">Accueil</a>
+        {% if est_administrateur(current_user) %}
         <a href="{{ url_for('admin.comptes') }}">Administration</a>
         {% else %}
         <a href="{{ url_for('questionnaire.questionnaire') }}">Questionnaire</a>
@@ -28,7 +28,6 @@
           <button class="bouton bouton-secondaire" type="submit">Se déconnecter</button>
         </form>
       {% else %}
-        <a href="{{ url_for('auth.inscription') }}">Créer un compte</a>
         <a class="bouton" href="{{ url_for('auth.connexion') }}">Se connecter</a>
       {% endif %}
     </nav>
@@ -48,12 +47,25 @@
   </main>
 
   <footer class="pied">
+    {% set admin_connecte = current_user.is_authenticated and est_administrateur(current_user) %}
     <p>Application à des fins éducatives, avec des données fictives : elle n'établit aucun diagnostic et ne propose aucun traitement.
-      En cas de difficulté, parlez-en à un professionnel de santé.</p>
-    <p>WellMind-Lab · TP2 Système de santé · Master 1 · Questionnaire WHO-5 de l'OMS · <a href="{{ url_for('principal.ressources') }}">Besoin d'en parler ? Lignes d'écoute</a></p>
+      {% if not admin_connecte %}En cas de difficulté, parlez-en à un professionnel de santé.{% endif %}</p>
+    <p>WellMind-Lab · TP2 Système de santé · Master 1 · Questionnaire WHO-5 de l'OMS{% if not admin_connecte %} · <a href="{{ url_for('principal.ressources') }}">Besoin d'en parler ? Lignes d'écoute</a>{% endif %}</p>
   </footer>
   <script>
     (function () {
+      // Bouton œil : afficher ou masquer un mot de passe pendant la saisie.
+      document.querySelectorAll('.oeil').forEach(function (bouton) {
+        bouton.addEventListener('click', function () {
+          var champ = document.getElementById(bouton.dataset.pour), visible = champ.type === 'password';
+          champ.type = visible ? 'text' : 'password';
+          bouton.setAttribute('aria-pressed', visible);
+          bouton.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+          bouton.querySelector('.oeil-ouvert').toggleAttribute('hidden', visible);   // (les SVG n'ont pas de propriété hidden)
+          bouton.querySelector('.oeil-ferme').toggleAttribute('hidden', !visible);
+          champ.focus();
+        });
+      });
       var messages = document.querySelectorAll('.message');
       function retirer(m) { m.classList.add('message-sortie'); setTimeout(function () { m.remove(); }, 400); }
       messages.forEach(function (m) {

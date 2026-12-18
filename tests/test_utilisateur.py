@@ -2,7 +2,7 @@
 import pytest
 
 from app.extensions import db
-from app.models import Administrateur, Utilisateur
+from app.models import Administrateur, Compte, Utilisateur
 
 DONNEES = dict(nom="Camara", prenom="Halima", email="halima@example.org", mot_de_passe="motdepasse123")
 
@@ -56,14 +56,18 @@ def test_email_deja_utilise_refuse(app):
 
 # ---------------------------------------------------------------------- rôles
 def test_utilisateur_n_est_pas_administrateur(app):
-    assert creer().est_administrateur() is False
+    assert not isinstance(creer(), Administrateur)
 
 
-def test_administrateur_herite_et_est_administrateur(app):
+def test_utilisateur_et_administrateur_sont_deux_comptes(app):
+    """Les deux classes héritent de Compte (même table, colonne type) ; un administrateur n'est pas un utilisateur."""
     admin = Administrateur.creer_compte(nom="Admin", prenom="Root", email="admin@example.org", mot_de_passe="administration")
-    assert isinstance(admin, Utilisateur)
-    assert admin.est_administrateur() is True
-    assert db.session.get(Utilisateur, admin.id).type == "administrateur"
+    utilisateur = creer()
+    assert isinstance(admin, Compte) and isinstance(utilisateur, Compte)
+    assert not isinstance(admin, Utilisateur)
+    assert isinstance(admin, Administrateur) and not isinstance(utilisateur, Administrateur)
+    assert db.session.get(Compte, admin.id).type == "administrateur"
+    assert db.session.get(Compte, utilisateur.id).type == "utilisateur"
 
 
 # -------------------------------------------------------------------- session
@@ -115,6 +119,43 @@ def test_connexion_refusee_sans_reveler_si_l_adresse_existe(client, app):
     assert inconnu.status_code == mauvais.status_code == 401
     assert "incorrect" in inconnu.get_data(as_text=True)
     assert inconnu.get_data(as_text=True).count("incorrect") == mauvais.get_data(as_text=True).count("incorrect")
+
+
+def test_connexion_signale_un_compte_desactive_au_titulaire(client, app):
+    utilisateur = creer()
+    utilisateur.actif = False
+    from app.extensions import db
+    db.session.commit()
+    bon = client.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"]})
+    html = bon.get_data(as_text=True)
+    assert bon.status_code == 403 and "désactivé par un administrateur" in html and "Demander la réactivation" in html
+    # Avec un mauvais mot de passe, rien n'est révélé : message générique.
+    faux = client.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": "faux"})
+    assert faux.status_code == 401 and "désactivé" not in faux.get_data(as_text=True)
+
+
+def test_demander_reactivation_date_la_demande_et_refuse_un_compte_actif(app):
+    utilisateur = creer()
+    with pytest.raises(ValueError, match="actif"):
+        utilisateur.demander_reactivation()
+    utilisateur.actif = False
+    assert utilisateur.demander_reactivation() is not None
+    assert utilisateur.demande_reactivation is not None
+
+
+def test_demande_de_reactivation_depuis_la_page_de_connexion(client, app):
+    from app.extensions import db
+    utilisateur = creer()
+    utilisateur.actif = False
+    db.session.commit()
+    # Sans avoir prouvé son identité juste avant, la demande est ignorée.
+    assert client.post("/connexion/demander-reactivation").status_code == 302
+    assert utilisateur.demande_reactivation is None
+    client.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"]})
+    reponse = client.post("/connexion/demander-reactivation")
+    html = reponse.get_data(as_text=True)
+    assert reponse.status_code == 403 and "Demande de réactivation envoyée" in html
+    assert db.session.get(Utilisateur, utilisateur.id).demande_reactivation is not None
 
 
 def test_deconnexion_exige_d_etre_connecte(client):

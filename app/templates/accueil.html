@@ -1,96 +1,321 @@
 {% extends "base.html" %}
 {% block titre %}Accueil · WellMind-Lab{% endblock %}
 {% block contenu %}
-<section class="accueil">
-  <div class="heros">
-    <div class="heros-texte">
-      <span class="surtitre">Questionnaire WHO-5 de l'OMS</span>
-      <h1>Prendre soin de son bien-être, en cinq questions</h1>
-      <p class="heros-intro">Cinq questions sur les deux dernières semaines, un score sur 100 et un plan de bien-être sur sept jours.</p>
-      {% if current_user.is_authenticated and current_user.est_administrateur() %}
-        <p class="salut">Bonjour {{ current_user.prenom }}, vous êtes connecté(e) en tant qu'administrateur.</p>
-        <p class="actions">
-          <a class="bouton" href="{{ url_for('admin.comptes') }}">Gérer les comptes</a>
-        </p>
-      {% elif current_user.is_authenticated %}
-        {% if derniere %}
-        <p class="salut">Bonjour {{ current_user.prenom }} · Prochain point : <strong>{% if prochain <= now %}dès maintenant{% else %}{{ prochain.strftime('%d/%m') }}{% endif %}</strong></p>
-        {% else %}
-        <p class="salut">Bonjour {{ current_user.prenom }}, prêt(e) pour une première évaluation ?</p>
-        {% endif %}
-        <p class="actions">
-          <a class="bouton" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
-          {% if prochain and prochain > now %}
-          <a class="bouton bouton-secondaire bouton-agenda" href="{{ url_for('questionnaire.rappel_calendrier') }}">{% include "_icone_agenda.html" %}Rappel dans mon agenda</a>
+{% set admin = est_administrateur(current_user) %}
+{% set connecte = current_user.is_authenticated and not admin %}
+<section class="accueil{% if not current_user.is_authenticated %} accueil-visiteur{% endif %}">
+
+  {# ------------------------------------------------------------ bandeau #}
+  <div class="bande">
+    <i class="aurore aurore-1" aria-hidden="true"></i><i class="aurore aurore-2" aria-hidden="true"></i><i class="aurore aurore-3" aria-hidden="true"></i>
+    <div class="bande-interieur">
+      <div class="bande-texte">
+        {% if admin %}
+          <span class="surtitre">Espace administrateur</span>
+          <h1>Bonjour {{ current_user.prenom }}</h1>
+          <p class="heros-intro">Ce compte sert à gérer les comptes utilisateurs : les lister, les filtrer, les désactiver ou les supprimer. Il ne porte aucune donnée de bien-être.</p>
+          <p class="actions"><a class="bouton bouton-clair" href="{{ url_for('admin.comptes') }}">Gérer les comptes</a></p>
+        {% elif connecte %}
+          <span class="surtitre">Questionnaire WHO-5 de l'OMS</span>
+          <h1>Bonjour {{ current_user.prenom }}</h1>
+          {% if derniere %}
+          <p class="heros-intro">Prochain point : <strong>{% if prochain <= now %}dès maintenant{% else %}le {{ prochain.strftime('%d/%m') }}{% endif %}</strong>{% if prochain > now %}, deux semaines après votre dernière évaluation{% endif %}.</p>
           {% else %}
-          <a class="bouton bouton-secondaire" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>
+          <p class="heros-intro">Cinq questions sur les deux dernières semaines, un score sur 100 et un plan de bien-être sur sept jours. Prêt(e) pour une première évaluation ?</p>
           {% endif %}
-        </p>
+          <p class="actions">
+            <a class="bouton bouton-clair" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire</a>
+            {% if derniere %}<a class="bouton bouton-fantome" href="{{ url_for('questionnaire.historique') }}">Voir mon historique</a>{% endif %}
+          </p>
+        {% else %}
+          <span class="surtitre">Questionnaire WHO-5 · Organisation mondiale de la santé</span>
+          <h1>Mesurer son <span class="insecable">bien-être</span>.<br><em>Agir</em> sur sept jours.</h1>
+          <p class="heros-intro">Cinq questions sur les deux dernières semaines, un score sur 100 expliqué en français, et un plan de bien-être personnalisé, jour après jour.</p>
+          <p class="actions">
+            <a class="bouton bouton-clair" href="{{ url_for('auth.connexion') }}">Se connecter</a>
+            <a class="bouton bouton-fantome" href="#comment">Comment ça marche</a>
+          </p>
+          <ul class="chiffres" aria-label="En bref">
+            <li><strong>5</strong><span>questions</span></li>
+            <li><strong>2 min</strong><span>pour répondre</span></li>
+            <li><strong>/ 100</strong><span>score de l'OMS</span></li>
+            <li><strong>7</strong><span>jours de plan</span></li>
+          </ul>
+        {% endif %}
+      </div>
+
+      {% if connecte and derniere %}
+      {% set lecture = derniere.lecture_score() %}
+      <div class="vitrine">
+        <article class="vitrine-carte" aria-label="Ma dernière évaluation">
+          <div class="vitrine-entete"><span>Ma dernière évaluation</span><span class="vitrine-date">{{ derniere.date.strftime('%d/%m/%Y') }}</span></div>
+          <div class="vitrine-score">
+            <div class="anneau anneau-petit" role="img" aria-label="Score {{ derniere.score }} sur 100" style="--cible: {{ (339.3 * (1 - derniere.score / 100))|round(1) }}">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+                <circle class="fond" cx="60" cy="60" r="54"/><circle class="trait" cx="60" cy="60" r="54"/>
+              </svg>
+              <div class="centre"><div><span class="score-valeur">{{ derniere.score }}</span><span class="score-sur">sur 100</span></div></div>
+            </div>
+            <div>
+              <span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
+              <p class="aide">Lecture de l'OMS : sous 50, le bien-être est considéré comme faible.</p>
+            </div>
+          </div>
+          {% if derniere.plan %}
+          {% set realises = derniere.plan.nb_jours_realises() %}
+          <div class="vitrine-plan">
+            <div class="vitrine-plan-titre"><span>{% if bilan %}Plan terminé{% else %}Plan de 7 jours{% endif %}</span><strong>{{ realises }} / {{ derniere.plan.NB_JOURS }}</strong></div>
+            <span class="evaluation-plan-jours" aria-hidden="true">{% for j in range(1, derniere.plan.NB_JOURS + 1) %}<i class="{{ 'fait' if j in derniere.plan.liste_jours_realises }}"></i>{% endfor %}</span>
+          </div>
+          <a class="vitrine-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir le plan →</a>
+          {% else %}
+          <div class="vitrine-plan"><div class="vitrine-plan-titre"><span>Plan de 7 jours</span><strong>à générer</strong></div></div>
+          <a class="vitrine-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir les résultats →</a>
+          {% endif %}
+        </article>
+      </div>
+
+      {% elif admin %}
+      <div class="vitrine">
+        <article class="vitrine-carte" aria-label="Comptes utilisateurs">
+          <div class="vitrine-entete"><span>Comptes utilisateurs</span></div>
+          <div class="compteurs">
+            <div><strong>{{ nb_comptes }}</strong><span>compte{{ 's' if nb_comptes != 1 }}</span></div>
+            <div><strong>{{ nb_actifs }}</strong><span>actif{{ 's' if nb_actifs != 1 }}</span></div>
+            <div><strong>{{ nb_comptes - nb_actifs }}</strong><span>inactif{{ 's' if nb_comptes - nb_actifs != 1 }}</span></div>
+          </div>
+          <a class="vitrine-lien" href="{{ url_for('admin.comptes') }}">Voir la liste →</a>
+        </article>
+      </div>
+
       {% else %}
-        <p class="actions">
-          <a class="bouton" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
-          <a class="bouton bouton-secondaire" href="{{ url_for('auth.connexion') }}">Se connecter</a>
-        </p>
+      <div class="vitrine vitrine-demo">
+        <article class="vitrine-carte demo" aria-label="Essai du questionnaire">
+          <div class="vitrine-entete"><span>Essayez tout de suite</span><span class="vitrine-date">rien n'est enregistré</span></div>
+          <p class="demo-consigne">Au cours des deux dernières semaines…</p>
+          <ol class="demo-questions">
+            {% for question in questions %}
+            <li>
+              <span class="demo-libelle">{{ question.libelle }}</span>
+              <span class="segments" role="group" aria-label="Question {{ question.numero }}">
+                {% for v in range(6) %}<button type="button" data-v="{{ v }}">{{ v }}</button>{% endfor %}
+              </span>
+            </li>
+            {% endfor %}
+          </ol>
+          <div class="demo-pied">
+            <div class="anneau anneau-petit anneau-vivant" style="--cible: 95">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
+                <circle class="fond" cx="60" cy="60" r="54"/><circle class="trait" cx="60" cy="60" r="54"/>
+              </svg>
+              <div class="centre"><div><span class="score-valeur demo-score">72</span><span class="score-sur">sur 100</span></div></div>
+            </div>
+            <div class="demo-lecture">
+              <span class="etiquette etiquette-satisfaisant demo-etiquette">Bien-être satisfaisant</span>
+              <p class="demo-formule">Score = 4 × <strong class="demo-somme">18</strong> = <strong class="demo-score">72</strong></p>
+              <p class="aide">Sous {{ seuil }}, l'OMS parle de bien-être faible. 0 = jamais, 5 = tout le temps.</p>
+            </div>
+          </div>
+        </article>
+        <span class="bulle bulle-1">Cliquez sur les cases</span>
+      </div>
       {% endif %}
     </div>
-
-    {% if current_user.is_authenticated and current_user.est_administrateur() %}
-    <aside class="carte heros-carte" aria-label="Espace administrateur">
-      <h2>Espace administrateur</h2>
-      <p class="aide">Ce compte sert à gérer les comptes : lister, filtrer, désactiver ou supprimer.</p>
-      <p class="aide">Il ne porte aucune donnée de bien-être : ni questionnaire, ni historique. Pour essayer l'application, créez un compte utilisateur.</p>
-    </aside>
-    {% elif derniere %}
-    {% set lecture = derniere.lecture_score() %}
-    <aside class="carte heros-carte espace" aria-label="Ma dernière évaluation">
-      <div class="espace-entete">
-        <h2>Ma dernière évaluation</h2>
-        <span class="aide">{{ derniere.date.strftime('%d/%m/%Y') }}</span>
-      </div>
-      <div class="espace-score">
-        <div class="anneau anneau-petit" role="img" aria-label="Score {{ derniere.score }} sur 100" style="--cible: {{ (339.3 * (1 - derniere.score / 100))|round(1) }}">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs><linearGradient id="degrade-anneau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#0e7490"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
-            <circle class="fond" cx="60" cy="60" r="54"/>
-            <circle class="trait" cx="60" cy="60" r="54"/>
-          </svg>
-          <div class="centre"><div><span class="score-valeur">{{ derniere.score }}</span><span class="score-sur">sur 100</span></div></div>
-        </div>
-        <div>
-          <span class="etiquette etiquette-{{ lecture.niveau }}">{{ lecture.libelle }}</span>
-          <p class="aide">Lecture de l'OMS : sous 50, le bien-être est considéré comme faible.</p>
-        </div>
-      </div>
-      {% if derniere.plan %}
-      {% set realises = derniere.plan.nb_jours_realises() %}
-      <div class="evaluation-plan">
-        <span class="evaluation-plan-compte">{% if bilan %}Plan terminé : <strong>{{ realises }} / {{ derniere.plan.NB_JOURS }}</strong> jours réalisés{% else %}Plan de 7 jours · <strong>{{ realises }}</strong>/{{ derniere.plan.NB_JOURS }} réalisés{% endif %}</span>
-        <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir le plan →</a>
-        <span class="evaluation-plan-jours" aria-hidden="true">{% for j in range(1, derniere.plan.NB_JOURS + 1) %}<i class="{{ 'fait' if j in derniere.plan.liste_jours_realises }}"></i>{% endfor %}</span>
-      </div>
-      {% else %}
-      <div class="evaluation-plan">
-        <span class="evaluation-plan-compte">Plan de 7 jours à générer</span>
-        <a class="evaluation-lien" href="{{ url_for('questionnaire.resultats', id_evaluation=derniere.id) }}">Voir les résultats →</a>
-      </div>
-      {% endif %}
-    </aside>
-    {% else %}
-    <aside class="carte heros-carte" aria-label="Les cinq questions du WHO-5">
-      <h2>Les cinq questions</h2>
-      <p class="aide">Au cours des deux dernières semaines…</p>
-      <ol class="questions-apercu">
-        {% for question in questions %}<li>{{ question.libelle }}</li>{% endfor %}
-      </ol>
-      <p class="aide">Chaque réponse va de 0 (jamais) à 5 (tout le temps). Le score est la somme multipliée par 4.</p>
-    </aside>
-    {% endif %}
   </div>
 
-  <ol class="etapes">
-    <li class="etape"><span class="pastille">1</span><div><h3>Répondre</h3><p>Les cinq questions officielles, notées de 0 à 5. Deux minutes suffisent.</p></div></li>
-    <li class="etape"><span class="pastille">2</span><div><h3>Comprendre</h3><p>Un score sur 100, la lecture de l'OMS et une explication en français.</p></div></li>
-    <li class="etape"><span class="pastille">3</span><div><h3>Agir</h3><p>Un plan sur sept jours à cocher, et votre évolution au fil du temps.</p></div></li>
-  </ol>
+  {# ------------------------------------------------------------ suite : administrateur #}
+  {% if admin %}
+  <section class="bloc">
+    <h2 class="bloc-titre">Ce que vous pouvez faire</h2>
+    <div class="atouts atouts-trois">
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <h3>Lister et filtrer</h3>
+        <p>Tous les comptes, ou seulement les actifs ou les inactifs, triés par nom.</p>
+        <a class="lien-suite" href="{{ url_for('admin.comptes') }}">Tous les comptes →</a>
+      </article>
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span>
+        <h3>Désactiver</h3>
+        <p>Un compte désactivé ne peut plus se connecter, mais ses données sont conservées.</p>
+        <a class="lien-suite" href="{{ url_for('admin.comptes', etat='inactifs') }}">Comptes inactifs →</a>
+      </article>
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>
+        <h3>Supprimer</h3>
+        <p>Le compte, ses évaluations, ses réponses et ses plans sont effacés définitivement.</p>
+        <a class="lien-suite" href="{{ url_for('admin.comptes', etat='actifs') }}">Comptes actifs →</a>
+      </article>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ------------------------------------------------------------ suite : utilisateur connecté #}
+  {% if connecte and derniere %}
+  <section class="bloc">
+    <h2 class="bloc-titre">Mon suivi</h2>
+    <div class="atouts atouts-trois">
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/></svg></span>
+        <h3>Mon historique</h3>
+        <p>{{ evaluations|length }} évaluation{{ 's' if evaluations|length > 1 }} · meilleur score <strong>{{ evaluations|map(attribute='score')|max }}</strong> sur 100.</p>
+        <a class="lien-suite" href="{{ url_for('questionnaire.historique') }}">Voir la courbe →</a>
+      </article>
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <h3>Prochain point</h3>
+        {% if prochain > now %}
+        <p>Conseillé le <strong>{{ prochain.strftime('%d/%m') }}</strong>, deux semaines après la dernière évaluation.</p>
+        <a class="lien-suite" href="{{ url_for('questionnaire.rappel_calendrier') }}">Rappel dans mon agenda →</a>
+        {% else %}
+        <p>Deux semaines se sont écoulées : c'est le moment de refaire le point.</p>
+        <a class="lien-suite" href="{{ url_for('questionnaire.questionnaire') }}">Répondre au questionnaire →</a>
+        {% endif %}
+      </article>
+      <article class="atout">
+        <span class="atout-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span>
+        <h3>Besoin d'en parler ?</h3>
+        <p>Des lignes d'écoute gratuites, joignables à toute heure. WellMind-Lab n'établit aucun diagnostic.</p>
+        <a class="lien-suite" href="{{ url_for('principal.ressources') }}">Voir les lignes d'écoute →</a>
+      </article>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ------------------------------------------------------------ suite : comment ça marche #}
+  {% if not admin and not derniere %}
+  <section id="comment" class="bloc">
+    <div class="bloc-entete"><span class="surtitre">En trois temps</span><h2 class="bloc-titre">Comment ça marche</h2></div>
+    <ol class="frise">
+      <li class="frise-etape">
+        <span class="frise-numero">1</span>
+        <h3>Répondre</h3>
+        <p>Les cinq questions officielles du WHO-5, notées de 0 à 5. Deux minutes suffisent.</p>
+      </li>
+      <li class="frise-etape">
+        <span class="frise-numero">2</span>
+        <h3>Comprendre</h3>
+        <p>Un score sur 100, la lecture de l'OMS et une explication rédigée en français.</p>
+      </li>
+      <li class="frise-etape">
+        <span class="frise-numero">3</span>
+        <h3>Agir</h3>
+        <p>Un plan sur sept jours à cocher, et votre évolution au fil des évaluations.</p>
+      </li>
+    </ol>
+  </section>
+  {% endif %}
+
+  {# ------------------------------------------------------------ suite : visiteur #}
+  {% if not current_user.is_authenticated %}
+  <section class="bloc duo">
+    <figure class="duo-figure carte-sombre" aria-hidden="true">
+      <div class="figure-entete"><span>Mon évolution</span><span>4 évaluations</span></div>
+      <svg class="figure-courbe" viewBox="0 0 360 200">
+        <defs>
+          <linearGradient id="degrade-courbe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient>
+          <linearGradient id="degrade-aire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4" stop-opacity=".35"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></linearGradient>
+        </defs>
+        {% for y in (20, 60, 100, 140, 180) %}<line class="figure-grille" x1="36" y1="{{ y }}" x2="350" y2="{{ y }}"/>{% endfor %}
+        <text class="figure-axe" x="30" y="24">100</text><text class="figure-axe" x="30" y="64">75</text><text class="figure-axe figure-axe-oms" x="30" y="104">50</text><text class="figure-axe" x="30" y="144">25</text><text class="figure-axe" x="30" y="184">0</text>
+        <line class="figure-seuil" x1="36" y1="100" x2="350" y2="100"/>
+        <path class="figure-aire" d="M60,116 L150,104 L240,88 L330,60 L330,180 L60,180 Z"/>
+        <polyline class="figure-trace" points="60,116 150,104 240,88 330,60"/>
+        <circle cx="60" cy="116" r="5"/><circle cx="150" cy="104" r="5"/><circle cx="240" cy="88" r="5"/><circle cx="330" cy="60" r="6" class="figure-point-fort"/>
+        <text class="figure-valeur" x="60" y="134">40</text><text class="figure-valeur" x="150" y="122">48</text><text class="figure-valeur" x="240" y="106">56</text><text class="figure-valeur figure-valeur-forte" x="330" y="50">72</text>
+      </svg>
+      <div class="figure-pied"><span>▲ +32 points depuis la première évaluation</span><span>Prochain point : le 30/12</span></div>
+    </figure>
+    <div class="duo-texte">
+      <span class="surtitre">Historique</span>
+      <h2>Votre évolution, lisible d'un coup d'œil</h2>
+      <p>Chaque évaluation s'ajoute à une courbe graduée, avec le seuil de l'OMS en repère. Les variations d'au moins dix points sont signalées, car ce sont celles que les auteurs du questionnaire considèrent comme notables.</p>
+      <ul class="puces">
+        <li>Dernier score, meilleur score et moyenne</li>
+        <li>Un rappel conseillé toutes les deux semaines, à glisser dans votre agenda</li>
+        <li>Une note personnelle possible sur chaque évaluation</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloc duo duo-inverse">
+    <div class="duo-texte">
+      <span class="surtitre">Plan de bien-être</span>
+      <h2>Sept jours d'actions concrètes, écrits pour vous</h2>
+      <p>À partir de vos réponses, un modèle de langue qui tourne sur la machine, et non dans le nuage, rédige une explication de votre score et un plan d'une semaine. Vous cochez les journées réalisées, et un bilan vous attend à la fin.</p>
+      <ul class="puces">
+        <li>Des gestes simples : marcher, dormir, respirer, appeler un proche</li>
+        <li>Jamais de diagnostic ni de traitement : les limites sont posées dès le départ</li>
+        <li>Si le score est bas, les lignes d'écoute sont proposées immédiatement</li>
+      </ul>
+    </div>
+    <figure class="duo-figure carte-plan" aria-hidden="true">
+      <div class="figure-entete"><span>Plan de 7 jours</span><span class="etiquette etiquette-satisfaisant">4 / 7 réalisés</span></div>
+      <ol class="plan-apercu">
+        <li class="fait"><i></i><span><strong>Jour 1</strong> Marcher vingt minutes à l'air libre, sans téléphone.</span></li>
+        <li class="fait"><i></i><span><strong>Jour 2</strong> Se coucher trente minutes plus tôt que d'habitude.</span></li>
+        <li class="fait"><i></i><span><strong>Jour 3</strong> Appeler une personne que l'on n'a pas eue depuis longtemps.</span></li>
+        <li class="fait"><i></i><span><strong>Jour 4</strong> Cinq minutes de respiration lente avant de commencer la journée.</span></li>
+        <li><i></i><span><strong>Jour 5</strong> Noter trois moments agréables de la journée.</span></li>
+        <li><i></i><span><strong>Jour 6</strong> Préparer un vrai repas, sans écran.</span></li>
+        <li><i></i><span><strong>Jour 7</strong> Faire le bilan de la semaine et choisir ce que l'on garde.</span></li>
+      </ol>
+    </figure>
+  </section>
+
+  <section class="bloc limites">
+    <div class="limites-interieur">
+      <div>
+        <span class="surtitre">Nos limites, assumées</span>
+        <h2>Un outil de suivi, pas un outil médical</h2>
+      </div>
+      <ul class="limites-liste">
+        <li><strong>Aucun diagnostic.</strong> Le WHO-5 mesure un bien-être ressenti, rien d'autre.</li>
+        <li><strong>Aucun traitement.</strong> Le plan propose des gestes du quotidien, jamais un médicament ni une thérapie.</li>
+        <li><strong>Un relais humain.</strong> Les lignes d'écoute et l'avis d'un professionnel de santé sont rappelés à chaque étape.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final">
+    <h2>Prêt(e) à faire le point ?</h2>
+    <p>Deux minutes, cinq questions, un plan pour la semaine.</p>
+    <a class="bouton bouton-clair" href="{{ url_for('auth.connexion') }}">Se connecter</a>
+  </section>
+  {% endif %}
 </section>
+
+{% if not current_user.is_authenticated %}
+<script>
+  (function () {
+    var demo = document.querySelector('.demo'); if (!demo) return;
+    var valeurs = [4, 3, 4, 3, 4], seuil = {{ seuil }};
+    var groupes = demo.querySelectorAll('.segments');
+    var anneau = demo.querySelector('.anneau'), etiquette = demo.querySelector('.demo-etiquette');
+    function rendre() {
+      var somme = valeurs.reduce(function (a, b) { return a + b; }, 0), score = somme * 4;
+      demo.querySelectorAll('.demo-score').forEach(function (e) { e.textContent = score; });
+      demo.querySelector('.demo-somme').textContent = somme;
+      anneau.style.setProperty('--cible', (339.3 * (1 - score / 100)).toFixed(1));
+      var faible = score < seuil;
+      etiquette.textContent = faible ? 'Bien-être faible' : 'Bien-être satisfaisant';
+      etiquette.className = 'etiquette demo-etiquette ' + (faible ? 'etiquette-faible' : 'etiquette-satisfaisant');
+    }
+    groupes.forEach(function (groupe, i) {
+      var boutons = groupe.querySelectorAll('button');
+      boutons.forEach(function (b) {
+        b.classList.toggle('actif', +b.dataset.v === valeurs[i]);
+        b.addEventListener('click', function () {
+          valeurs[i] = +b.dataset.v;
+          boutons.forEach(function (x) { x.classList.toggle('actif', x === b); });
+          rendre();
+        });
+      });
+    });
+    rendre();
+  })();
+</script>
+{% endif %}
 {% endblock %}

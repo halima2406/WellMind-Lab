@@ -1,0 +1,8 @@
+{# Champ mot de passe avec un bouton œil pour afficher ou masquer la saisie. Attend : identifiant, completion, minimum (facultatif). #}
+<div class="mot-de-passe">
+  <input id="{{ identifiant }}" name="mot_de_passe" type="password" required autocomplete="{{ completion }}"{% if minimum %} minlength="{{ minimum }}"{% endif %}>
+  <button type="button" class="oeil" aria-label="Afficher le mot de passe" aria-pressed="false" data-pour="{{ identifiant }}">
+    <svg class="oeil-ouvert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    <svg class="oeil-ferme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1"/></svg>
+  </button>
+</div>
