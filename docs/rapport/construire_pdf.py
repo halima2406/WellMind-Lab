@@ -65,7 +65,7 @@ blockquote {{ margin: 8pt 0; padding: 6pt 12pt; border-left: 3px solid #0f766e; 
   <p>Université Marie et Louis Pasteur · Master 1 · Système de santé · TP2</p>
   <h1>WellMind-Lab</h1>
   <p>Application web de suivi du bien-être fondée sur le questionnaire WHO-5 de l'OMS</p>
-  <p><strong>Rapport technique</strong> · 17 décembre 2026</p>
+  <p><strong>Rapport technique</strong> · 18 décembre 2026</p>
   <p>Halima Lena Camara · Joseph Auryl Akakpo</p>
   <p>Dépôt : github.com/halima2406/WellMind-Lab</p>
   <p style="margin-top:24pt;color:#888">Application à des fins éducatives, avec des données fictives : elle n'établit aucun diagnostic et ne propose aucun traitement.</p>

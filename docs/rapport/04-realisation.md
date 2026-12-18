@@ -151,7 +151,7 @@ Les paramètres sont modifiables sans toucher au code, par variables d'environne
 
 ## 4.6 L'application, page par page
 
-Les captures ont été réalisées le 17 décembre 2026 avec des comptes fictifs (Marie Dupont,
+Les captures ont été réalisées les 17 et 18 décembre 2026 avec des comptes fictifs (Marie Dupont,
 utilisatrice ; Halima Camara, administratrice) et un plan réellement produit par `qwen3:4b`.
 Elles suivent l'ordre d'un parcours réel.
 
@@ -177,15 +177,21 @@ et à l'historique ; l'accueil rappelle la dernière évaluation et le prochain 
 
 ![04. Accueil connecté](../captures/04-accueil-connecte.png)
 
-**05. Questionnaire WHO-5.** Les cinq affirmations de l'OMS, mot pour mot, sur une échelle de
-0 (jamais) à 5 (tout le temps), avec une barre de progression et une note personnelle
-facultative de 300 caractères, transmise au modèle de langage.
+**05. Questionnaire WHO-5.** Les cinq affirmations de l'OMS, mot pour mot, présentées une par
+écran : le numéro en filigrane, la question en grand, les six réponses de l'échelle (5, tout le
+temps, à 0, jamais) en lignes, et les flèches pour passer d'une question à l'autre. Dès qu'une
+réponse est choisie, la question suivante s'affiche. Le panneau de gauche reprend la consigne
+officielle, la liste des étapes (cochées au fur et à mesure, cliquables), l'échelle de réponse et
+le rappel du calcul ; la barre du bas indique la progression. La dernière étape propose une note
+personnelle facultative de 300 caractères, transmise au modèle de langage. Sans JavaScript, les
+cinq questions s'affichent à la suite et le formulaire reste utilisable.
 
 ![05. Questionnaire](../captures/05-questionnaire.png)
 
-**06. Questionnaire incomplet.** Le navigateur signale la question sans réponse ; si le
-formulaire est quand même envoyé (par exemple sans JavaScript), le serveur le refuse avec le
-code 400 et un message, car `Questionnaire.valider_reponses()` exige cinq réponses entre 0 et 5.
+**06. Questionnaire incomplet.** Si l'on demande le calcul du score alors qu'il manque des
+réponses, la page revient à la première question sans réponse et la signale. Si le formulaire est
+quand même envoyé (par exemple sans JavaScript), le serveur le refuse avec le code 400 et un
+message, car `Questionnaire.valider_reponses()` exige cinq réponses entre 0 et 5.
 
 ![06. Questionnaire incomplet](../captures/06-questionnaire-incomplet.png)
 

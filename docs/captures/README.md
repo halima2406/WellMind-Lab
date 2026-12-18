@@ -1,6 +1,6 @@
 # Captures d'écran
 
-Captures des pages de l'application, réalisées le 17 décembre 2026 avec des comptes fictifs
+Captures des pages de l'application, réalisées les 17 et 18 décembre 2026 avec des comptes fictifs
 (Marie Dupont, utilisatrice ; Halima Camara, administratrice) et un plan réellement généré par le
 modèle `qwen3:4b` via Ollama. Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
 Elles sont reproductibles : script Playwright sur une base de démonstration, fenêtre de 1280 pixels,
@@ -12,8 +12,8 @@ densité 2.
 | `02-inscription.png` | création de compte, mot de passe affiché grâce au bouton « œil » | inscription |
 | `03-connexion.png` | connexion | connexion, sessions |
 | `04-accueil-connecte.png` | accueil, utilisatrice connectée | sessions |
-| `05-questionnaire.png` | questionnaire WHO-5 officiel, note personnelle | questionnaire |
-| `06-questionnaire-incomplet.png` | questionnaire refusé (réponses manquantes) | validation des saisies |
+| `05-questionnaire.png` | questionnaire WHO-5 officiel, une question par écran, panneau des étapes et échelle | questionnaire |
+| `06-questionnaire-incomplet.png` | calcul demandé avec des réponses manquantes : retour à la question sans réponse (le serveur refuse aussi, code 400) | validation des saisies |
 | `07-resultats-llm.png` | score, lecture OMS, réponses, explication et plan 7 jours générés par le LLM, suivi du plan | score, LLM, limites médicales |
 | `08-historique.png` | historique des évaluations paginé, courbe d'évolution | historique |
 | `09-administration.png` | gestion des comptes (administratrice) : compteurs, liste paginée, demande de réactivation, actions | gestion des comptes |
