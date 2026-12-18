@@ -31,3 +31,11 @@ services:
         sync: false
       - key: OLLAMA_DELAI_MAX
         value: "90"
+      - key: MAIL_HOTE                   # serveur SMTP du code de vérification (ex. smtp-relay.brevo.com ou smtp.gmail.com) ; absent : code affiché à l'écran
+        sync: false
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_EXPEDITEUR             # adresse expéditrice, aussi identifiant SMTP
+        sync: false
+      - key: MAIL_CLE                    # mot de passe ou clé SMTP
+        sync: false

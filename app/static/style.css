@@ -564,3 +564,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .mag-question { font-size: 20px; margin-bottom: 28px; }
   .mag-face { padding: 11px 16px; font-size: 13px; }
 }
+
+/* ---------- vérification de l'adresse e-mail par code OTP («ajout») ---------- */
+.avis-info { border-color: var(--accent-doux, #cfd8ff); background: var(--surface); }
+.code-otp { font-size: 28px; letter-spacing: .45em; text-align: center; font-variant-numeric: tabular-nums; }
+.code-local { font-size: 20px; letter-spacing: .3em; padding: 2px 8px; border-radius: 6px; background: var(--fond, #f3f4f8); }
+.bouton-lien { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }

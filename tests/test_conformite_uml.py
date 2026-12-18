@@ -3,8 +3,8 @@ attributs, mêmes méthodes avec les mêmes paramètres et les mêmes valeurs pa
 mêmes dépendances. Le test lit le fichier
 docs/conception/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/.
 
-Les éléments marqués «prévu» (conçus avant d'être codés : vérification de l'e-mail par code OTP à l'inscription)
-sont exclus de la comparaison et énumérés par un test dédié ; une fois codés, ils passent en «ajout»."""
+Un élément marqué «prévu» (conçu avant d'être codé) serait exclu de la comparaison et énuméré par un test dédié ;
+aujourd'hui il n'y en a aucun : tout ce qui est dessiné est codé."""
 import inspect
 import json
 from pathlib import Path
@@ -12,12 +12,15 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect as inspecter_sqla
 
-from app.models import Administrateur, Compte, Evaluation, PlanBienEtre, Question, Questionnaire, Reponse, Utilisateur
+from app.models import (Administrateur, CodeOTP, Compte, Evaluation, PlanBienEtre, Question, Questionnaire, Reponse,
+                        Utilisateur)
+from app.services.service_email import ServiceEmail
 from app.services.service_llm import ServiceLLM
 
 MDJ = Path(__file__).resolve().parent.parent / "docs" / "conception" / "WellMind-Lab.mdj"
 CLASSES_PYTHON = {c.__name__: c for c in
-                  (Compte, Utilisateur, Administrateur, Evaluation, Reponse, PlanBienEtre, Questionnaire, Question, ServiceLLM)}
+                  (Compte, Utilisateur, Administrateur, Evaluation, Reponse, PlanBienEtre, Questionnaire, Question, ServiceLLM,
+                   CodeOTP, ServiceEmail)}
 # Membres techniques de SQLAlchemy / Flask-Login qui ne sont pas des éléments de conception.
 MEMBRES_TECHNIQUES = {"query", "metadata", "registry", "query_class"}
 
@@ -65,7 +68,8 @@ def defauts_python(signature):
 
 def exemple(classe):
     """Une instance des classes construites en mémoire (leurs attributs sont posés dans __init__)."""
-    return {"Question": lambda: Question(1, "libellé"), "Questionnaire": Questionnaire, "ServiceLLM": ServiceLLM}[
+    return {"Question": lambda: Question(1, "libellé"), "Questionnaire": Questionnaire, "ServiceLLM": ServiceLLM,
+            "ServiceEmail": ServiceEmail}[
         classe.__name__]()
 
 
@@ -93,7 +97,7 @@ def membres_python(classe):
     return attributs, noms_params, {nom: defauts_python(sig) for nom, sig in methodes.items()}
 
 
-def test_les_neuf_classes_du_diagramme_sont_les_classes_python():
+def test_les_classes_du_diagramme_sont_les_classes_python():
     assert set(CLASSES_UML) == set(CLASSES_PYTHON)
 
 
@@ -132,7 +136,7 @@ def test_les_roles_d_association_sont_des_attributs_de_relation():
 
 
 # Comment chaque classe cible d'une dépendance apparaît dans le code de la classe source.
-NOMS_DANS_LE_CODE = {"ServiceLLM": ("service",), "PlanBienEtre": ("PlanBienEtre",)}
+NOMS_DANS_LE_CODE = {"ServiceLLM": ("service",), "PlanBienEtre": ("PlanBienEtre",), "ServiceEmail": ("service",)}
 
 
 def test_les_dependances_dessinees_sont_des_usages_reels():
@@ -142,7 +146,7 @@ def test_les_dependances_dessinees_sont_des_usages_reels():
                    for e in INDEX.values() if e.get("_type") == "UMLDependency"
                    and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"
                    and not prevu(INDEX[e["source"]["$ref"]]) and not prevu(INDEX[e["target"]["$ref"]])}
-    assert dependances == {("Evaluation", "ServiceLLM"), ("ServiceLLM", "PlanBienEtre")}
+    assert dependances == {("Evaluation", "ServiceLLM"), ("ServiceLLM", "PlanBienEtre"), ("Utilisateur", "ServiceEmail")}
     for source, cible in dependances:
         code = inspect.getsource(CLASSES_PYTHON[source])
         assert any(nom in code for nom in NOMS_DANS_LE_CODE[cible]), f"{source} n'utilise pas {cible} dans le code"
@@ -176,7 +180,8 @@ def test_les_membres_ajoutes_portent_le_stereotype_ajout():
                 ("Administrateur", "reactiver_compte"), ("Evaluation", "commentaire"), ("Evaluation", "lecture_score"),
                 ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises"),
                 ("ServiceLLM", "cle"), ("ServiceLLM", "_en_tetes"),  # mise en ligne : clé d'un hébergeur
-                ("ServiceLLM", "api"), ("ServiceLLM", "_appeler_ollama"), ("ServiceLLM", "_appeler_openai")}
+                ("ServiceLLM", "api"), ("ServiceLLM", "_appeler_ollama"), ("ServiceLLM", "_appeler_openai"),
+                ("Compte", "email_verifie"), ("Utilisateur", "demander_code_otp"), ("Utilisateur", "confirmer_email")}
     marques = set()
     for nom, c in CLASSES_UML.items():
         for membre in c.get("attributes", []) + c.get("operations", []):
@@ -185,13 +190,11 @@ def test_les_membres_ajoutes_portent_le_stereotype_ajout():
     assert attendus <= marques
 
 
-# Conçu avant d'être codé : vérification de l'adresse e-mail par code OTP, à l'inscription seulement.
-PREVUS = {("UMLClass", "CodeOTP"), ("UMLClass", "ServiceEmail"), ("UMLActor", "Serveur e-mail"),
-          ("UMLUseCase", "Vérifier son adresse e-mail par code OTP"),
-          ("UMLAttribute", "Compte.email_verifie"), ("UMLOperation", "Utilisateur.confirmer_email")}
+# Éléments conçus mais pas encore codés : aucun (la vérification par code OTP, un temps «prévu», est codée).
+PREVUS = set()
 
 
-def test_les_elements_prevus_sont_ceux_de_l_otp_a_l_inscription():
+def test_aucun_element_prevu_ne_reste_a_coder():
     """La liste des éléments «prévu» est fermée : quand le code arrive, l'élément passe en «ajout» et redevient
     soumis à la comparaison avec le code. Les membres d'une classe «prévu» sont comptés avec leur classe."""
     prevus = set()

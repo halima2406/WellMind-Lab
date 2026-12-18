@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from sqlalchemy import func
 
 from app.extensions import db
+from app.models.code_otp import CodeOTP
 from app.models.compte import Compte
 from app.models.evaluation import Evaluation
 from app.models.questionnaire import WHO5
@@ -24,6 +25,23 @@ class Utilisateur(Compte):
     evaluations = db.relationship(
         "Evaluation", back_populates="utilisateur", cascade="all, delete-orphan", order_by="Evaluation.date.desc()"
     )
+
+    def demander_code_otp(self, service):
+        """«ajout» : met le compte en attente de vérification, génère un code et le fait envoyer par le service
+        e-mail. Renvoie le CodeOTP (son attribut `code` porte le code en clair, pour l'affichage en mode local)."""
+        self.email_verifie = False
+        code = CodeOTP.generer(self)
+        code.envoye = service.envoyer_code(self.email, code.code)
+        return code
+
+    def confirmer_email(self, code):
+        """«ajout» : compare le code saisi au code en attente ; si bon, l'adresse est vérifiée et le code détruit."""
+        if self.code_otp is None or not self.code_otp.verifier(code):
+            return False
+        self.email_verifie = True
+        db.session.delete(self.code_otp)
+        db.session.commit()
+        return True
 
     def demander_reactivation(self):
         """Le titulaire d'un compte désactivé demande sa réactivation : la demande est datée et visible par l'administrateur."""

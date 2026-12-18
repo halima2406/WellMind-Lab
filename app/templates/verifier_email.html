@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Vérifier votre adresse · WellMind-Lab{% endblock %}
+{% block contenu %}
+<section class="carte carte-etroite">
+  <h1>Vérifier votre adresse e-mail</h1>
+  <p class="sous-titre">Un code à {{ longueur }} chiffres a été envoyé à <strong>{{ email }}</strong>. Il est valable {{ validite }} minutes.</p>
+  {% if code_affiche %}
+  <div class="avis avis-info" role="status">
+    <div class="avis-corps">
+      <strong>Mode local sans serveur e-mail.</strong>
+      <p>Aucun message n'a été envoyé : votre code est <code class="code-local">{{ code_affiche }}</code>. En ligne, il arrive par e-mail.</p>
+    </div>
+  </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('auth.verifier_email') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="champ"><label for="code">Code reçu</label>
+      <input id="code" name="code" class="code-otp" type="text" inputmode="numeric" autocomplete="one-time-code"
+             pattern="[0-9]{{ '{' ~ longueur ~ '}' }}" maxlength="{{ longueur }}" required autofocus placeholder="{{ '0' * longueur }}">
+      <p class="aide">{{ essais }} essai{{ 's' if essais > 1 }} restant{{ 's' if essais > 1 }}.</p></div>
+    <button class="bouton bouton-large" type="submit">Confirmer</button>
+  </form>
+  <form method="post" action="{{ url_for('auth.renvoyer_code') }}" class="lien-bas">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    Rien reçu ? <button class="bouton-lien" type="submit">Renvoyer un code</button>
+  </form>
+</section>
+{% endblock %}
