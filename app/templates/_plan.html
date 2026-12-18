@@ -12,6 +12,7 @@
     {% for jour in evaluation.plan.liste_jours %}
     <li class="jour{% if loop.index in realises %} realise{% endif %}">
       <form method="post" action="{{ url_for('questionnaire.cocher_jour', id_evaluation=evaluation.id, numero=loop.index) }}" class="coche-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="realise" value="{{ '0' if loop.index in realises else '1' }}">
         <button type="submit" class="coche" aria-pressed="{{ 'true' if loop.index in realises else 'false' }}" title="{{ 'Marquer comme non réalisé' if loop.index in realises else 'Marquer comme réalisé' }}"><span class="coche-icone" aria-hidden="true"></span><span class="coche-texte">{{ 'Réalisé' if loop.index in realises else 'À faire' }}</span></button>
       </form>
@@ -26,7 +27,8 @@
         var form = e.target; if (!form.classList.contains('coche-form')) return;
         e.preventDefault();
         var champ = form.querySelector('input[name=realise]');
-        fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'realise=' + champ.value })
+        var jeton = form.querySelector('input[name=csrf_token]').value;
+        fetch(form.action, { method: 'POST', credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch', 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': jeton }, body: 'realise=' + champ.value })
           .then(function (r) { if (!r.ok) throw r; return r.json(); })
           .then(function (d) {
             var li = form.closest('li'), bouton = form.querySelector('.coche');

@@ -5,6 +5,7 @@
   <h1>Créer un compte</h1>
   <p class="sous-titre">Une minute suffit.</p>
   <form method="post" action="{{ url_for('auth.inscription') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="deux-champs">
       <div class="champ"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" required maxlength="80" autocomplete="given-name" value="{{ saisie.get('prenom', '') }}"></div>
       <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" type="text" required maxlength="80" autocomplete="family-name" value="{{ saisie.get('nom', '') }}"></div>

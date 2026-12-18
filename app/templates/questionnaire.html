@@ -24,6 +24,7 @@
   </aside>
 
   <form method="post" action="{{ url_for('questionnaire.questionnaire') }}" class="carte magazine" id="formulaire">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mag-halo" aria-hidden="true"></div>
     <div class="mag-pages">
       {% for question in questionnaire.questions %}

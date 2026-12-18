@@ -3,7 +3,7 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 
-from app.models import Administrateur
+from app.models import Administrateur, Compte
 
 
 @click.command("creer-admin")
@@ -19,6 +19,22 @@ def creer_admin(nom, prenom, email, mot_de_passe):
         click.echo(f"Administrateur créé : {admin.prenom} {admin.nom} ({admin.email})")
     except ValueError as erreur:
         raise click.ClickException(str(erreur))
+
+
+def creer_admin_depuis_config(app):
+    """Crée le premier administrateur à partir de la configuration (WELLMIND_ADMIN_EMAIL, WELLMIND_ADMIN_MOT_DE_PASSE…)
+    si aucun compte ne porte encore cette adresse. Sert en ligne, où l'on n'a pas de terminal pour `flask creer-admin`.
+    Renvoie le compte créé, ou None si rien n'était à faire."""
+    email, mot_de_passe = app.config.get("ADMIN_EMAIL"), app.config.get("ADMIN_MOT_DE_PASSE")
+    if not email or not mot_de_passe:
+        return None
+    with app.app_context():
+        if Compte.query.filter_by(email=email.strip().lower()).first() is not None:
+            return None
+        admin = Administrateur.creer_compte(nom=app.config["ADMIN_NOM"], prenom=app.config["ADMIN_PRENOM"],
+                                            email=email, mot_de_passe=mot_de_passe)
+        app.logger.info("Administrateur créé au démarrage : %s", admin.email)
+        return admin
 
 
 def enregistrer_commandes(app):

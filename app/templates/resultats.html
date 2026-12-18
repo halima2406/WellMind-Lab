@@ -50,7 +50,7 @@
     {% if evaluation.plan %}
       {% include "_plan.html" %}
     {% else %}
-    <section class="carte plan attente" id="zone-plan" data-url="{{ url_for('questionnaire.plan', id_evaluation=evaluation.id) }}" aria-live="polite">
+    <section class="carte plan attente" id="zone-plan" data-url="{{ url_for('questionnaire.plan', id_evaluation=evaluation.id) }}" data-csrf="{{ csrf_token() }}" aria-live="polite">
       <h2>Explication de votre score</h2>
       <p class="attente-message"><i class="pulsation" aria-hidden="true"></i><span id="plan-message">Le modèle de langage lit votre score…</span></p>
       <p class="aide">Génération en cours sur cette machine, une dizaine de secondes. Le plan apparaîtra ici sans recharger la page.</p>
@@ -61,13 +61,15 @@
     </section>
     <script>
       (function () {
-        var zone = document.getElementById('zone-plan'), url = zone.dataset.url;
+        var zone = document.getElementById('zone-plan'), url = zone.dataset.url, jeton = zone.dataset.csrf;
         var message = document.getElementById('plan-message');
         var etapes = ["Le modèle de langage lit votre score…", "Rédaction de l'explication…", "Composition des sept jours…", "Vérification des garde-fous (limites médicales, langue)…"];
         var i = 0, rotation = setInterval(function () { i = (i + 1) % etapes.length; message.textContent = etapes[i]; }, 3500);
         function inserer(html) { clearInterval(rotation); zone.outerHTML = html; }
         function interroger(methode) {
-          fetch(url, { method: methode, credentials: 'same-origin' }).then(function (r) {
+          var opts = { method: methode, credentials: 'same-origin' };
+          if (methode === 'POST') opts.headers = { 'X-CSRF-Token': jeton };
+          fetch(url, opts).then(function (r) {
             if (r.status === 200) { return r.text().then(inserer); }
             if (r.status === 202) { setTimeout(function () { interroger('GET'); }, 2000); return; }
             clearInterval(rotation); message.textContent = "Le plan n'a pas pu être généré. Rechargez la page pour réessayer.";

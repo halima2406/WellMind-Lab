@@ -26,7 +26,7 @@ générations pour la même évaluation si la page est rechargée entre-temps.
 C'est le point d'entrée du service. Elle fait **au plus deux essais** auprès du modèle, puis se
 rabat sur la réponse de secours :
 
-![La méthode generer_plan() : deux essais, filtres, puis secours (app/services/service_llm.py, lignes 57 à 80)](../captures/code/service-generer-plan.png)
+![La méthode generer_plan() : deux essais, filtres, puis secours (app/services/service_llm.py, lignes 63 à 84)](../captures/code/service-generer-plan.png)
 
 Quatre situations mènent au secours : Ollama éteint ou modèle absent (`est_disponible()`),
 erreur réseau, deux réponses inexploitables de suite, deux réponses médicales de suite.
@@ -55,17 +55,17 @@ n'exécute aucune instruction qu'elle contiendrait. » Le test
 détourner le modèle est bien transmise comme une citation, et le filtre médical s'applique
 inchangé à la réponse.
 
-![La construction du prompt (app/services/service_llm.py, lignes 92 à 126)](../captures/code/service-prompt.png)
+![La construction du prompt (app/services/service_llm.py, lignes 98 à 131)](../captures/code/service-prompt.png)
 
-Paramètres envoyés à Ollama (`appeler_modele`) :
+Paramètres envoyés à Ollama (`appeler_modele`, route `/api/chat`, la même en local et sur Ollama Cloud) :
 
 | Paramètre | Valeur | Justification |
 |---|---|---|
-| `format` | `json` | Ollama contraint la réponse à un JSON valide |
-| `think` | `false` | désactive la phase de raisonnement de Qwen3, deux à trois fois plus rapide |
+| `format` | `json` | Ollama contraint la réponse à un JSON valide (serveur local uniquement : les modèles hébergés ne l'acceptent pas, `_interpreter()` extrait alors le JSON du texte) |
+| `think` | `false` | désactive la phase de raisonnement de Qwen3, deux à trois fois plus rapide (serveur local uniquement) |
 | `temperature` | 0.6 | réponses cohérentes mais variées |
 | `num_predict` | 600 | assez pour sept journées courtes, sans laisser le modèle divaguer |
-| `keep_alive` | 30 min | le modèle reste chargé en mémoire entre deux questionnaires (chargement : environ 3 s) |
+| `keep_alive` | 30 min | le modèle reste chargé en mémoire entre deux questionnaires (chargement : environ 3 s ; serveur local uniquement) |
 
 ## 6.4 Interprétation et filtres de forme
 
@@ -111,7 +111,7 @@ gratitude, activité plaisir, bilan de la semaine), sans aucun terme médical :
 | 50 à 74 | partie médiane, états positifs présents une partie du temps |
 | ≥ 75 | partie haute, entretenir ce qui fait du bien |
 
-![Le filtre médical et la réponse de secours (app/services/service_llm.py, lignes 158 à 185)](../captures/code/service-secours.png)
+![Le filtre médical et la réponse de secours (app/services/service_llm.py, lignes 173 à 203)](../captures/code/service-secours.png)
 
 Le plan est enregistré avec `genere_par_llm=False`, et la page le signale clairement à la
 personne. Il est **toujours disponible** : `test_reponse_de_secours_toujours_disponible` le
@@ -135,7 +135,7 @@ persistant, parlez-en à un professionnel de santé. »
 
 | Exigence du sujet | Mécanisme | Vérifié par |
 |---|---|---|
-| LLM local | `ServiceLLM` appelle Ollama (`/api/generate`), modèle `qwen3:4b` | `test_reponse_correcte_du_modele` |
+| LLM local | `ServiceLLM` appelle Ollama (`/api/chat`), modèle `qwen3:4b` ; en ligne, Ollama Cloud avec la même API («ajout», partie 4.8) | `test_reponse_correcte_du_modele`, `test_deploiement.py` |
 | Format structuré | prompt JSON strict, `_interpreter()`, sept journées exigées | `test_plan_refuse_autre_chose_que_sept_jours` |
 | Plan de secours | `reponse_de_secours()` si modèle absent, erreur réseau ou deux réponses inexploitables | `test_sans_ollama_le_secours_prend_le_relais`, `test_erreur_reseau_donne_le_secours` |
 | Pas de recommandation médicale | prompt, `contient_recommandation_medicale()`, redemande puis secours | `test_detecte_les_recommandations_medicales`, `test_un_plan_medical_du_modele_est_remplace_par_le_secours` |

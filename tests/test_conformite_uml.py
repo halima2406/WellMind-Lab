@@ -163,7 +163,8 @@ def test_les_membres_ajoutes_portent_le_stereotype_ajout():
     """Les ajouts de l'équipe au-delà du sujet sont marqués «ajout» sur le diagramme."""
     attendus = {("Utilisateur", "demande_reactivation"), ("Utilisateur", "demander_reactivation"),
                 ("Administrateur", "reactiver_compte"), ("Evaluation", "commentaire"), ("Evaluation", "lecture_score"),
-                ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises")}
+                ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises"),
+                ("ServiceLLM", "cle"), ("ServiceLLM", "_en_tetes")}  # mise en ligne : Ollama Cloud
     marques = set()
     for nom, c in CLASSES_UML.items():
         for membre in c.get("attributes", []) + c.get("operations", []):

@@ -1,7 +1,13 @@
 """Sessions : cookie protégé et limité dans le temps, pages connectées jamais en cache, déconnexion totale,
-retour vers la page demandée seulement si c'est une page (jamais une action)."""
+retour vers la page demandée seulement si c'est une page (jamais une action), protection CSRF."""
+import re
 from datetime import timedelta
 
+import pytest
+
+from app import create_app
+from app.config import TestConfig
+from app.extensions import db
 from app.models import Utilisateur
 
 DONNEES = dict(nom="Camara", prenom="Halima", email="halima@example.org", mot_de_passe="motdepasse123")
@@ -68,3 +74,63 @@ def test_next_ne_renvoie_jamais_vers_un_autre_site(client):
     creer()
     assert connecter(client, "/connexion?next=//exemple.org/piege").headers["Location"] == "/"
     assert connecter(client, "/connexion?next=https://exemple.org").headers["Location"] == "/"
+
+
+# --- Protection CSRF (testée avec CSRF_ACTIVE = True) ---
+
+
+class CsrfConfig(TestConfig):
+    CSRF_ACTIVE = True
+
+
+@pytest.fixture
+def app_csrf():
+    application = create_app(CsrfConfig)
+    with application.app_context():
+        yield application
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture
+def client_csrf(app_csrf):
+    return app_csrf.test_client()
+
+
+def _jeton(client, url="/connexion"):
+    """Extrait le jeton CSRF d'une page contenant un formulaire."""
+    html = client.get(url).get_data(as_text=True)
+    match = re.search(r'name="csrf_token" value="([^"]+)"', html)
+    return match.group(1) if match else ""
+
+
+def test_post_sans_jeton_csrf_refuse(client_csrf, app_csrf):
+    with app_csrf.app_context():
+        Utilisateur.creer_compte(**DONNEES)
+    reponse = client_csrf.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"]})
+    assert reponse.status_code == 403
+
+
+def test_post_avec_jeton_csrf_accepte(client_csrf, app_csrf):
+    with app_csrf.app_context():
+        Utilisateur.creer_compte(**DONNEES)
+    jeton = _jeton(client_csrf)
+    reponse = client_csrf.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"], "csrf_token": jeton})
+    assert reponse.status_code in (200, 302)
+
+
+def test_jeton_csrf_en_en_tete_accepte(client_csrf, app_csrf):
+    with app_csrf.app_context():
+        Utilisateur.creer_compte(**DONNEES)
+    jeton = _jeton(client_csrf)
+    reponse = client_csrf.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"]},
+                               headers={"X-CSRF-Token": jeton})
+    assert reponse.status_code in (200, 302)
+
+
+def test_jeton_csrf_invalide_refuse(client_csrf, app_csrf):
+    with app_csrf.app_context():
+        Utilisateur.creer_compte(**DONNEES)
+    _jeton(client_csrf)  # crée la session
+    reponse = client_csrf.post("/connexion", data={"email": DONNEES["email"], "mot_de_passe": DONNEES["mot_de_passe"], "csrf_token": "mauvais-jeton"})
+    assert reponse.status_code == 403

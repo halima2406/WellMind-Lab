@@ -6,6 +6,7 @@ from flask import Flask, request
 from flask_login import current_user
 
 from app.config import Config
+from app.csrf import generer_jeton, verifier_jeton
 from app.extensions import db, login_manager
 
 
@@ -19,11 +20,13 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     from app import models  # noqa: F401  (enregistre les tables auprès de SQLAlchemy)
-    from app.commandes import enregistrer_commandes
+    from app.commandes import creer_admin_depuis_config, enregistrer_commandes
     from app.routes import enregistrer_blueprints
 
     enregistrer_blueprints(app)
     enregistrer_commandes(app)
+
+    app.before_request(verifier_jeton)
 
     @app.after_request
     def interdire_la_mise_en_cache(reponse):
@@ -35,13 +38,15 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def variables_globales():
-        """Pour tous les gabarits : la date courante (UTC, comme les évaluations) et le test de rôle."""
+        """Pour tous les gabarits : la date courante, le test de rôle et le jeton CSRF."""
         from app.models import Administrateur
 
         return {"now": datetime.now(timezone.utc).replace(tzinfo=None),
-                "est_administrateur": lambda compte: isinstance(compte, Administrateur)}
+                "est_administrateur": lambda compte: isinstance(compte, Administrateur),
+                "csrf_token": generer_jeton}
 
     with app.app_context():
         db.create_all()
+    creer_admin_depuis_config(app)
 
     return app
