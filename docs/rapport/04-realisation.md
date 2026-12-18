@@ -104,17 +104,18 @@ paramètres, sous licence Apache 2.0, assez léger pour un ordinateur portable.
 
 ![Étape 5 : la réponse de l'API /api/tags, celle que lit est_disponible()](../captures/terminal/10-ollama-api-tags.png)
 
-![La méthode qui vérifie la disponibilité du modèle (app/services/service_llm.py, lignes 81 à 90)](../captures/code/service-est-disponible.png)
+![La méthode qui vérifie la disponibilité du modèle (app/services/service_llm.py, lignes 87 à 96)](../captures/code/service-est-disponible.png)
 
-6. **Premier appel de génération.** L'application envoie `POST /api/generate` avec le nom du
-   modèle, le prompt (partie 6.3), `format: json` (Ollama contraint la réponse à un JSON valide),
-   `think: false`, et garde le modèle en mémoire trente minutes entre deux questionnaires. La
-   capture montre un appel fait à la main, avec la réponse réelle du modèle ; le plan complet
-   produit pour un score de 72 est visible sur la capture 07 de la section 4.6.
+6. **Premier appel de génération.** L'application envoie `POST /api/chat` avec le nom du
+   modèle, le prompt (partie 6.3) et, pour le serveur local, `format: json` (Ollama contraint la
+   réponse à un JSON valide), `think: false`, et la consigne de garder le modèle en mémoire trente
+   minutes entre deux questionnaires. La capture montre un appel fait à la main, avec la réponse
+   réelle du modèle ; le plan complet produit pour un score de 72 est visible sur la capture 07 de
+   la section 4.6.
 
 ![Étape 6 : un appel de génération à la main et la réponse du modèle](../captures/terminal/04-ollama-generation.png)
 
-![L'appel HTTP à Ollama dans le code (app/services/service_llm.py, lignes 127 à 139)](../captures/code/service-appeler-modele.png)
+![L'appel HTTP à Ollama dans le code (app/services/service_llm.py, lignes 133 à 145)](../captures/code/service-appeler-modele.png)
 
 Mesures sur un MacBook : environ 30 jetons par seconde, soit 10 à 15 secondes par plan, plus
 3 secondes de chargement la première fois. C'est pourquoi le score s'affiche immédiatement et le
@@ -125,7 +126,8 @@ la suite de tests, où Ollama est pointé vers un port fermé.
 
 Les paramètres sont modifiables sans toucher au code, par variables d'environnement :
 `OLLAMA_URL` (défaut `http://localhost:11434`), `OLLAMA_MODELE` (défaut `qwen3:4b`),
-`OLLAMA_DELAI_MAX` (défaut 120 secondes).
+`OLLAMA_DELAI_MAX` (défaut 120 secondes) et `OLLAMA_CLE` (clé API, uniquement pour Ollama Cloud,
+partie 4.8).
 
 ## 4.5 Lancement de l'application
 
@@ -266,3 +268,40 @@ Règles suivies pendant tout le projet :
 La modélisation (StarUML) a été faite en premier et validée contre le cahier des charges avant
 d'écrire la moindre ligne de code ; le code a ensuite été écrit classe par classe en suivant le
 diagramme, chaque classe accompagnée de ses tests.
+
+## 4.8 Mise en ligne (ajout)
+
+Le sujet demande une application locale ; pour épargner les installations à qui l'évalue, nous
+l'avons aussi déployée : **https://wellmind-lab.onrender.com**. Le site tourne sur l'offre gratuite
+de Render avec gunicorn (fichiers `render.yaml` et `Procfile`), en HTTPS, avec une protection CSRF
+par jeton de session ajoutée pour l'occasion (`app/csrf.py`). Trois différences avec le lancement
+local ont demandé du travail :
+
+1. **La base de données.** Le disque d'une instance gratuite est effacé à chaque déploiement : une
+   base SQLite y perdrait tous les comptes. La base est donc une PostgreSQL hébergée chez Neon,
+   désignée par `WELLMIND_DATABASE_URI`. Le code SQLAlchemy est inchangé ; la configuration adapte
+   seulement le préfixe de l'URI pour le pilote psycopg (`uri_base_de_donnees()` dans `config.py`).
+
+2. **Le modèle de langage.** Il n'y a pas d'Ollama sur le serveur, et qwen3:4b demande quatre
+   gigaoctets de mémoire. Nous utilisons **Ollama Cloud**, qui expose la même API que l'Ollama
+   local (`https://ollama.com/api`) avec une clé : `ServiceLLM` reçoit un attribut `cle` et envoie
+   un en-tête `Authorization: Bearer` quand elle est présente (`_en_tetes()`). Les modèles hébergés
+   n'acceptent pas `format: json` : le service n'envoie ce réglage qu'au serveur local et
+   `_interpreter()` extrait l'objet JSON du texte renvoyé. Le modèle en ligne est choisi par
+   `OLLAMA_MODELE` parmi la liste de `https://ollama.com/api/tags` (par exemple `gemma4:31b`) ;
+   en local, rien ne change : qwen3:4b, sans clé.
+
+3. **Le premier administrateur.** Sans terminal sur l'hébergeur, `flask creer-admin` n'est pas
+   utilisable : au démarrage, l'application crée l'administrateur décrit par
+   `WELLMIND_ADMIN_EMAIL`, `WELLMIND_ADMIN_MOT_DE_PASSE`, `WELLMIND_ADMIN_NOM` et
+   `WELLMIND_ADMIN_PRENOM` s'il n'existe pas encore (`creer_admin_depuis_config()`). Le cookie de
+   session est marqué `Secure` par `WELLMIND_HTTPS=1`.
+
+![La clé d'Ollama Cloud dans le service : configuration et en-tête (app/services/service_llm.py, lignes 52 à 60)](../captures/code/service-en-tetes.png)
+
+Ces ajouts sont couverts par `tests/test_deploiement.py` (clé envoyée en « Bearer », réglages
+réservés au serveur local, extraction du JSON, adaptation de l'URI, administrateur créé une seule
+fois, cookie sécurisé) et le diagramme de classes marque `cle` et `_en_tetes()` du stéréotype
+«ajout». Limite de l'offre gratuite : l'instance se met en veille après quinze minutes sans visite,
+et la première page met alors environ une minute à s'afficher.
+

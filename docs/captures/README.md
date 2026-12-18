@@ -26,7 +26,7 @@ densité 2.
 ## Captures du code (`code/`)
 
 Chaque image montre un extrait **réel** d'un fichier du projet, avec son chemin et ses numéros de
-ligne (rendu façon éditeur à partir du fichier lui-même, le 17 décembre 2026). Elles illustrent les
+ligne (rendu façon éditeur à partir du fichier lui-même, les 17 et 18 décembre 2026). Elles illustrent les
 parties 3 à 7 du rapport. Le nom de l'image dit la classe ou la méthode montrée
 (`compte-classe.png`, `service-generer-plan.png`…).
 

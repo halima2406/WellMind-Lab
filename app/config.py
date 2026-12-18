@@ -1,13 +1,20 @@
 """Configuration de l'application WellMind-Lab."""
 import os
+import re
 from datetime import timedelta
+
+
+def uri_base_de_donnees(uri):
+    """Adapte l'URI de la base : les hébergeurs (Neon, Render) donnent « postgres:// » ou « postgresql:// »,
+    SQLAlchemy a besoin de « postgresql+psycopg:// » pour utiliser le pilote psycopg 3."""
+    return re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", uri)
 
 
 class Config:
     """Configuration par défaut (développement)."""
 
     SECRET_KEY = os.environ.get("WELLMIND_SECRET_KEY", "cle-de-developpement-a-changer")
-    SQLALCHEMY_DATABASE_URI = os.environ.get("WELLMIND_DATABASE_URI", "sqlite:///wellmind.db")
+    SQLALCHEMY_DATABASE_URI = uri_base_de_donnees(os.environ.get("WELLMIND_DATABASE_URI", "sqlite:///wellmind.db"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Sessions : cookie signé, inaccessible au JavaScript, non envoyé depuis un autre site,
@@ -15,10 +22,18 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
+    SESSION_COOKIE_SECURE = os.environ.get("WELLMIND_HTTPS", "0") == "1"  # en ligne (HTTPS) : cookie jamais envoyé en clair
 
-    # Modèle de langage exécuté localement avec Ollama
+    # Premier compte administrateur, créé au démarrage s'il n'existe pas encore (utile en ligne, sans terminal).
+    ADMIN_EMAIL = os.environ.get("WELLMIND_ADMIN_EMAIL")
+    ADMIN_MOT_DE_PASSE = os.environ.get("WELLMIND_ADMIN_MOT_DE_PASSE")
+    ADMIN_NOM = os.environ.get("WELLMIND_ADMIN_NOM", "Administrateur")
+    ADMIN_PRENOM = os.environ.get("WELLMIND_ADMIN_PRENOM", "WellMind")
+
+    # Modèle de langage : Ollama en local (par défaut) ou Ollama Cloud (OLLAMA_URL=https://ollama.com + OLLAMA_CLE)
     OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
     OLLAMA_MODELE = os.environ.get("OLLAMA_MODELE", "qwen3:4b")
+    OLLAMA_CLE = os.environ.get("OLLAMA_CLE")  # clé API d'Ollama Cloud ; absente en local
     OLLAMA_DELAI_MAX = int(os.environ.get("OLLAMA_DELAI_MAX", "120"))  # secondes
 
 
@@ -30,4 +45,6 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     CSRF_ACTIVE = False  # désactivé dans les tests (un test dédié le vérifie avec True)
     OLLAMA_URL = "http://localhost:1"  # port fermé : le service de secours prend le relais
+    OLLAMA_CLE = None
     OLLAMA_DELAI_MAX = 1
+    ADMIN_EMAIL = None

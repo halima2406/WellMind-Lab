@@ -43,15 +43,21 @@ class ServiceLLM:
     TEMPERATURE = 0.6
     LONGUEUR_MAX = 600
 
-    def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120):
+    def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120, cle=None):
         self.modele = modele
         self.url = url.rstrip("/")
         self.delai_max = delai_max
+        self.cle = cle  # clé API d'Ollama Cloud (https://ollama.com) ; None avec un Ollama local
 
     @classmethod
     def depuis_config(cls, config):
-        """Construit le service à partir de la configuration Flask (OLLAMA_MODELE, OLLAMA_URL, OLLAMA_DELAI_MAX)."""
-        return cls(modele=config["OLLAMA_MODELE"], url=config["OLLAMA_URL"], delai_max=config["OLLAMA_DELAI_MAX"])
+        """Construit le service à partir de la configuration Flask (OLLAMA_MODELE, OLLAMA_URL, OLLAMA_DELAI_MAX, OLLAMA_CLE)."""
+        return cls(modele=config["OLLAMA_MODELE"], url=config["OLLAMA_URL"], delai_max=config["OLLAMA_DELAI_MAX"],
+                   cle=config.get("OLLAMA_CLE"))
+
+    def _en_tetes(self):
+        """En-têtes HTTP : la clé API en « Bearer » pour Ollama Cloud, rien pour un Ollama local."""
+        return {"Authorization": f"Bearer {self.cle}"} if self.cle else {}
 
     # ------------------------------------------------------------ cas d'utilisation principal
     def generer_plan(self, score, commentaire=None):
@@ -81,7 +87,7 @@ class ServiceLLM:
     def est_disponible(self):
         """Vrai si le serveur Ollama répond et connaît le modèle demandé."""
         try:
-            reponse = requests.get(f"{self.url}/api/tags", timeout=min(self.delai_max, 3))
+            reponse = requests.get(f"{self.url}/api/tags", timeout=min(self.delai_max, 3), headers=self._en_tetes())
             reponse.raise_for_status()
             noms = [m.get("name", "") for m in reponse.json().get("models", [])]
         except (requests.RequestException, ValueError):
@@ -125,21 +131,26 @@ class ServiceLLM:
         )
 
     def appeler_modele(self, prompt):
-        """Appel HTTP à Ollama (/api/generate) ; retourne le texte brut produit par le modèle."""
-        reponse = requests.post(
-            f"{self.url}/api/generate",
-            json={
-                "model": self.modele, "prompt": prompt, "stream": False, "format": "json", "think": False,
-                "keep_alive": "30m",  # garde le modèle chargé en mémoire entre deux questionnaires
-                "options": {"temperature": self.TEMPERATURE, "num_predict": self.LONGUEUR_MAX},
-            },
-            timeout=self.delai_max,
-        )
+        """Appel HTTP à Ollama (/api/chat, même route en local et sur Ollama Cloud) ; retourne le texte brut du modèle."""
+        requete = {
+            "model": self.modele, "messages": [{"role": "user", "content": prompt}], "stream": False,
+            "options": {"temperature": self.TEMPERATURE, "num_predict": self.LONGUEUR_MAX},
+        }
+        if not self.cle:  # réglages propres au serveur local : les modèles d'Ollama Cloud ne les acceptent pas
+            requete["format"] = "json"  # Ollama contraint la réponse à un JSON valide
+            requete["think"] = False  # pas de phase de raisonnement : deux à trois fois plus rapide
+            requete["keep_alive"] = "30m"  # garde le modèle chargé en mémoire entre deux questionnaires
+        reponse = requests.post(f"{self.url}/api/chat", json=requete, headers=self._en_tetes(), timeout=self.delai_max)
         reponse.raise_for_status()
-        return reponse.json().get("response", "")
+        return reponse.json().get("message", {}).get("content", "")
 
     def _interpreter(self, texte):
         """Transforme la réponse JSON du modèle en PlanBienEtre ; ValueError si elle est inexploitable."""
+        # Sans « format: json » (Ollama Cloud), le modèle entoure parfois l'objet de texte ou de ``` : on garde
+        # ce qui va de la première accolade ouvrante à la dernière accolade fermante.
+        debut, fin = texte.find("{"), texte.rfind("}")
+        if 0 <= debut < fin:
+            texte = texte[debut:fin + 1]
         try:
             donnees = json.loads(texte)
         except json.JSONDecodeError as erreur:

@@ -56,7 +56,7 @@ constantes `COEFFICIENT = 4` (formule du sujet) et, en «ajout», `SEUIL_OMS = 5
 `/liste_jours_realises`, constante `NB_JOURS = 7` ; `get_jour(numero)`, `cocher_jour(numero, realise)`,
 `nb_jours_realises()`, `_verifier_numero(numero)` (privée).
 
-**ServiceLLM** : `modele`, `url`, `delai_max`, constantes `AVERTISSEMENT`, `TERMES_MEDICAUX` (filtre médical du
+**ServiceLLM** : `modele`, `url`, `delai_max`, `cle` (clé d'Ollama Cloud, «ajout», absente en local), constantes `AVERTISSEMENT`, `TERMES_MEDICAUX` (filtre médical du
 sujet) et, en «ajout», `ECRITURES_ETRANGERES`, `TUTOIEMENT`, `NB_ESSAIS = 2`, puis `TEMPERATURE = 0.6`,
 `LONGUEUR_MAX = 600` ; `generer_plan(score, commentaire)`, `est_disponible()`, `reponse_de_secours(score)`,
 `contient_recommandation_medicale(texte)`, `construire_prompt(score, commentaire)`, `appeler_modele(prompt)`,

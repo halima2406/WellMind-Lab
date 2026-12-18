@@ -82,6 +82,10 @@ ollama pull qwen3:4b
 
 Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
 
+Variables d'environnement du modèle : `OLLAMA_URL` (défaut `http://localhost:11434`), `OLLAMA_MODELE`
+(défaut `qwen3:4b`), `OLLAMA_DELAI_MAX` (défaut 120 s) et `OLLAMA_CLE` (clé API, uniquement pour
+Ollama Cloud, voir « Mise en ligne »).
+
 ## Lancement
 
 ```bash
@@ -115,6 +119,23 @@ flask creer-admin
 La commande demande un nom, un prénom, une adresse e-mail et un mot de passe,
 puis crée un compte administrateur sans passer par la page d'inscription.
 Il n'existe aucun moyen de devenir administrateur depuis le site.
+
+## Mise en ligne (ajout)
+
+Le site est déployé sur Render : https://wellmind-lab.onrender.com. Le fichier `render.yaml` décrit
+le service (gunicorn) et ses variables ; `Procfile` sert aux hébergeurs qui le lisent. Trois points
+distinguent la mise en ligne du lancement local :
+
+| Besoin | En local | En ligne |
+|---|---|---|
+| Base de données | SQLite `instance/wellmind.db` | PostgreSQL (Neon, gratuit) : `WELLMIND_DATABASE_URI=postgresql://…?sslmode=require`. Sans cette variable, Render utilise une base SQLite **effacée à chaque déploiement**. |
+| Modèle de langage | Ollama et `qwen3:4b` sur la machine | Ollama Cloud, même API : `OLLAMA_URL=https://ollama.com`, `OLLAMA_CLE` (clé créée sur https://ollama.com/settings/keys), `OLLAMA_MODELE` parmi les modèles hébergés (`curl https://ollama.com/api/tags`), par exemple `gemma4:31b`. Les modèles hébergés n'acceptent pas `format: json` : le service extrait le JSON de la réponse. |
+| Premier administrateur | `flask creer-admin` | créé au démarrage s'il n'existe pas : `WELLMIND_ADMIN_EMAIL`, `WELLMIND_ADMIN_MOT_DE_PASSE`, `WELLMIND_ADMIN_NOM`, `WELLMIND_ADMIN_PRENOM` |
+
+`WELLMIND_HTTPS=1` marque le cookie de session `Secure` (le site est servi en HTTPS) et
+`WELLMIND_SECRET_KEY` est générée par Render. Les formulaires sont protégés contre le CSRF par un
+jeton de session (`app/csrf.py`). L'instance gratuite se met en veille après quinze minutes sans
+visite : la première page met alors une minute à s'afficher.
 
 ## Tests
 
