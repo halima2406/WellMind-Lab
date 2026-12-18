@@ -1,7 +1,10 @@
 """Le diagramme de classes (StarUML) et le code Python décrivent la même chose : mêmes classes, mêmes
 attributs, mêmes méthodes avec les mêmes paramètres et les mêmes valeurs par défaut, mêmes rôles d'association,
 mêmes dépendances. Le test lit le fichier
-docs/conception/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/."""
+docs/conception/WellMind-Lab.mdj et le compare aux classes réellement définies dans app/.
+
+Les éléments marqués «prévu» (conçus avant d'être codés : vérification de l'e-mail par code OTP à l'inscription)
+sont exclus de la comparaison et énumérés par un test dédié ; une fois codés, ils passent en «ajout»."""
 import inspect
 import json
 from pathlib import Path
@@ -38,7 +41,12 @@ def charger_modele():
 
 
 INDEX = charger_modele()
-CLASSES_UML = {e["name"]: e for e in INDEX.values() if e.get("_type") == "UMLClass"}
+def prevu(element):
+    """Vrai pour un élément conçu mais pas encore codé."""
+    return element.get("stereotype") == "prévu"
+
+
+CLASSES_UML = {e["name"]: e for e in INDEX.values() if e.get("_type") == "UMLClass" and not prevu(e)}
 
 
 def parametres_uml(operation):
@@ -92,8 +100,10 @@ def test_les_neuf_classes_du_diagramme_sont_les_classes_python():
 @pytest.mark.parametrize("nom", sorted(CLASSES_PYTHON))
 def test_attributs_et_methodes_identiques(nom):
     uml = CLASSES_UML[nom]
-    attributs_uml = {a["name"] for a in uml.get("attributes", [])}
-    operations_uml = {o["name"]: parametres_uml(o) for o in uml.get("operations", [])}
+    attributs = [a for a in uml.get("attributes", []) if not prevu(a)]
+    operations = [o for o in uml.get("operations", []) if not prevu(o)]
+    attributs_uml = {a["name"] for a in attributs}
+    operations_uml = {o["name"]: parametres_uml(o) for o in operations}
     attributs_py, methodes_py, defauts_py = membres_python(CLASSES_PYTHON[nom])
     attributs_py.discard("questions")  # Questionnaire.questions : composition Questionnaire ◆— Question (rôle), pas un attribut
 
@@ -101,7 +111,7 @@ def test_attributs_et_methodes_identiques(nom):
     assert set(operations_uml) == set(methodes_py), f"{nom} : méthodes UML {sorted(operations_uml)} ≠ code {sorted(methodes_py)}"
     for methode, params in operations_uml.items():
         assert params == methodes_py[methode], f"{nom}.{methode} : paramètres UML {params} ≠ code {methodes_py[methode]}"
-    for operation in uml.get("operations", []):
+    for operation in operations:
         attendu = defauts_py[operation["name"]]
         assert defauts_uml(operation) == attendu, f"{nom}.{operation['name']} : défauts UML ≠ code {attendu}"
 
@@ -112,8 +122,8 @@ def test_les_roles_d_association_sont_des_attributs_de_relation():
         if e.get("_type") != "UMLAssociation":
             continue
         c1, c2 = INDEX[e["end1"]["reference"]["$ref"]], INDEX[e["end2"]["reference"]["$ref"]]
-        if c1.get("_type") != "UMLClass" or c2.get("_type") != "UMLClass":
-            continue  # associations acteur — cas d'utilisation
+        if c1.get("_type") != "UMLClass" or c2.get("_type") != "UMLClass" or prevu(c1) or prevu(c2):
+            continue  # associations acteur — cas d'utilisation, ou classe «prévu»
         for bout, porteuse in ((e["end1"], c2), (e["end2"], c1)):
             if bout.get("name"):
                 classe = CLASSES_PYTHON[porteuse["name"]]
@@ -130,7 +140,8 @@ def test_les_dependances_dessinees_sont_des_usages_reels():
     doit correspondre à un usage réel dans le code de la classe source (paramètre, objet créé)."""
     dependances = {(INDEX[e["source"]["$ref"]]["name"], INDEX[e["target"]["$ref"]]["name"])
                    for e in INDEX.values() if e.get("_type") == "UMLDependency"
-                   and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"}
+                   and INDEX[e["source"]["$ref"]].get("_type") == "UMLClass"
+                   and not prevu(INDEX[e["source"]["$ref"]]) and not prevu(INDEX[e["target"]["$ref"]])}
     assert dependances == {("Evaluation", "ServiceLLM"), ("ServiceLLM", "PlanBienEtre")}
     for source, cible in dependances:
         code = inspect.getsource(CLASSES_PYTHON[source])
@@ -172,3 +183,25 @@ def test_les_membres_ajoutes_portent_le_stereotype_ajout():
             if membre.get("stereotype") == "ajout":
                 marques.add((nom, membre["name"]))
     assert attendus <= marques
+
+
+# Conçu avant d'être codé : vérification de l'adresse e-mail par code OTP, à l'inscription seulement.
+PREVUS = {("UMLClass", "CodeOTP"), ("UMLClass", "ServiceEmail"), ("UMLActor", "Serveur e-mail"),
+          ("UMLUseCase", "Vérifier son adresse e-mail par code OTP"),
+          ("UMLAttribute", "Compte.email_verifie"), ("UMLOperation", "Utilisateur.confirmer_email")}
+
+
+def test_les_elements_prevus_sont_ceux_de_l_otp_a_l_inscription():
+    """La liste des éléments «prévu» est fermée : quand le code arrive, l'élément passe en «ajout» et redevient
+    soumis à la comparaison avec le code. Les membres d'une classe «prévu» sont comptés avec leur classe."""
+    prevus = set()
+    for e in INDEX.values():
+        if not prevu(e):
+            continue
+        if e["_type"] in ("UMLClass", "UMLActor", "UMLUseCase"):
+            prevus.add((e["_type"], e["name"]))
+        elif e["_type"] in ("UMLAttribute", "UMLOperation"):
+            parent = INDEX[e["_parent"]["$ref"]]
+            if not prevu(parent):
+                prevus.add((e["_type"], f"{parent['name']}.{e['name']}"))
+    assert prevus == PREVUS
