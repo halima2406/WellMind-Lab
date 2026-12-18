@@ -21,11 +21,13 @@ services:
         sync: false
       - key: WELLMIND_ADMIN_PRENOM
         sync: false
-      - key: OLLAMA_URL                  # Ollama Cloud : même API que l'Ollama local
-        value: https://ollama.com
-      - key: OLLAMA_MODELE               # modèle hébergé (liste : curl https://ollama.com/api/tags)
-        value: gemma4:31b
-      - key: OLLAMA_CLE                  # clé créée sur https://ollama.com/settings/keys
+      - key: LLM_API                     # format de l'API : openai (Groq) ou ollama (Ollama Cloud)
+        value: openai
+      - key: OLLAMA_URL                  # Groq : hébergeur gratuit de modèles open source, format OpenAI
+        value: https://api.groq.com/openai/v1
+      - key: OLLAMA_MODELE               # modèle open source hébergé (liste : https://console.groq.com/docs/models)
+        value: openai/gpt-oss-20b
+      - key: OLLAMA_CLE                  # clé créée sur https://console.groq.com/keys
         sync: false
       - key: OLLAMA_DELAI_MAX
         value: "90"

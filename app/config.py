@@ -30,10 +30,12 @@ class Config:
     ADMIN_NOM = os.environ.get("WELLMIND_ADMIN_NOM", "Administrateur")
     ADMIN_PRENOM = os.environ.get("WELLMIND_ADMIN_PRENOM", "WellMind")
 
-    # Modèle de langage : Ollama en local (par défaut) ou Ollama Cloud (OLLAMA_URL=https://ollama.com + OLLAMA_CLE)
+    # Modèle de langage : Ollama en local (par défaut) ou, en ligne, un hébergeur de modèles open source
+    # (Groq au format OpenAI : LLM_API=openai, OLLAMA_URL=https://api.groq.com/openai/v1 ; ou Ollama Cloud) avec une clé.
     OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
     OLLAMA_MODELE = os.environ.get("OLLAMA_MODELE", "qwen3:4b")
-    OLLAMA_CLE = os.environ.get("OLLAMA_CLE")  # clé API d'Ollama Cloud ; absente en local
+    OLLAMA_CLE = os.environ.get("OLLAMA_CLE")  # clé API de l'hébergeur ; absente en local
+    LLM_API = os.environ.get("LLM_API", "ollama")  # format de l'API : « ollama » ou « openai »
     OLLAMA_DELAI_MAX = int(os.environ.get("OLLAMA_DELAI_MAX", "120"))  # secondes
 
 
@@ -46,5 +48,6 @@ class TestConfig(Config):
     CSRF_ACTIVE = False  # désactivé dans les tests (un test dédié le vérifie avec True)
     OLLAMA_URL = "http://localhost:1"  # port fermé : le service de secours prend le relais
     OLLAMA_CLE = None
+    LLM_API = "ollama"
     OLLAMA_DELAI_MAX = 1
     ADMIN_EMAIL = None

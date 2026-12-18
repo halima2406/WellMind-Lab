@@ -1,4 +1,7 @@
-"""Classe ServiceLLM : explication du score et plan 7 jours par un modèle de langage local (Ollama).
+"""Classe ServiceLLM : explication du score et plan 7 jours par un modèle de langage open source.
+
+En local, le modèle (Qwen3-4B) tourne avec Ollama. En ligne, le même service interroge un hébergeur de modèles
+open source au format OpenAI (Groq) ou Ollama Cloud : seuls l'URL, le modèle, la clé et le format changent.
 
 Garde-fous imposés par le sujet :
 - si le modèle est indisponible ou répond mal, une réponse de secours est fournie ;
@@ -43,20 +46,22 @@ class ServiceLLM:
     TEMPERATURE = 0.6
     LONGUEUR_MAX = 600
 
-    def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120, cle=None):
+    def __init__(self, modele="qwen3:4b", url="http://localhost:11434", delai_max=120, cle=None, api="ollama"):
         self.modele = modele
         self.url = url.rstrip("/")
         self.delai_max = delai_max
-        self.cle = cle  # clé API d'Ollama Cloud (https://ollama.com) ; None avec un Ollama local
+        self.cle = cle  # clé API d'un hébergeur (Groq, Ollama Cloud) ; None avec un Ollama local
+        self.api = api  # format de l'API : « ollama » (Ollama local ou Cloud) ou « openai » (Groq et la plupart des hébergeurs)
 
     @classmethod
     def depuis_config(cls, config):
-        """Construit le service à partir de la configuration Flask (OLLAMA_MODELE, OLLAMA_URL, OLLAMA_DELAI_MAX, OLLAMA_CLE)."""
+        """Construit le service à partir de la configuration Flask (OLLAMA_MODELE, OLLAMA_URL, OLLAMA_DELAI_MAX,
+        OLLAMA_CLE, LLM_API)."""
         return cls(modele=config["OLLAMA_MODELE"], url=config["OLLAMA_URL"], delai_max=config["OLLAMA_DELAI_MAX"],
-                   cle=config.get("OLLAMA_CLE"))
+                   cle=config.get("OLLAMA_CLE"), api=config.get("LLM_API", "ollama"))
 
     def _en_tetes(self):
-        """En-têtes HTTP : la clé API en « Bearer » pour Ollama Cloud, rien pour un Ollama local."""
+        """En-têtes HTTP : la clé API en « Bearer » pour un hébergeur, rien pour un Ollama local."""
         return {"Authorization": f"Bearer {self.cle}"} if self.cle else {}
 
     # ------------------------------------------------------------ cas d'utilisation principal
@@ -83,14 +88,20 @@ class ServiceLLM:
             return plan
         return self.reponse_de_secours(score)
 
-    # ------------------------------------------------------------ dialogue avec Ollama
+    # ------------------------------------------------------------ dialogue avec le modèle
     def est_disponible(self):
-        """Vrai si le serveur Ollama répond et connaît le modèle demandé."""
+        """Vrai si le serveur répond et connaît le modèle demandé (liste des modèles : /api/tags chez Ollama,
+        /models au format OpenAI)."""
+        route = "/api/tags" if self.api == "ollama" else "/models"
         try:
-            reponse = requests.get(f"{self.url}/api/tags", timeout=min(self.delai_max, 3), headers=self._en_tetes())
+            reponse = requests.get(f"{self.url}{route}", timeout=min(self.delai_max, 3), headers=self._en_tetes())
             reponse.raise_for_status()
-            noms = [m.get("name", "") for m in reponse.json().get("models", [])]
-        except (requests.RequestException, ValueError):
+            donnees = reponse.json()
+            if self.api == "ollama":
+                noms = [m.get("name", "") for m in donnees.get("models", [])]
+            else:
+                noms = [m.get("id", "") for m in donnees.get("data", [])]
+        except (requests.RequestException, ValueError, AttributeError):
             return False
         base = self.modele.split(":")[0]
         return any(nom == self.modele or nom.split(":")[0] == base for nom in noms)
@@ -131,7 +142,13 @@ class ServiceLLM:
         )
 
     def appeler_modele(self, prompt):
-        """Appel HTTP à Ollama (/api/chat, même route en local et sur Ollama Cloud) ; retourne le texte brut du modèle."""
+        """Appel HTTP au modèle, dans le format de l'API configurée ; retourne le texte brut de sa réponse."""
+        if self.api == "openai":
+            return self._appeler_openai(prompt)
+        return self._appeler_ollama(prompt)
+
+    def _appeler_ollama(self, prompt):
+        """Format Ollama (/api/chat, même route en local et sur Ollama Cloud)."""
         requete = {
             "model": self.modele, "messages": [{"role": "user", "content": prompt}], "stream": False,
             "options": {"temperature": self.TEMPERATURE, "num_predict": self.LONGUEUR_MAX},
@@ -144,9 +161,24 @@ class ServiceLLM:
         reponse.raise_for_status()
         return reponse.json().get("message", {}).get("content", "")
 
+    def _appeler_openai(self, prompt):
+        """Format OpenAI (/chat/completions), celui de Groq et de la plupart des hébergeurs de modèles open source."""
+        requete = {
+            "model": self.modele, "messages": [{"role": "user", "content": prompt}], "stream": False,
+            "temperature": self.TEMPERATURE,
+            "max_completion_tokens": 2 * self.LONGUEUR_MAX,  # le raisonnement compte dans cette limite
+            "response_format": {"type": "json_object"},  # réponse contrainte à un JSON valide
+            "reasoning_effort": "low",  # modèles à raisonnement (gpt-oss, Qwen3) : réflexion courte, réponse rapide
+        }
+        reponse = requests.post(f"{self.url}/chat/completions", json=requete, headers=self._en_tetes(),
+                                timeout=self.delai_max)
+        reponse.raise_for_status()
+        choix = reponse.json().get("choices") or [{}]
+        return choix[0].get("message", {}).get("content") or ""
+
     def _interpreter(self, texte):
         """Transforme la réponse JSON du modèle en PlanBienEtre ; ValueError si elle est inexploitable."""
-        # Sans « format: json » (Ollama Cloud), le modèle entoure parfois l'objet de texte ou de ``` : on garde
+        # Sans contrainte de format (Ollama Cloud), le modèle entoure parfois l'objet de texte ou de ``` : on garde
         # ce qui va de la première accolade ouvrante à la dernière accolade fermante.
         debut, fin = texte.find("{"), texte.rfind("}")
         if 0 <= debut < fin:

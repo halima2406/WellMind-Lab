@@ -164,7 +164,8 @@ def test_les_membres_ajoutes_portent_le_stereotype_ajout():
     attendus = {("Utilisateur", "demande_reactivation"), ("Utilisateur", "demander_reactivation"),
                 ("Administrateur", "reactiver_compte"), ("Evaluation", "commentaire"), ("Evaluation", "lecture_score"),
                 ("PlanBienEtre", "cocher_jour"), ("PlanBienEtre", "jours_realises"),
-                ("ServiceLLM", "cle"), ("ServiceLLM", "_en_tetes")}  # mise en ligne : Ollama Cloud
+                ("ServiceLLM", "cle"), ("ServiceLLM", "_en_tetes"),  # mise en ligne : clé d'un hébergeur
+                ("ServiceLLM", "api"), ("ServiceLLM", "_appeler_ollama"), ("ServiceLLM", "_appeler_openai")}
     marques = set()
     for nom, c in CLASSES_UML.items():
         for membre in c.get("attributes", []) + c.get("operations", []):

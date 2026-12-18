@@ -42,7 +42,7 @@
     })();
   </script>
   <p class="origine{% if not evaluation.plan.genere_par_llm %} secours{% endif %}">
-    {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage local ({{ config.OLLAMA_MODELE }}).{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
+    {% if evaluation.plan.genere_par_llm %}✦ Généré par le modèle de langage open source {{ config.OLLAMA_MODELE }}{% if config.OLLAMA_CLE %}, hébergé en ligne{% else %}, exécuté en local{% endif %}.{% else %}Le modèle de langage n'était pas disponible : plan de secours de l'application.{% endif %}
     · Outil éducatif de bien-être : ni un diagnostic ni un traitement.
   </p>
 </section>

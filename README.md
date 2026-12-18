@@ -83,8 +83,8 @@ ollama pull qwen3:4b
 Si Ollama n'est pas disponible, l'application fournit une réponse de secours.
 
 Variables d'environnement du modèle : `OLLAMA_URL` (défaut `http://localhost:11434`), `OLLAMA_MODELE`
-(défaut `qwen3:4b`), `OLLAMA_DELAI_MAX` (défaut 120 s) et `OLLAMA_CLE` (clé API, uniquement pour
-Ollama Cloud, voir « Mise en ligne »).
+(défaut `qwen3:4b`), `OLLAMA_DELAI_MAX` (défaut 120 s) et, uniquement pour un modèle hébergé en ligne
+(voir « Mise en ligne »), `OLLAMA_CLE` (clé API) et `LLM_API` (`ollama` par défaut, ou `openai`).
 
 ## Lancement
 
@@ -129,7 +129,7 @@ distinguent la mise en ligne du lancement local :
 | Besoin | En local | En ligne |
 |---|---|---|
 | Base de données | SQLite `instance/wellmind.db` | PostgreSQL (Neon, gratuit) : `WELLMIND_DATABASE_URI=postgresql://…?sslmode=require`. Sans cette variable, Render utilise une base SQLite **effacée à chaque déploiement**. |
-| Modèle de langage | Ollama et `qwen3:4b` sur la machine | Ollama Cloud, même API : `OLLAMA_URL=https://ollama.com`, `OLLAMA_CLE` (clé créée sur https://ollama.com/settings/keys), `OLLAMA_MODELE` parmi les modèles hébergés (`curl https://ollama.com/api/tags`), par exemple `gemma4:31b`. Les modèles hébergés n'acceptent pas `format: json` : le service extrait le JSON de la réponse. |
+| Modèle de langage | Ollama et `qwen3:4b` sur la machine | Un modèle **open source hébergé** chez Groq (offre gratuite, format d'API OpenAI) : `LLM_API=openai`, `OLLAMA_URL=https://api.groq.com/openai/v1`, `OLLAMA_MODELE=openai/gpt-oss-20b`, `OLLAMA_CLE` (clé créée sur https://console.groq.com/keys). `ServiceLLM` parle les deux formats (`_appeler_ollama()`, `_appeler_openai()`) ; Ollama Cloud reste possible avec `LLM_API=ollama`, `OLLAMA_URL=https://ollama.com` et une clé d'ollama.com (payant à l'usage). |
 | Premier administrateur | `flask creer-admin` | créé au démarrage s'il n'existe pas : `WELLMIND_ADMIN_EMAIL`, `WELLMIND_ADMIN_MOT_DE_PASSE`, `WELLMIND_ADMIN_NOM`, `WELLMIND_ADMIN_PRENOM` |
 
 `WELLMIND_HTTPS=1` marque le cookie de session `Secure` (le site est servi en HTTPS) et
