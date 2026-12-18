@@ -75,10 +75,12 @@
             <div class="actions-ligne">
               {% if compte.actif %}
               <form method="post" action="{{ url_for('admin.desactiver', id=compte.id, **contexte) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="bouton bouton-secondaire bouton-petit" type="submit">Désactiver</button>
               </form>
               {% else %}
               <form method="post" action="{{ url_for('admin.reactiver', id=compte.id, **contexte) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="bouton bouton-petit" type="submit">Réactiver</button>
               </form>
               {% endif %}
@@ -86,6 +88,7 @@
               <form method="post" action="{{ url_for('admin.supprimer', id=compte.id, **contexte) }}" class="form-suppression"
                     data-nom="{{ compte.prenom }} {{ compte.nom }}" data-email="{{ compte.email }}"
                     data-evaluations="{{ compte.evaluations|length }}" data-plans="{{ nb_plans }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="bouton bouton-danger bouton-petit" type="submit">Supprimer</button>
               </form>
             </div>

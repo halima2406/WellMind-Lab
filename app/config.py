@@ -28,5 +28,6 @@ class TestConfig(Config):
     TESTING = True
     SECRET_KEY = "cle-de-test"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+    CSRF_ACTIVE = False  # désactivé dans les tests (un test dédié le vérifie avec True)
     OLLAMA_URL = "http://localhost:1"  # port fermé : le service de secours prend le relais
     OLLAMA_DELAI_MAX = 1
