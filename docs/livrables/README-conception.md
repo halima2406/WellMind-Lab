@@ -14,7 +14,7 @@ sur la branche [`rapport`](https://github.com/halima2406/WellMind-Lab/tree/rappo
 | `images/cas-utilisation-administrateur.png` | cas d'utilisation de l'administrateur |
 | `images/diagramme-de-classes.png` | diagramme de classes : attributs, méthodes, relations |
 
-Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que l'équipe a ajouté au-delà du sujet.
+Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que l'équipe a ajouté au-delà du sujet. Le stéréotype **«prévu»** marque ce qui est conçu mais pas encore codé : la vérification de l'adresse e-mail par code OTP à l'inscription (cas d'utilisation, acteur « Serveur e-mail », classes `CodeOTP` et `ServiceEmail`, `Compte.email_verifie`, `Utilisateur.confirmer_email`). Le test de conformité les exclut de la comparaison avec le code tant qu'ils ne sont pas codés.
 
 ## 1. Acteurs
 
@@ -23,6 +23,7 @@ Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que l'équipe a
 | **Utilisateur** | crée un compte, se connecte, répond au questionnaire WHO-5, consulte ses résultats et son historique |
 | **Administrateur** | gère les comptes : liste, filtre, recherche, désactivation, réactivation, suppression. Il n'est pas un utilisateur : les deux acteurs partagent seulement un compte de connexion |
 | **LLM** | modèle de langage open source (Qwen3-4B exécuté localement avec Ollama) qui explique le score et génère le plan de bien-être sur sept jours. Acteur secondaire : il ne déclenche rien, l'application le sollicite |
+| **Serveur e-mail** «prévu» | service d'envoi d'e-mails (SMTP) qui transmet le code OTP à l'inscription. Acteur secondaire, à droite du système, sollicité par l'application |
 
 ![Diagramme de contexte](images/contexte.png)
 
@@ -42,6 +43,7 @@ Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que l'équipe a
 | Consulter l'historique de ses évaluations | historique | «include» Se connecter |
 | Générer l'explication et le plan 7 jours | LLM | relié à l'acteur LLM |
 | Fournir la réponse de secours | réponse de secours si le LLM est indisponible | «extend» Générer l'explication et le plan |
+| Vérifier son adresse e-mail par code OTP «prévu» | Serveur e-mail | «include» Créer un compte : code à six chiffres envoyé par e-mail, compte utilisable une fois le code confirmé |
 | Demander la réactivation de son compte «ajout» | — | depuis la page de connexion, compte désactivé |
 | Suivre son plan sur 7 jours «ajout» | — | «extend» Consulter ses résultats |
 | Télécharger le rappel calendrier «ajout» | — | «extend» Consulter l'historique |
@@ -82,6 +84,8 @@ Neuf classes, chacune réalisée par une classe Python du même nom dans `app/mo
 | `Reponse` | la valeur (0 à 5) donnée à une question dans une évaluation |
 | `PlanBienEtre` | explication du score et plan sur sept jours, généré par le LLM ou par la réponse de secours ; suivi des journées réalisées |
 | `ServiceLLM` | dialogue avec Ollama : prompt, appel, interprétation, filtre des recommandations médicales, réponse de secours |
+| `CodeOTP` «prévu» | code à usage unique de l'inscription : hachage, expiration, nombre d'essais ; `generer(compte)`, `verifier(code)`, `est_expire()` |
+| `ServiceEmail` «prévu» | envoi du code par SMTP (`envoyer_code`, `est_configure`, `depuis_config`) ; sans serveur configuré, le code est écrit dans le journal |
 
 | Relation | Lecture |
 |---|---|
@@ -93,6 +97,8 @@ Neuf classes, chacune réalisée par une classe Python du même nom dans `app/mo
 | `Reponse` — `Question` (0..\* — 1) | chaque réponse se rapporte à une question ; les cinq questions sont partagées par toutes les évaluations |
 | `Evaluation` ⇢ `ServiceLLM` («use») | l'évaluation reçoit le service en paramètre pour produire son plan |
 | `ServiceLLM` ⇢ `PlanBienEtre` («create») | le service fabrique les plans |
+| `Utilisateur` ⇢ `ServiceEmail` («use», «prévu») | l'inscription envoie le code par le service |
+| `Compte` 1 — 0..1 `CodeOTP` («prévu») | rôle `code_otp` : le code en attente de confirmation |
 
 ## 4. Conformité entre la conception et le code
 
