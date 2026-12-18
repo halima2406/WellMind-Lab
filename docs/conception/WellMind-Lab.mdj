@@ -17937,6 +17937,18 @@
             },
             {
               "_type": "UMLAttribute",
+              "_id": "xF3ham0NGDqU/HyzDBKU",
+              "_parent": {
+                "$ref": "AAAAAAJZS2sOzDdo7BI="
+              },
+              "name": "api",
+              "visibility": "private",
+              "type": "str",
+              "defaultValue": "\"ollama\"",
+              "stereotype": "ajout"
+            },
+            {
+              "_type": "UMLAttribute",
               "_id": "sJEmWEXgW2f2IHpdRM/l",
               "_parent": {
                 "$ref": "AAAAAAJZS2sOzDdo7BI="
@@ -18204,6 +18216,66 @@
                   "direction": "return"
                 }
               ]
+            },
+            {
+              "_type": "UMLOperation",
+              "_id": "5r/K/4H1SBUOfFz7f8yA",
+              "_parent": {
+                "$ref": "AAAAAAJZS2sOzDdo7BI="
+              },
+              "name": "_appeler_ollama",
+              "visibility": "private",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "UQ8sm1aJzdq4oZYBliUD",
+                  "_parent": {
+                    "$ref": "5r/K/4H1SBUOfFz7f8yA"
+                  },
+                  "name": "prompt",
+                  "type": "str"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "SrVkCg6PffcKvg+s3qN8",
+                  "_parent": {
+                    "$ref": "5r/K/4H1SBUOfFz7f8yA"
+                  },
+                  "type": "str",
+                  "direction": "return"
+                }
+              ],
+              "stereotype": "ajout"
+            },
+            {
+              "_type": "UMLOperation",
+              "_id": "jUOiT1/58bcfIs5S3wX6",
+              "_parent": {
+                "$ref": "AAAAAAJZS2sOzDdo7BI="
+              },
+              "name": "_appeler_openai",
+              "visibility": "private",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "mGwZqE3NYk8oZySMGtQW",
+                  "_parent": {
+                    "$ref": "jUOiT1/58bcfIs5S3wX6"
+                  },
+                  "name": "prompt",
+                  "type": "str"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "AG+JLBCQ4YUE02dNk7ZT",
+                  "_parent": {
+                    "$ref": "jUOiT1/58bcfIs5S3wX6"
+                  },
+                  "type": "str",
+                  "direction": "return"
+                }
+              ],
+              "stereotype": "ajout"
             },
             {
               "_type": "UMLOperation",
