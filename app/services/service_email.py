@@ -43,9 +43,13 @@ class ServiceEmail:
             f"Bonjour,\n\nVotre code de vérification WellMind-Lab est : {code}\n\n"
             "Il est valable dix minutes. Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n"
         )
-        with smtplib.SMTP(self.hote, self.port, timeout=10) as smtp:
-            smtp.starttls()
-            if self.cle:
-                smtp.login(self.expediteur, self.cle)
-            smtp.send_message(message)
-        return True
+        try:
+            with smtplib.SMTP(self.hote, self.port, timeout=10) as smtp:
+                smtp.starttls()
+                if self.cle:
+                    smtp.login(self.expediteur, self.cle)
+                smtp.send_message(message)
+            return True
+        except Exception as e:
+            current_app.logger.error("Échec d'envoi du code à %s : %s", email, e)
+            return False
