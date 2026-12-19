@@ -47,8 +47,12 @@ class ServiceEmail:
             "Il est valable dix minutes. Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n"
         )
         try:
-            with smtplib.SMTP(self.hote, self.port, timeout=10) as smtp:
+            if self.port == 465:
+                smtp = smtplib.SMTP_SSL(self.hote, self.port, timeout=10)
+            else:
+                smtp = smtplib.SMTP(self.hote, self.port, timeout=10)
                 smtp.starttls()
+            with smtp:
                 if self.cle:
                     smtp.login(self.utilisateur, self.cle)
                 smtp.send_message(message)
