@@ -14,17 +14,20 @@ class ServiceEmail:
 
     SUJET = "WellMind-Lab : votre code de vérification"
 
-    def __init__(self, hote=None, port=587, expediteur=None, cle=None):
+    def __init__(self, hote=None, port=587, expediteur=None, cle=None, utilisateur=None):
         self.hote = hote
         self.port = port
         self.expediteur = expediteur
         self.cle = cle
+        self.utilisateur = utilisateur or expediteur
 
     @classmethod
     def depuis_config(cls, config):
-        """Construit le service à partir de la configuration Flask (MAIL_HOTE, MAIL_PORT, MAIL_EXPEDITEUR, MAIL_CLE)."""
+        """Construit le service à partir de la configuration Flask (MAIL_HOTE, MAIL_PORT, MAIL_EXPEDITEUR, MAIL_CLE,
+        MAIL_UTILISATEUR). MAIL_UTILISATEUR est le login SMTP (si différent de l'expéditeur, ex. Brevo)."""
         return cls(hote=config.get("MAIL_HOTE"), port=config.get("MAIL_PORT", 587),
-                   expediteur=config.get("MAIL_EXPEDITEUR"), cle=config.get("MAIL_CLE"))
+                   expediteur=config.get("MAIL_EXPEDITEUR"), cle=config.get("MAIL_CLE"),
+                   utilisateur=config.get("MAIL_UTILISATEUR"))
 
     def est_configure(self):
         """Vrai si un serveur et une adresse expéditrice sont renseignés."""
@@ -47,7 +50,7 @@ class ServiceEmail:
             with smtplib.SMTP(self.hote, self.port, timeout=10) as smtp:
                 smtp.starttls()
                 if self.cle:
-                    smtp.login(self.expediteur, self.cle)
+                    smtp.login(self.utilisateur, self.cle)
                 smtp.send_message(message)
             return True
         except Exception as e:

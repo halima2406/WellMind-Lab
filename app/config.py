@@ -41,7 +41,8 @@ class Config:
     # journalisé et affiché à l'écran : l'inscription reste possible en local sans boîte mail.
     MAIL_HOTE = os.environ.get("MAIL_HOTE")
     MAIL_PORT = int(os.environ.get("MAIL_PORT", "587"))
-    MAIL_EXPEDITEUR = os.environ.get("MAIL_EXPEDITEUR")  # sert aussi d'identifiant SMTP
+    MAIL_EXPEDITEUR = os.environ.get("MAIL_EXPEDITEUR")  # adresse « De : » de l'e-mail
+    MAIL_UTILISATEUR = os.environ.get("MAIL_UTILISATEUR")  # login SMTP (si différent de l'expéditeur, ex. Brevo)
     MAIL_CLE = os.environ.get("MAIL_CLE")  # mot de passe ou clé SMTP
     OLLAMA_DELAI_MAX = int(os.environ.get("OLLAMA_DELAI_MAX", "120"))  # secondes
 
