@@ -20,7 +20,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     from app import models  # noqa: F401  (enregistre les tables auprès de SQLAlchemy)
-    from app.commandes import completer_schema, creer_admin_depuis_config, enregistrer_commandes
+    from app.commandes import completer_schema, creer_admin_depuis_config, creer_demo_depuis_config, enregistrer_commandes
     from app.routes import enregistrer_blueprints
 
     enregistrer_blueprints(app)
@@ -49,5 +49,6 @@ def create_app(config_class=Config):
         db.create_all()
     completer_schema(app)
     creer_admin_depuis_config(app)
+    creer_demo_depuis_config(app)
 
     return app

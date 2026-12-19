@@ -3,7 +3,7 @@ import click
 from flask import current_app
 from flask.cli import with_appcontext
 
-from app.models import Administrateur, Compte
+from app.models import Administrateur, Compte, Utilisateur
 
 
 @click.command("creer-admin")
@@ -35,6 +35,22 @@ def creer_admin_depuis_config(app):
                                             email=email, mot_de_passe=mot_de_passe)
         app.logger.info("Administrateur créé au démarrage : %s", admin.email)
         return admin
+
+
+def creer_demo_depuis_config(app):
+    """Crée un compte utilisateur de démonstration à partir de la configuration
+    (WELLMIND_DEMO_EMAIL, WELLMIND_DEMO_MOT_DE_PASSE…) si aucun compte ne porte
+    encore cette adresse. Renvoie le compte créé, ou None."""
+    email, mot_de_passe = app.config.get("DEMO_EMAIL"), app.config.get("DEMO_MOT_DE_PASSE")
+    if not email or not mot_de_passe:
+        return None
+    with app.app_context():
+        if Compte.query.filter_by(email=email.strip().lower()).first() is not None:
+            return None
+        demo = Utilisateur.creer_compte(nom=app.config["DEMO_NOM"], prenom=app.config["DEMO_PRENOM"],
+                                        email=email, mot_de_passe=mot_de_passe)
+        app.logger.info("Compte de démonstration créé au démarrage : %s", demo.email)
+        return demo
 
 
 def completer_schema(app):

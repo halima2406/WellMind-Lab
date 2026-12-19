@@ -30,6 +30,12 @@ class Config:
     ADMIN_NOM = os.environ.get("WELLMIND_ADMIN_NOM", "Administrateur")
     ADMIN_PRENOM = os.environ.get("WELLMIND_ADMIN_PRENOM", "WellMind")
 
+    # Compte utilisateur de démonstration, créé au démarrage s'il n'existe pas encore.
+    DEMO_EMAIL = os.environ.get("WELLMIND_DEMO_EMAIL")
+    DEMO_MOT_DE_PASSE = os.environ.get("WELLMIND_DEMO_MOT_DE_PASSE")
+    DEMO_NOM = os.environ.get("WELLMIND_DEMO_NOM", "Utilisateur")
+    DEMO_PRENOM = os.environ.get("WELLMIND_DEMO_PRENOM", "Demo")
+
     # Modèle de langage : Ollama en local (par défaut) ou, en ligne, un hébergeur de modèles open source
     # (Groq au format OpenAI : LLM_API=openai, OLLAMA_URL=https://api.groq.com/openai/v1 ; ou Ollama Cloud) avec une clé.
     OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
