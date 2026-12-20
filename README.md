@@ -37,11 +37,14 @@ sans installation (Render, PostgreSQL, modèle open source hébergé par Groq, e
 L'hébergement est gratuit : après quinze minutes sans visite, l'instance se met en veille et la
 **première page met environ une minute** à s'afficher. Les suivantes sont immédiates.
 
-Comptes fournis (données fictives) :
+Comptes fournis (données fictives ; les trois utilisateurs ont déjà un historique, le correcteur
+peut aussi y répondre à nouveau) :
 
 | Rôle | Adresse e-mail | Mot de passe | Ce qu'il permet de voir |
 |---|---|---|---|
-| Utilisateur de démonstration (Marie Dupont) | `demo@wellmind-lab.fr` | `WellMind2026!` | questionnaire, résultats, plan sur sept jours, historique avec plusieurs évaluations et courbe |
+| Utilisateur de démonstration (Marie Dupont) | `demo@wellmind-lab.fr` | `WellMind2026!` | questionnaire, résultats, plan sur sept jours, historique de quatre évaluations avec courbe |
+| Utilisateur (Lucas Martin) | `lucas-martin-demo@euploading.com` | `WellMind2026!` | trois évaluations en progression, notes personnelles, plans partiellement suivis |
+| Utilisateur (Sophie Bernard) | `sophie-bernard-demo@euploading.com` | `WellMind2026!` | quatre évaluations, un plan entièrement réalisé, bilan du plan précédent |
 | Administrateur | `admin@wellmind-lab.fr` | `WellMind2026!` | gestion des comptes : lister, filtrer, rechercher, désactiver, réactiver, supprimer |
 
 Il est aussi possible de **créer son propre compte** : l'inscription est libre, un code à six chiffres
