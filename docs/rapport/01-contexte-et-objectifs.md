@@ -26,7 +26,7 @@ méthode, le test et la page qui la réalisent.
 | Données | base de données relationnelle : utilisateurs, réponses, scores |
 | Sécurité | mots de passe hachés, sessions, validation des saisies, protection des données de chaque utilisateur |
 | Questionnaire | WHO-5 officiel, score = 4 × somme des réponses, lecture de l'OMS |
-| Modèle de langage | LLM open source exécuté localement (Qwen3-4B via Ollama) qui explique le score et propose un plan de bien-être sur sept jours |
+| Modèle de langage | LLM open source qui explique le score et propose un plan de bien-être sur sept jours : Qwen3-4B via Ollama en local ; gpt-oss-20b hébergé par Groq pour la version en ligne (partie 4.8) |
 | Secours | réponse de secours si le modèle est indisponible |
 | Limite médicale | aucune recommandation médicale : ni diagnostic, ni traitement, ni médicament |
 | Qualité | tests Pytest |
@@ -56,8 +56,8 @@ est faible, l'application oriente vers des lignes d'écoute réelles et vers un 
 - **Partie 2** : acteurs et cas d'utilisation.
 - **Partie 3** : diagramme de classes et base de données.
 - **Partie 4** : réalisation : choix techniques, structure Flask, installation pas à pas de
-  l'environnement et du modèle de langage, lancement, l'application page par page, organisation du dépôt.
-- **Partie 5** : sécurité.
+  l'environnement et du modèle de langage, lancement, l'application page par page, organisation du dépôt, mise en ligne.
+- **Partie 5** : sécurité, dont la vérification de l'adresse e-mail par code OTP à l'inscription (ajout) et la protection CSRF.
 - **Partie 6** : modèle de langage et limites médicales.
 - **Partie 7** : tests, bilan et perspectives.
 - **Annexe A** : choix de conception et ajouts au-delà du sujet, avec leurs sources.

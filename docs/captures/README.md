@@ -1,6 +1,6 @@
 # Captures d'écran
 
-Captures des pages de l'application, réalisées les 17 et 18 décembre 2026 avec des comptes fictifs
+Captures des pages de l'application, réalisées les 17, 18 et 20 décembre 2026 avec des comptes fictifs
 (Marie Dupont, utilisatrice ; Halima Camara, administratrice) et un plan réellement généré par le
 modèle `qwen3:4b` via Ollama. Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
 Elles sont reproductibles : script Playwright sur une base de démonstration, fenêtre de 1280 pixels,
@@ -22,11 +22,12 @@ densité 2.
 | `12-ressources.png` | page publique des lignes d'écoute | ajout de l'équipe |
 | `13-connexion-compte-desactive.png` | connexion d'un compte désactivé : message explicite et demande de réactivation envoyée | ajout de l'équipe |
 | `14-integration-continue.png` | GitHub Actions : les exécutions de la suite de tests, toutes vertes | tests |
+| `15-verification-email.png` | vérification de l'adresse e-mail après l'inscription : saisie du code à six chiffres, essais restants, renvoi ; encadré du mode local sans serveur e-mail | ajout de l'équipe (sécurité) |
 
 ## Captures du code (`code/`)
 
 Chaque image montre un extrait **réel** d'un fichier du projet, avec son chemin et ses numéros de
-ligne (rendu façon éditeur à partir du fichier lui-même, les 17 et 18 décembre 2026). Elles illustrent les
+ligne (rendu façon éditeur à partir du fichier lui-même, les 17, 18 et 20 décembre 2026). Elles illustrent les
 parties 3 à 7 du rapport. Le nom de l'image dit la classe ou la méthode montrée
 (`compte-classe.png`, `service-generer-plan.png`…).
 
@@ -43,7 +44,7 @@ leurs sorties réelles (texte relevé dans la fenêtre du Terminal puis rendu à
 | `04-ollama-generation.png` | un appel de génération à la main et la réponse du modèle |
 | `05-creer-admin.png` | aide et exécution de `flask creer-admin` |
 | `06-lancement.png` | `python run.py` |
-| `07-pytest.png` | `python -m pytest -q`, 170 tests réussis |
+| `07-pytest.png` | `python -m pytest -q`, 208 tests réussis |
 | `08-base-de-donnees.png` | tables SQLite et schéma de la table `compte` |
 | `09-git.png` | branches du dépôt et derniers commits |
 | `10-ollama-api-tags.png` | réponse de l'API `/api/tags` |

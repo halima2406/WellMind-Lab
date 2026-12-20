@@ -79,8 +79,9 @@ au fil du développement, au moment de chaque décision.
 ## 8. Choix techniques à rappeler
 
 - Flask (léger, chaque classe UML devient une classe Python visible) plutôt que Django.
-- SQLite : base relationnelle livrée avec Python, un fichier `instance/wellmind.db`, quatre tables = quatre
-  classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy.
+- SQLite : base relationnelle livrée avec Python, un fichier `instance/wellmind.db`, cinq tables = cinq
+  classes avec identifiant ; changement de base possible par une variable d'environnement grâce à SQLAlchemy
+  (PostgreSQL en ligne).
 - Diagramme de classes identique au code : vérifié par un test Pytest (`tests/test_conformite_uml.py`).
 
 ## 9. Séparation des rôles : l'administrateur ne porte aucune donnée de bien-être
@@ -135,3 +136,27 @@ au fil du développement, au moment de chaque décision.
   personnelle, ressources d'écoute, démonstration, recherche d'un compte).
 - **Pourquoi** : le sujet autorisait des ajouts personnels ; la convention permet de distinguer d'un coup
   d'œil la modélisation du cahier des charges et la valeur ajoutée du binôme.
+
+## 13. Vérification de l'adresse e-mail par code OTP, à l'inscription seulement
+
+- **Règle** : à l'inscription, un code à six chiffres est envoyé à l'adresse saisie ; le compte existe mais
+  aucune session ne s'ouvre avant la confirmation (`is_active` faux). Dix minutes, trois essais, renvoi possible.
+  La connexion n'est pas concernée : pas de second facteur à chaque connexion.
+- **Pourquoi** : le sujet demande de « sécuriser l'authentification » et de protéger les données de chacun ;
+  une adresse vérifiée garantit que la personne qui s'inscrit contrôle bien l'adresse du compte, et rend
+  possible une future notification des demandes de réactivation.
+- **Sans serveur e-mail** : le code est journalisé et affiché à l'écran, pour que l'application reste utilisable
+  en local sans configuration ; en ligne, un serveur SMTP gratuit suffit.
+- **Modélisation** : classes `CodeOTP` et `ServiceEmail`, attribut `Compte.email_verifie`, méthodes
+  `Utilisateur.demander_code_otp(service)` et `confirmer_email(code)`, cas d'utilisation inclus dans « Créer un
+  compte », acteur secondaire « Serveur e-mail » ; tout en «ajout».
+
+## 14. Mise en ligne
+
+- **Règle** : la même application tourne en local (SQLite, Qwen3-4B via Ollama) et en ligne (Render, PostgreSQL,
+  modèle open source gpt-oss-20b hébergé par Groq) sans changer de code : seules des variables d'environnement
+  diffèrent (partie 4.8).
+- **Pourquoi** : épargner l'installation d'Ollama et d'un modèle de quatre gigaoctets à qui évalue le projet. Le
+  sujet impose un modèle *open source*, pas un lieu d'exécution ; Qwen3-4B et Ollama n'y sont qu'un exemple.
+- **Modélisation** : `ServiceLLM` reçoit `cle` et `api`, `appeler_modele()` délègue à `_appeler_ollama()` ou
+  `_appeler_openai()` ; le reste du service (prompt, filtres, secours) est inchangé.

@@ -28,8 +28,8 @@ app/
   __init__.py        create_app() : crée l'application, la base, enregistre les pages
   config.py          Config (développement) et TestConfig (tests : base en mémoire, LLM coupé)
   extensions.py      db (SQLAlchemy) et login_manager (Flask-Login)
-  models/            Compte, Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre
-  services/          ServiceLLM
+  models/            Compte, Utilisateur, Administrateur, Questionnaire, Question, Evaluation, Reponse, PlanBienEtre, CodeOTP
+  services/          ServiceLLM (modèle de langage), ServiceEmail (code de vérification)
   routes/            un blueprint par partie : principal, authentification, questionnaire, administration
   templates/         pages HTML (héritent toutes de base.html)
   static/style.css   feuille de style
@@ -55,7 +55,7 @@ du modèle, puis affiche un gabarit. La logique n'est jamais dans la route :
 ## 4.3 Installation de l'environnement Python, étape par étape
 
 Toutes les captures de cette partie et de la suivante ont été prises dans le Terminal de la
-machine de développement (macOS, 17 décembre 2026) : ce sont les commandes réellement exécutées
+machine de développement (macOS, 17 et 20 décembre 2026) : ce sont les commandes réellement exécutées
 et leurs sorties réelles. Les mêmes commandes fonctionnent sous Linux ; sous Windows,
 l'activation de l'environnement s'écrit `.venv\Scripts\activate`.
 
@@ -143,18 +143,19 @@ Les paramètres sont modifiables sans toucher au code, par variables d'environne
 ![La commande dans le code : elle appelle Administrateur.creer_compte() (app/commandes.py)](../captures/code/commandes.png)
 
 2. **Lancer le serveur de développement** avec `python run.py`. La base `wellmind.db` et ses
-   quatre tables sont créées au premier lancement par `db.create_all()`.
+   cinq tables sont créées au premier lancement par `db.create_all()` ; `completer_schema()` complète
+   une base plus ancienne (partie 3.2).
 
 ![Étape 2 : démarrage du serveur sur http://127.0.0.1:5000](../captures/terminal/06-lancement.png)
 
-![La base SQLite créée : les quatre tables, et le schéma de la table compte](../captures/terminal/08-base-de-donnees.png)
+![La base SQLite créée : les cinq tables, et le schéma de la table compte avec email_verifie](../captures/terminal/08-base-de-donnees.png)
 
 3. **Ouvrir http://127.0.0.1:5000** dans un navigateur. Le parcours complet est illustré dans la
    section suivante.
 
 ## 4.6 L'application, page par page
 
-Les captures ont été réalisées les 17 et 18 décembre 2026 avec des comptes fictifs (Marie Dupont,
+Les captures ont été réalisées les 17, 18 et 20 décembre 2026 avec des comptes fictifs (Marie Dupont,
 utilisatrice ; Halima Camara, administratrice) et un plan réellement produit par `qwen3:4b`.
 Elles suivent l'ordre d'un parcours réel.
 
@@ -169,6 +170,14 @@ bouton « œil » permet de vérifier le mot de passe saisi. Les règles sont v�
 (partie 5.3) et le mot de passe est haché avant d'être enregistré (partie 5.1).
 
 ![02. Inscription](../captures/02-inscription.png)
+
+**02 bis. Vérification de l'adresse e-mail («ajout»).** Dès le compte créé, un code à six chiffres est
+envoyé à l'adresse saisie et la page demande de le confirmer : dix minutes de validité, trois essais,
+bouton « Renvoyer un code ». Tant que le code n'est pas confirmé, `is_active` est faux et aucune session
+ne peut s'ouvrir. Sans serveur e-mail configuré, comme sur cette installation locale, l'encadré affiche le
+code à la place de l'envoi (partie 5.2).
+
+![02 bis. Vérification de l'adresse e-mail](../captures/15-verification-email.png)
 
 **03. Connexion.** Adresse e-mail et mot de passe ; le message d'erreur est identique que
 l'adresse existe ou non. Une session Flask-Login est ouverte pour trente minutes (partie 5.2).
@@ -302,6 +311,11 @@ local ont demandé du travail :
    `WELLMIND_ADMIN_EMAIL`, `WELLMIND_ADMIN_MOT_DE_PASSE`, `WELLMIND_ADMIN_NOM` et
    `WELLMIND_ADMIN_PRENOM` s'il n'existe pas encore (`creer_admin_depuis_config()`). Le cookie de
    session est marqué `Secure` par `WELLMIND_HTTPS=1`.
+
+4. **Le serveur e-mail.** Le code de vérification de l'inscription part par SMTP : `MAIL_HOTE`,
+   `MAIL_PORT` (587, STARTTLS), `MAIL_EXPEDITEUR` (aussi identifiant SMTP) et `MAIL_CLE`, par exemple
+   le relais gratuit de Brevo (300 e-mails par jour). Sans ces variables, `ServiceEmail.est_configure()`
+   est faux et le code est affiché à l'écran : l'application reste utilisable telle quelle.
 
 ![Les attributs du service, la configuration et l'en-tête d'authentification (app/services/service_llm.py, lignes 49 à 65)](../captures/code/service-en-tetes.png)
 

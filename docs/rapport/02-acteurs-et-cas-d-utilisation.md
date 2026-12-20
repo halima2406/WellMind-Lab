@@ -12,22 +12,26 @@ cas d'utilisation, un par acteur principal.
 |---|---|---|
 | **Utilisateur** | Personne qui crée un compte, répond au questionnaire WHO-5, consulte son score, son plan et son historique. | principal |
 | **Administrateur** | Personne chargée de la gestion des comptes : il consulte la liste des comptes, les filtre, désactive, réactive ou supprime un compte. Il n'est **pas** un utilisateur : les deux acteurs partagent seulement un compte de connexion (classe `Compte`, partie 3). | principal |
-| **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
+| **LLM** | Modèle de langage open source (Qwen3-4B exécuté localement par Ollama ; gpt-oss-20b hébergé par Groq en ligne). Il ne déclenche rien de lui-même : le système le sollicite pour expliquer un score et produire le plan sur sept jours. | secondaire |
+| **Serveur e-mail** «ajout» | Serveur SMTP que le système sollicite pour envoyer le code de vérification à l'inscription. Sans serveur configuré (installation locale), le code est affiché à l'écran. | secondaire |
 
 Le LLM est un acteur **secondaire** : il est dessiné à droite du système et relié uniquement au
 cas d'utilisation « Générer l'explication et le plan 7 jours ». Ce choix traduit le sujet, qui
 présente le modèle de langage comme un composant externe au service de l'application, et non
-comme un utilisateur.
+comme un utilisateur. Le serveur e-mail («ajout») est un second acteur secondaire, du même type : relié au
+seul cas « Vérifier son adresse e-mail par code OTP ».
 
 ## 2.2 Le diagramme de contexte
 
 ![Diagramme de contexte](../conception/images/contexte.png)
 
-Le diagramme de contexte situe le système WellMind-Lab, représenté par un seul cadre, entre
-ses trois acteurs, sans entrer dans les cas d'utilisation : c'est le rôle des deux diagrammes
-suivants. L'Utilisateur et l'Administrateur, à gauche, dépendent du système (flèches
-pointillées vers le cadre) : ils l'utilisent. Le système, lui, dépend du LLM, à droite : il le
-sollicite pour l'explication du score et le plan sur sept jours. Ce diagramme répond à la
+Le diagramme de contexte situe le système WellMind-Lab, représenté par une boîte noire (son
+intérieur n'est pas décrit ici), entre ses quatre acteurs, sans entrer dans les cas d'utilisation :
+c'est le rôle des deux diagrammes suivants. L'Utilisateur et l'Administrateur, à gauche, dépendent
+du système (flèches pointillées vers la boîte) : ils l'utilisent. Le système, lui, dépend de deux
+services externes, à droite : le LLM, qu'il sollicite pour l'explication du score et le plan sur
+sept jours, et le serveur e-mail («ajout»), qu'il sollicite pour envoyer le code de vérification
+à l'inscription. Ce diagramme répond à la
 première exigence du sujet (représenter les acteurs et le système) et fixe le périmètre : tout
 ce qui n'y figure pas n'est pas développé.
 
@@ -37,7 +41,8 @@ ce qui n'y figure pas n'est pas développé.
 
 | Cas d'utilisation | Exigence du sujet | Relation |
 |---|---|---|
-| Créer un compte | inscription | — |
+| Créer un compte | inscription | `<<include>>` Vérifier son adresse e-mail par code OTP |
+| Vérifier son adresse e-mail par code OTP «ajout» | — (ajout de l'équipe) | inclus par Créer un compte ; relié à l'acteur Serveur e-mail : code à six chiffres envoyé à l'adresse saisie, compte utilisable après confirmation |
 | Se connecter | connexion, sessions | inclus par tous les cas protégés |
 | Se déconnecter | sessions | — |
 | Répondre au questionnaire WHO-5 | questionnaire officiel, score = 4 × somme | `<<include>>` Se connecter, `<<include>>` Générer l'explication et le plan 7 jours |
@@ -64,7 +69,8 @@ Deux conventions UML structurent ce diagramme :
   connexion (seul un utilisateur authentifié peut répondre) et inclut toujours la génération du
   plan : dans l'application, le score s'affiche dès l'envoi du questionnaire et le plan est
   demandé au modèle dans la foulée, depuis la page des résultats, sans action supplémentaire de
-  la personne (partie 6.1).
+  la personne (partie 6.1). Créer un compte inclut la vérification de l'adresse («ajout») : le
+  compte est enregistré, mais aucune session ne peut s'ouvrir avant la confirmation du code (partie 5.2).
 - **`<<extend>>`** exprime un comportement optionnel qui ne se déclenche que sous condition. La
   réponse de secours n'intervient que si le LLM est indisponible, s'il répond de façon
   inexploitable ou si sa réponse franchit la limite médicale. Dans le code, cette condition est
@@ -124,6 +130,7 @@ Le tableau complet est tenu à jour dans `docs/correspondance.md` ; en voici l'e
 | Cas d'utilisation | Méthode | Page |
 |---|---|---|
 | Créer un compte | `Compte.creer_compte()` (appelée sur `Utilisateur`) | `/inscription` |
+| Vérifier son adresse e-mail par code OTP «ajout» | `Utilisateur.demander_code_otp(service)`, `confirmer_email(code)` ; `CodeOTP.generer()`, `verifier()` ; `ServiceEmail.envoyer_code()` | `/inscription/verifier`, `/inscription/renvoyer` |
 | Se connecter | `Compte.se_connecter()` | `/connexion` |
 | Répondre au questionnaire WHO-5 | `Utilisateur.repondre_questionnaire()` | `/questionnaire` |
 | Générer l'explication et le plan 7 jours | `Evaluation.generer_plan()`, `ServiceLLM.generer_plan()` | `/resultats/<id>` |

@@ -2,11 +2,11 @@
 
 ## 7.1 Les tests Pytest
 
-La suite compte **170 tests**, répartis en treize fichiers, un par classe du modèle ou par groupe
-de pages. Ils s'exécutent avec `python -m pytest -q` : moins d'une minute sur GitHub Actions,
-environ une minute et demie sur un ordinateur portable. Capture réelle du 17 décembre 2026 :
+La suite compte **208 tests**, répartis en quinze fichiers, un par classe du modèle ou par groupe
+de pages. Ils s'exécutent avec `python -m pytest -q` : environ une minute sur GitHub Actions,
+une minute et demie sur un ordinateur portable. Capture réelle du 20 décembre 2026 :
 
-![La suite complète dans le Terminal : 170 tests réussis](../captures/terminal/07-pytest.png)
+![La suite complète dans le Terminal : 208 tests réussis](../captures/terminal/07-pytest.png)
 
 | Fichier | Tests | Ce qui est vérifié |
 |---|---|---|
@@ -21,14 +21,16 @@ environ une minute et demie sur un ordinateur portable. Capture réelle du 17 d�
 | `test_administrateur.py` | 10 | lister, filtrer, rechercher, désactiver, réactiver, supprimer, refus sur son propre compte, cascade |
 | `test_pages_admin.py` | 16 | accès (redirection, 403), filtres, recherche, pagination par dix, actions qui conservent la page et le filtre, demande de réactivation affichée puis effacée, erreurs 404 |
 | `test_roles.py` | 9 | un administrateur n'a aucune méthode de bien-être (il hérite de `Compte`, pas d'`Utilisateur`), pages de bien-être fermées (403), menus et pied de page distincts |
-| `test_conformite_uml.py` | 15 | le fichier StarUML et le code décrivent les mêmes neuf classes, attributs, méthodes et paramètres ; rôles d'association, les deux héritages vers `Compte`, valeurs par défaut des paramètres, dépendances dessinées réelles, unicité des éléments du modèle, stéréotype «ajout» |
-| `test_sessions.py` | 6 | cookie `HttpOnly`/`SameSite` à durée limitée, pages connectées jamais en cache, bouton « retour » après déconnexion, session vierge à chaque connexion, retour `next` vers une page seulement et jamais vers un autre site |
+| `test_conformite_uml.py` | 18 | le fichier StarUML et le code décrivent les mêmes onze classes, attributs, méthodes et paramètres ; rôles d'association, les deux héritages vers `Compte`, valeurs par défaut des paramètres, dépendances dessinées réelles, unicité des éléments du modèle, stéréotype «ajout», aucun élément «prévu» restant |
+| `test_sessions.py` | 10 | cookie `HttpOnly`/`SameSite` à durée limitée, pages connectées jamais en cache, bouton « retour » après déconnexion, session vierge à chaque connexion, retour `next` vers une page seulement et jamais vers un autre site, jeton CSRF (refusé absent ou faux, accepté en champ ou en en-tête) |
+| `test_otp.py` | 14 | code de vérification : six chiffres, haché, essais comptés, expiration, remplacement ; adresse vérifiée par `confirmer_email()`, session refusée avant confirmation, parcours web complet, renvoi, code épuisé, connexion d'un compte non vérifié, service e-mail avec et sans serveur |
+| `test_deploiement.py` | 17 | mise en ligne : clé API en « Bearer », requête au format Ollama (local) ou OpenAI (Groq), lecture de `/models`, extraction du JSON, URI PostgreSQL adaptée, administrateur créé une seule fois au démarrage, cookie `Secure` en HTTPS |
 
 ![Exemple : les tests de la formule du score et de l'enregistrement (tests/test_evaluation.py)](../captures/code/test-evaluation.png)
 
 Trois principes ont guidé l'écriture des tests :
 
-- **Le LLM n'est jamais appelé pendant les tests.** `TestConfig` pointe Ollama vers un port fermé,
+- **Ni le LLM ni le serveur e-mail ne sont appelés pendant les tests.** `TestConfig` pointe Ollama vers un port fermé et ne configure aucun serveur SMTP (le code de vérification est lu dans le journal ou la page),
   ce qui exerce la réponse de secours ; le dialogue avec le modèle est testé avec un faux service
   (`ServiceFactice`) qui renvoie des réponses choisies : JSON correct, JSON cassé, texte en chinois,
   texte qui tutoie, texte médical.
@@ -55,15 +57,15 @@ vertes, chacune en moins d'une minute.
 | Exigence du sujet | Réalisation | Où le vérifier |
 |---|---|---|
 | Diagrammes UML avant le code | contexte, deux diagrammes de cas d'utilisation, diagramme de classes (StarUML), conformité au code testée | `docs/conception/`, parties 2 et 3, `test_conformite_uml.py` |
-| Application Flask orientée objet | neuf classes du diagramme = neuf classes Python, routes sans logique métier | `app/models/`, `app/services/` |
+| Application Flask orientée objet | onze classes du diagramme = onze classes Python, routes sans logique métier | `app/models/`, `app/services/` |
 | Pages demandées | inscription, connexion, questionnaire, résultats, historique, plus administration et ressources | captures en partie 4.6 |
-| Base relationnelle | SQLite via SQLAlchemy, quatre tables, cascades | partie 3.2 |
-| Sécurité | PBKDF2-SHA256, Flask-Login, sessions à durée limitée, pages connectées jamais en cache, validation côté serveur, données par utilisateur, 403 pour les rôles | partie 5 |
+| Base relationnelle | SQLite via SQLAlchemy (PostgreSQL en ligne), cinq tables, cascades | partie 3.2 |
+| Sécurité | PBKDF2-SHA256, Flask-Login, sessions à durée limitée, pages connectées jamais en cache, validation côté serveur, données par utilisateur, 403 pour les rôles, CSRF, adresse e-mail vérifiée par code OTP (ajout) | partie 5 |
 | WHO-5 officiel et score | cinq questions mot pour mot, score = 4 × somme, seuil OMS à 50 | partie 3, `test_evaluation.py` |
-| LLM local, plan sur sept jours | Qwen3-4B via Ollama, JSON strict, sept journées | partie 6 |
+| LLM open source, plan sur sept jours | Qwen3-4B via Ollama en local, gpt-oss-20b via Groq en ligne, JSON strict, sept journées | parties 6 et 4.8 |
 | Réponse de secours | plan générique adapté au niveau du score, annoncé comme tel | partie 6.4 |
 | Aucune recommandation médicale | prompt, filtre, deux essais puis secours, avertissement sur chaque page | partie 6.5 |
-| Tests Pytest | 170 tests, intégration continue | partie 7.1 |
+| Tests Pytest | 208 tests, intégration continue | partie 7.1 |
 | GitHub et documentation | une branche par fonctionnalité fusionnée par pull request, trois branches de livrables, correspondance UML ↔ code | partie 4.7 |
 
 Toutes les exigences du sujet sont réalisées et testées.
@@ -95,20 +97,24 @@ modélisation du sujet.
   détaillée avant une suppression (ce qui sera effacé, caractère définitif).
 - **Confort de saisie** : affichage du mot de passe à la demande (bouton « œil »), pagination de
   l'historique.
+- **Vérification de l'adresse e-mail à l'inscription** par un code à usage unique envoyé par e-mail
+  (haché, dix minutes, trois essais) ; sans serveur e-mail, le code est affiché à l'écran.
+- **Mise en ligne** : site déployé sur Render, base PostgreSQL, modèle open source hébergé par Groq,
+  administrateur et serveur e-mail configurés par variables d'environnement (partie 4.8).
 
 ## 7.5 Limites et perspectives
 
 - **Le filtre médical** est une expression régulière : une première barrière adaptée au cadre du
   TP, pas un classificateur. Un déploiement réel demanderait un second modèle de vérification.
 - **Le temps de génération** dépend de la machine : dix à quinze secondes sur un ordinateur
-  portable. La génération en arrière-plan le rend supportable, un serveur dédié le réduirait.
-- **La base SQLite** convient à un projet pédagogique. Grâce à SQLAlchemy, passer à PostgreSQL ne
-  demande qu'une variable d'environnement.
+  portable avec Qwen3-4B, une à trois secondes en ligne avec le modèle hébergé. La génération en
+  arrière-plan le rend supportable dans les deux cas.
+- **La base SQLite** convient à un projet pédagogique ; en ligne, la même application tourne sur
+  PostgreSQL par une seule variable d'environnement.
 - **Perspectives** : export et suppression de ses propres données par l'utilisateur (droit d'accès
   et d'effacement), accessibilité (navigation au clavier, lecteurs d'écran), une étude de
-  l'intervalle entre deux questionnaires avec de vrais utilisateurs, et, pour un déploiement réel,
-  une notification par e-mail des demandes de réactivation (écartée ici : elle exigerait un serveur
-  d'envoi).
+  l'intervalle entre deux questionnaires avec de vrais utilisateurs, et une notification par e-mail des
+  demandes de réactivation, désormais possible avec le serveur d'envoi du code de vérification.
 
 ## 7.6 Conclusion
 

@@ -12,7 +12,7 @@ uniquement un haché PBKDF2-SHA256 avec un sel aléatoire, produit par Werkzeug.
 vérification compare le haché stocké au mot de passe saisi, sans jamais reconstruire le mot
 de passe original.
 
-![Hachage, vérification et connexion (app/models/compte.py, lignes 58 à 74)](../captures/code/compte-mot-de-passe.png)
+![Hachage, vérification et connexion (app/models/compte.py, lignes 63 à 70)](../captures/code/compte-mot-de-passe.png)
 
 Le test `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` crée un compte et vérifie
 que la colonne `mot_de_passe_hash` ne contient pas le mot de passe en clair, qu'elle commence
@@ -30,7 +30,7 @@ La gestion des sessions repose sur Flask-Login. Après vérification du mot de p
 secrète de l'application. Les pages protégées utilisent le décorateur `@login_required` :
 toute requête sans session valide est redirigée vers `/connexion`.
 
-![La route de connexion : compte désactivé prévenu, message générique sinon (app/routes/authentification.py, lignes 51 à 77)](../captures/code/authentification-connexion.png)
+![La route de connexion : compte désactivé prévenu, message générique sinon (app/routes/authentification.py, lignes 105 à 135)](../captures/code/authentification-connexion.png)
 
 ### Règles simples sur la session
 
@@ -52,7 +52,7 @@ Flask-Login :
   fait que vers une page de ce site, jamais vers une autre adresse, et jamais vers une action
   (formulaire POST) : une action tentée après l'expiration de la session n'est pas rejouée.
 
-![Redirection vers la connexion et retour « next » encadré (app/routes/authentification.py, lignes 11 à 29)](../captures/code/authentification-connexion-requise.png)
+![Redirection vers la connexion et retour « next » encadré (app/routes/authentification.py, lignes 12 à 30)](../captures/code/authentification-connexion-requise.png)
 
 Nous avions d'abord lié la session au navigateur qui l'avait ouverte (empreinte de l'adresse et du
 navigateur vérifiée à chaque requête). Cette règle, plus lourde que nécessaire pour une application
@@ -61,11 +61,11 @@ suffit au besoin exprimé.
 
 Un compte désactivé par un administrateur ne peut plus se connecter : la condition
 `not self.actif` refuse la connexion même si le mot de passe est correct. De plus, la
-propriété `is_active` (exigée par Flask-Login) renvoie `self.actif`, ce qui invalide la
-session d'un compte désactivé après coup : Flask-Login recharge l'utilisateur à chaque
+propriété `is_active` (exigée par Flask-Login) renvoie `self.actif and self.email_verifie`, ce qui invalide la
+session d'un compte désactivé après coup, et interdit toute session à un compte dont l'adresse n'est pas vérifiée : Flask-Login recharge l'utilisateur à chaque
 requête via `charger_compte()` et refuse les sessions dont `is_active` est faux.
 
-![Déconnexion et propriété is_active lue par Flask-Login (app/models/compte.py, lignes 75 à 83)](../captures/code/compte-is-active.png)
+![Déconnexion et propriété is_active lue par Flask-Login (app/models/compte.py, lignes 81 à 89)](../captures/code/compte-is-active.png)
 
 Le message affiché dépend de ce que la personne a prouvé. Si l'adresse est inconnue ou le mot
 de passe faux, le message reste générique (« adresse e-mail ou mot de passe incorrect ») : on ne
@@ -77,6 +77,36 @@ compte concerné est mémorisé dans la session signée, jamais le mot de passe,
 `test_connexion_signale_un_compte_desactive_au_titulaire` vérifie les deux messages.
 
 ![Connexion d'un compte désactivé](../captures/13-connexion-compte-desactive.png)
+
+### Vérification de l'adresse e-mail à l'inscription par code OTP («ajout»)
+
+| Étape | Mécanisme | Code |
+|---|---|---|
+| Inscription | compte créé, `email_verifie = False`, code généré et envoyé | `Utilisateur.demander_code_otp(service)` |
+| Code | six chiffres tirés par `secrets.randbelow`, stocké **haché** (PBKDF2-SHA256 salé), expiration à dix minutes, au plus un code par compte (le nouveau remplace l'ancien) | `CodeOTP.generer(compte)` |
+| Saisie | chaque essai est compté ; au troisième essai faux ou après dix minutes, le code est refusé même s'il est bon | `CodeOTP.verifier(code)`, `est_expire()` |
+| Confirmation | `email_verifie = True`, ligne `code_otp` supprimée ; la personne se connecte ensuite normalement | `Utilisateur.confirmer_email(code)` |
+| Session | le compte en attente est mémorisé dans la session signée (`verification_pour`), jamais le code ; la page de saisie n'existe que dans cette session | `/inscription/verifier`, `/inscription/renvoyer` |
+| Connexion avant confirmation | mot de passe correct et adresse non vérifiée : nouveau code envoyé et retour à la saisie ; mot de passe faux : message générique habituel | route `/connexion` |
+| Envoi | SMTP avec STARTTLS et authentification ; sans serveur configuré, code écrit dans le journal et affiché à l'écran (installation locale, tests) | `ServiceEmail.envoyer_code()` |
+
+![Classe CodeOTP : génération, hachage, expiration, essais (app/models/code_otp.py, lignes 19 à 62)](../captures/code/code-otp-classe.png)
+
+![Routes de saisie et de renvoi du code (app/routes/authentification.py, lignes 77 à 103)](../captures/code/authentification-verifier.png)
+
+![Service d'envoi : SMTP ou journal (app/services/service_email.py, lignes 12 à 51)](../captures/code/service-email.png)
+
+Les quatorze tests de `tests/test_otp.py` couvrent le code (longueur, hachage, essais, expiration, remplacement),
+les deux méthodes de `Utilisateur`, le refus de session avant confirmation, le parcours web complet (inscription,
+mauvais code 400, bon code, connexion), le renvoi, le code épuisé, la connexion d'un compte non vérifié et le
+service e-mail (journal sans serveur, SMTP simulé avec serveur).
+
+### Protection CSRF
+
+Tous les formulaires et appels POST portent un jeton de session (`app/csrf.py`) : champ caché `csrf_token`
+ou en-tête `X-CSRF-Token`, comparé au jeton de la session signée avant toute route ; une requête sans jeton
+ou avec un jeton faux reçoit 403. Vérifié par quatre tests de `tests/test_sessions.py` (`test_post_sans_jeton_csrf_refuse`,
+`test_jeton_csrf_invalide_refuse`, jeton accepté en champ et en en-tête).
 
 Les pages d'administration ajoutent un second niveau de contrôle. Le décorateur
 `administrateur_requis` vérifie que l'utilisateur connecté est un administrateur ; sinon, il
@@ -99,6 +129,7 @@ routes. La méthode `creer_compte()` vérifie quatre règles avant d'enregistrer
 | Adresse e-mail valide | regex `^[^@\s]+@[^@\s]+\.[^@\s]+$` | « L'adresse e-mail n'est pas valide. » |
 | Mot de passe ≥ 8 caractères | `len(mot_de_passe) < 8` | « Le mot de passe doit contenir au moins 8 caractères. » |
 | Adresse e-mail unique | `query.filter_by(email=email)` | « Un compte existe déjà avec cette adresse e-mail. » |
+| Code de vérification («ajout») | six chiffres, haché comparé, dix minutes, trois essais | « Code incorrect. » ou « Ce code n'est plus valable : demandez-en un nouveau. » (400) |
 
 L'adresse e-mail est normalisée en minuscules avant enregistrement (`email.strip().lower()`),
 ce qui empêche les doublons liés à la casse.
@@ -118,7 +149,7 @@ Chaque utilisateur ne peut consulter que ses propres évaluations. La méthode
 `consulter_resultat()` vérifie que l'évaluation demandée appartient bien à l'utilisateur
 connecté :
 
-![Chaque utilisateur ne voit que ses évaluations (app/models/utilisateur.py, lignes 48 à 59)](../captures/code/utilisateur-consulter.png)
+![Chaque utilisateur ne voit que ses évaluations (app/models/utilisateur.py, lignes 66 à 77)](../captures/code/utilisateur-consulter.png)
 
 Le test `test_consulter_resultat_protege_les_donnees_de_chacun` crée deux utilisateurs, fait
 passer le questionnaire à l'un et vérifie que l'autre reçoit une erreur en tentant de
@@ -183,3 +214,5 @@ chaque utilisateur demandée par le sujet. Tests : `tests/test_roles.py`.
 | Gestion des comptes | `Administrateur`, décorateur `administrateur_requis`, 403 | `test_administrateur.py`, `test_pages_admin.py` |
 | Séparation des rôles | `Administrateur` hérite de `Compte`, pas d'`Utilisateur` : aucune méthode de bien-être ; pages fermées (403) | `test_roles.py` |
 | Compte désactivé | message explicite seulement si le mot de passe est bon ; demande de réactivation liée à la session | `test_connexion_signale_un_compte_desactive_au_titulaire`, `test_demande_de_reactivation_depuis_la_page_de_connexion` |
+| Adresse e-mail vérifiée (ajout) | code OTP haché, dix minutes, trois essais ; `is_active` faux avant confirmation | `tests/test_otp.py` (14 tests) |
+| CSRF | jeton de session sur chaque POST, 403 sinon | `test_post_sans_jeton_csrf_refuse`, `test_jeton_csrf_invalide_refuse` |
