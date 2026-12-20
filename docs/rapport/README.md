@@ -9,14 +9,15 @@ fichier**, pour que les deux membres écrivent en parallèle sans conflit git. L
 
 | Fichier | Partie | Rédaction |
 |---|---|---|
-| `01-contexte-et-objectifs.md` | Contexte, objectifs, cahier des charges, limites de l'application | ensemble |
+| `01-contexte-et-objectifs.md` | Contexte, cahier des charges, déroulement du projet | ensemble |
 | `02-acteurs-et-cas-d-utilisation.md` | Acteurs, diagramme de contexte, cas d'utilisation | Halima |
 | `03-classes-et-base-de-donnees.md` | Diagramme de classes, correspondance avec le code, tables | Halima |
-| `04-realisation.md` | Environnement, structure Flask, installation d'Ollama et du modèle, lancement, organisation GitHub | Halima |
-| `05-securite.md` | Hachage, sessions, validation des saisies, données par utilisateur | Auryl |
-| `06-llm-et-limites-medicales.md` | ServiceLLM, prompt, réponse de secours, filtre médical, exemples de plans | Auryl |
-| `07-tests-et-bilan.md` | Tests Pytest, intégration continue, bilan, perspectives | ensemble |
-| `choix-et-ajouts.md` | Annexe A : choix de conception et ajouts au-delà du sujet, avec leurs sources | Halima |
+| `04-realisation.md` | Choix techniques, structure Flask, installation, pages, dépôt | Halima |
+| `05-securite.md` | Hachage, sessions, CSRF, code OTP, validation des saisies, données par utilisateur, rôles | Auryl |
+| `06-llm-et-limites-medicales.md` | ServiceLLM, prompt, paramètres Ollama / Groq, filtres, réponse de secours | Auryl |
+| `07-mise-en-ligne.md` | Render, PostgreSQL Neon, API Groq, SMTP, variables et clés, procédure | ensemble |
+| `08-tests-et-bilan.md` | Tests Pytest, intégration continue, bilan, perspectives | ensemble |
+| `choix-et-ajouts.md` | Annexe A : choix de conception et ajouts au-delà du sujet (tableau) | Halima |
 
 Conventions :
 

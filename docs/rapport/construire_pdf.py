@@ -14,7 +14,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
 PARTIES = [
     "01-contexte-et-objectifs", "02-acteurs-et-cas-d-utilisation", "03-classes-et-base-de-donnees",
-    "04-realisation", "05-securite", "06-llm-et-limites-medicales", "07-tests-et-bilan", "choix-et-ajouts",
+    "04-realisation", "05-securite", "06-llm-et-limites-medicales", "07-mise-en-ligne", "08-tests-et-bilan",
+    "choix-et-ajouts",
 ]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
@@ -73,15 +74,16 @@ blockquote {{ margin: 8pt 0; padding: 6pt 12pt; border-left: 3px solid #0f766e; 
 <div class="sommaire">
   <h1>Sommaire</h1>
   <ol>
-    <li>Contexte, objectifs et cahier des charges <span>· limites de l'application, équipe</span></li>
-    <li>Acteurs et cas d'utilisation <span>· diagramme de contexte, deux diagrammes de cas d'utilisation</span></li>
-    <li>Diagramme de classes et base de données <span>· neuf classes, quatre tables, conformité UML ↔ code</span></li>
-    <li>Réalisation <span>· choix techniques, structure Flask, installation pas à pas (Python, Ollama, Qwen3-4B), lancement, l'application page par page, organisation du dépôt</span></li>
-    <li>Sécurité <span>· hachage, sessions, validation des saisies, données de chacun, rôles</span></li>
-    <li>Intégration du LLM et limites médicales <span>· prompt, filtres, réponse de secours</span></li>
-    <li>Tests, bilan et perspectives <span>· 170 tests Pytest, intégration continue, bilan par exigence</span></li>
+    <li>Contexte, cahier des charges et déroulement <span>· exigences, branches, du 6 novembre au 20 décembre 2026</span></li>
+    <li>Acteurs et cas d'utilisation <span>· contexte en boîte noire, quatre acteurs, deux diagrammes</span></li>
+    <li>Diagramme de classes et base de données <span>· onze classes, cinq tables, conformité UML ↔ code</span></li>
+    <li>Réalisation <span>· choix techniques, structure Flask, installation, Qwen3-4B, pages, dépôt</span></li>
+    <li>Sécurité <span>· hachage, sessions, CSRF, code OTP, validation, données de chacun, rôles</span></li>
+    <li>Modèle de langage et limites médicales <span>· prompt, paramètres Ollama / Groq, filtres, secours</span></li>
+    <li>Mise en ligne <span>· Render, PostgreSQL Neon, API Groq, SMTP, variables et clés, procédure</span></li>
+    <li>Tests, bilan et perspectives <span>· 208 tests Pytest, intégration continue, bilan par exigence</span></li>
   </ol>
-  <p>Annexe A. Choix de conception et ajouts au-delà du sujet, avec leurs sources.</p>
+  <p>Annexe A. Choix de conception et ajouts au-delà du sujet (tableau).</p>
 </div>
 {''.join(corps)}
 </body></html>"""
