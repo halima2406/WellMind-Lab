@@ -7,6 +7,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | Exigence du sujet | Cas d'utilisation | Classe et méthode | Test | Page |
 |---|---|---|---|---|
 | Créer un compte | Créer un compte | `Compte.creer_compte()`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | `/inscription` |
+| *Ajout au-delà du sujet* : vérification de l'adresse e-mail par code OTP à l'inscription (code haché, dix minutes, trois essais ; session refusée avant confirmation) | Vérifier son adresse e-mail par code OTP «ajout» | `Utilisateur.demander_code_otp()`, `confirmer_email()`, `CodeOTP`, `ServiceEmail`, `Compte.email_verifie` | `tests/test_otp.py` | `/inscription/verifier`, `/inscription/renvoyer` |
 | Se connecter, sessions | Se connecter, Se déconnecter | `Compte.se_connecter()`, `se_deconnecter()`, `verifier_mot_de_passe()`, `charger_compte()`, cookie `HttpOnly`/`SameSite`/30 min, pages connectées jamais en cache, retour `next` encadré | `tests/test_utilisateur.py`, `tests/test_sessions.py` | `/connexion` |
 | Mots de passe hachés | Se connecter | `Compte.mot_de_passe_hash`, `definir_mot_de_passe()` | `tests/test_utilisateur.py` | — |
 | Validation des saisies | Répondre au questionnaire WHO-5 | `Questionnaire.valider_reponses()`, `Reponse.est_valide()` | `tests/test_questionnaire.py` | `/questionnaire` |
@@ -34,6 +35,7 @@ la page qui l'affiche. Il est tenu à jour à chaque pull request.
 | *Ajout au-delà du sujet* : recherche d'un compte dans la gestion des comptes, sur toutes les pages | Rechercher un compte «ajout» | `Administrateur.lister_comptes(recherche)` | `test_lister_comptes_avec_une_recherche` | — | `/admin/comptes` |
 | Séparation des rôles (ajout au-delà du sujet) | — | `Utilisateur` et `Administrateur` héritent de `Compte`, pas l'un de l'autre : l'administrateur n'a aucune méthode de bien-être ; pages fermées (403) | `tests/test_roles.py` | `/`, menu |
 | Créer un administrateur en ligne de commande | — | `flask creer-admin` (`app/commandes.py`) | — | — |
+| *Ajout au-delà du sujet* : mise en ligne (Render, PostgreSQL, modèle open source hébergé par Groq au format OpenAI, administrateur et serveur e-mail par variables d'environnement) | — | `ServiceLLM.cle`, `api`, `_appeler_openai()`, `uri_base_de_donnees()`, `creer_admin_depuis_config()` | `tests/test_deploiement.py` | https://wellmind-lab.onrender.com |
 | Tests Pytest | — | — | `tests/` | — |
 | Documentation (diagrammes UML) | — | `docs/conception/` | `tests/test_conformite_uml.py` (diagramme de classes = code) | — |
 

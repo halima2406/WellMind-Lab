@@ -1,63 +1,58 @@
-# 1. Contexte, objectifs et cahier des charges
+# 1. Contexte, cahier des charges et déroulement
 
 ## 1.1 Contexte
 
-Ce projet est le TP2 de l'unité « Système de santé » du Master 1 de l'Université Marie et Louis
-Pasteur. Il consiste à concevoir puis réaliser une application web de suivi du bien-être, en
-équipe de deux, en appliquant la démarche vue en cours : modélisation UML d'abord, programmation
-orientée objet ensuite, tests et livraison sur un dépôt GitHub.
+TP2 de l'unité « Système de santé » (Master 1, Université Marie et Louis Pasteur), en binôme :
+concevoir en UML puis réaliser en Python orienté objet une application web de suivi du bien-être,
+testée et livrée sur GitHub. **WellMind-Lab** repose sur le questionnaire **WHO-5** de l'OMS : cinq
+questions sur les deux dernières semaines, notées de 0 à 5, score = 4 × somme, sur 100.
 
-L'application s'appelle **WellMind-Lab**. Elle repose sur le questionnaire **WHO-5** de
-l'Organisation mondiale de la santé : cinq questions sur les deux dernières semaines, chacune notée
-de 0 (jamais) à 5 (tout le temps), dont la somme multipliée par quatre donne un score de bien-être
-sur 100. C'est l'un des questionnaires de bien-être les plus courts et les plus utilisés au monde.
+Application **éducative**, données **fictives** : aucun diagnostic, aucun traitement. L'avertissement
+figure sur chaque page et des garde-fous techniques (partie 6) l'imposent au modèle de langage.
 
 ## 1.2 Cahier des charges
 
-Le sujet (`docs/sujet/TP2-miniprojet.pdf`) impose les exigences suivantes. Chacune est reprise
-dans le tableau de correspondance `docs/correspondance.md`, qui indique le cas d'utilisation, la
-méthode, le test et la page qui la réalisent.
+Chaque exigence est tracée dans `docs/correspondance.md` (cas d'utilisation, méthode, test, page).
 
-| Domaine | Exigence |
-|---|---|
-| Modélisation | diagramme de cas d'utilisation et diagramme de classes, réalisés avant le code |
-| Application | application web en Python, programmation orientée objet, framework Flask |
-| Pages | inscription, connexion, questionnaire, résultats, historique |
-| Données | base de données relationnelle : utilisateurs, réponses, scores |
-| Sécurité | mots de passe hachés, sessions, validation des saisies, protection des données de chaque utilisateur |
-| Questionnaire | WHO-5 officiel, score = 4 × somme des réponses, lecture de l'OMS |
-| Modèle de langage | LLM open source exécuté localement (Qwen3-4B via Ollama) qui explique le score et propose un plan de bien-être sur sept jours |
-| Secours | réponse de secours si le modèle est indisponible |
-| Limite médicale | aucune recommandation médicale : ni diagnostic, ni traitement, ni médicament |
-| Qualité | tests Pytest |
-| Livrables | code sur GitHub, documentation UML, rapport |
+| Domaine | Exigence | Réalisé en |
+|---|---|---|
+| Modélisation | cas d'utilisation et classes, avant le code | parties 2 et 3 |
+| Application | web, Python, orienté objet, Flask | partie 4 |
+| Pages | inscription, connexion, questionnaire, résultats, historique | partie 4.5 |
+| Données | base relationnelle : utilisateurs, réponses, scores | partie 3.2 |
+| Sécurité | mots de passe hachés, sessions, validation des saisies, données de chacun | partie 5 |
+| Questionnaire | WHO-5 officiel, score = 4 × somme, lecture OMS | parties 3 et 6.6 |
+| Modèle de langage | LLM open source : explication du score et plan sur sept jours | partie 6 |
+| Secours | réponse de secours si le modèle est indisponible | partie 6.5 |
+| Limite médicale | ni diagnostic, ni traitement, ni médicament | partie 6.4 |
+| Qualité | tests Pytest | partie 8.1 |
+| Livrables | code sur GitHub, UML, rapport | partie 4.6 |
 
-## 1.3 Objectifs que nous nous sommes fixés
+## 1.3 Déroulement du projet
 
-Au-delà du respect du sujet, l'équipe s'est donné trois objectifs :
+Dépôt public : https://github.com/halima2406/WellMind-Lab (96 commits, 14 pull requests, du 6 novembre
+au 20 décembre 2026). Chaque étape a sa branche, fusionnée dans `main` par pull request après relecture
+par l'autre membre, tests inclus.
 
-1. **Un diagramme de classes identique au code.** Chaque classe, attribut et méthode du diagramme
-   porte le même nom en Python. Un script de comparaison le vérifie à chaque ajout.
-2. **Une application réellement utilisable**, avec une interface soignée et des fonctions utiles à
-   la personne qui l'utilise : suivi du plan, note personnelle, courbe d'évolution, rappel. Ces
-   ajouts, tous au-delà du sujet, sont justifiés en partie 7 et en annexe A.
-3. **Une sécurité et des limites médicales vérifiées par des tests**, et non seulement affirmées.
+| Étape | Date | Branche (pull request) | Contenu |
+|---|---|---|---|
+| 1 | 6 nov. | `main` | sujet, modèle StarUML : contexte, cas d'utilisation, classes |
+| 2 | 11–16 déc. | `structure` (#1) | dossiers `app/`, `tests/`, `docs/`, fabrique Flask, SQLAlchemy |
+| 3 | 16 déc. | `authentification` (#2) | `Compte`, `Utilisateur`, `Administrateur`, hachage, Flask-Login |
+| 4 | 16 déc. | `questionnaire` (#3) | WHO-5, `Evaluation`, `Reponse`, score, historique |
+| 5 | 16 déc. | `llm` (#4) | `ServiceLLM`, Ollama + Qwen3-4B, prompt JSON, filtre médical, secours |
+| 6 | 16 déc. | `extras`, `interface`, `ameliorations` (#5–#7) | note personnelle, suivi du plan, courbe, rappel, sessions, test UML ↔ code |
+| 7 | 16–18 déc. | `administration`, `accueil-et-administration` (#8, #10) | gestion des comptes, rôles, réactivation, accueil avec démonstration |
+| 8 | 16 déc. | `rapport` (#9) | première version du rapport et script PDF |
+| 9 | 18 déc. | `deploiement-en-ligne`, `modele-groq` (#11, #12) | Render, PostgreSQL Neon, CSRF, modèle hébergé par Groq (partie 7) |
+| 10 | 18 déc. | `uml-otp`, `otp-inscription` (#13, #14) | code OTP à l'inscription : UML «prévu», puis code et UML «ajout» |
+| 11 | 20 déc. | `rapport-final` | ce rapport |
 
-## 1.4 Limites de l'application
+Convention : tout ce qui dépasse le sujet porte le stéréotype **«ajout»** sur les diagrammes et la
+mention « ajout » dans ce rapport (justifications en annexe A).
 
-WellMind-Lab est une application **éducative**. Elle est utilisée avec des **données fictives**.
-Elle n'établit **aucun diagnostic**, ne propose **aucun traitement** et ne remplace en rien un
-professionnel de santé. Cet avertissement figure sur chaque page, et plusieurs garde-fous
-techniques (partie 6) empêchent le modèle de langage de franchir cette limite. Lorsque le score
-est faible, l'application oriente vers des lignes d'écoute réelles et vers un professionnel.
+## 1.4 Plan
 
-## 1.5 Plan du rapport
-
-- **Partie 2** : acteurs et cas d'utilisation.
-- **Partie 3** : diagramme de classes et base de données.
-- **Partie 4** : réalisation : choix techniques, structure Flask, installation pas à pas de
-  l'environnement et du modèle de langage, lancement, l'application page par page, organisation du dépôt.
-- **Partie 5** : sécurité.
-- **Partie 6** : modèle de langage et limites médicales.
-- **Partie 7** : tests, bilan et perspectives.
-- **Annexe A** : choix de conception et ajouts au-delà du sujet, avec leurs sources.
+2. Acteurs et cas d'utilisation · 3. Classes et base de données · 4. Réalisation et installation ·
+5. Sécurité · 6. Modèle de langage et limites médicales · 7. Mise en ligne : hébergement, API, clés ·
+8. Tests et bilan · Annexe A. Choix et ajouts.
