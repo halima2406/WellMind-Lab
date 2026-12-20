@@ -33,7 +33,7 @@ for nom in PARTIES:
     corps.append(f'<section class="partie">{html}</section>')
 
 css_code = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
-page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>WellMind-Lab, rapport technique</title>
+page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>WellMind-Lab, rapport</title>
 <style>
 @page {{ size: A4; margin: 18mm 16mm; }}
 body {{ font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1a1a1a; }}
@@ -66,7 +66,6 @@ blockquote {{ margin: 8pt 0; padding: 6pt 12pt; border-left: 3px solid #0f766e; 
   <p>Université Marie et Louis Pasteur · Master 1 · Système de santé · TP2</p>
   <h1>WellMind-Lab</h1>
   <p>Application web de suivi du bien-être fondée sur le questionnaire WHO-5 de l'OMS</p>
-  <p><strong>Rapport technique</strong> · 20 décembre 2026</p>
   <p>Halima Lena Camara · Joseph Auryl Akakpo</p>
   <p>Dépôt : github.com/halima2406/WellMind-Lab</p>
   <p style="margin-top:24pt;color:#888">Application à des fins éducatives, avec des données fictives : elle n'établit aucun diagnostic et ne propose aucun traitement.</p>
@@ -74,13 +73,13 @@ blockquote {{ margin: 8pt 0; padding: 6pt 12pt; border-left: 3px solid #0f766e; 
 <div class="sommaire">
   <h1>Sommaire</h1>
   <ol>
-    <li>Contexte, cahier des charges et déroulement <span>· exigences, branches, du 6 novembre au 20 décembre 2026</span></li>
+    <li>Contexte, cahier des charges et organisation <span>· exigences, version locale et version en ligne, branches</span></li>
     <li>Acteurs et cas d'utilisation <span>· contexte en boîte noire, quatre acteurs, deux diagrammes</span></li>
     <li>Diagramme de classes et base de données <span>· onze classes, cinq tables, conformité UML ↔ code</span></li>
-    <li>Réalisation <span>· choix techniques, structure Flask, installation, Qwen3-4B, pages, dépôt</span></li>
+    <li>Réalisation <span>· choix techniques, structure Flask, version locale pas à pas, l'application page par page, dépôt</span></li>
     <li>Sécurité <span>· hachage, sessions, CSRF, code OTP, validation, données de chacun, rôles</span></li>
     <li>Modèle de langage et limites médicales <span>· prompt, paramètres Ollama / Groq, filtres, secours</span></li>
-    <li>Mise en ligne <span>· Render, PostgreSQL Neon, API Groq, SMTP, variables et clés, procédure</span></li>
+    <li>Version en ligne <span>· Render, PostgreSQL Neon, API Groq, e-mails Brevo, variables et clés, procédure</span></li>
     <li>Tests, bilan et perspectives <span>· 208 tests Pytest, intégration continue, bilan par exigence</span></li>
   </ol>
   <p>Annexe A. Choix de conception et ajouts au-delà du sujet (tableau).</p>

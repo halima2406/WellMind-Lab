@@ -18093,7 +18093,7 @@
               "left": 660,
               "top": 650,
               "width": 360,
-              "height": 150,
+              "height": 230,
               "nameCompartment": {
                 "$ref": "etToRKKfoKjJBn00gj18"
               },
@@ -20824,7 +20824,7 @@
           },
           "name": "ServiceEmail",
           "stereotype": "ajout",
-          "documentation": "Envoi du code OTP par SMTP (serveur configuré par variables d'environnement). Sans serveur configuré (local, tests), le code est écrit dans le journal de l'application.",
+          "documentation": "Envoi du code OTP : API HTTP Brevo d'abord (clé MAIL_CLE), repli SMTP (STARTTLS sur 587 ou SSL sur 465, identifiant MAIL_UTILISATEUR ou l'expéditeur). Sans clé ni expéditeur configurés (local, tests), le code est écrit dans le journal de l'application et affiché à l'écran.",
           "attributes": [
             {
               "_type": "UMLAttribute",
@@ -20870,6 +20870,18 @@
             },
             {
               "_type": "UMLAttribute",
+              "_id": "/tEruuQvTOXUi2fThw6O",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "utilisateur",
+              "visibility": "private",
+              "type": "str[0..1]",
+              "stereotype": "ajout",
+              "defaultValue": "None"
+            },
+            {
+              "_type": "UMLAttribute",
               "_id": "FYL1uPcAJcpP5cWoU8yp",
               "_parent": {
                 "$ref": "WI5rs3SbOhOinDDaNNeh"
@@ -20877,6 +20889,18 @@
               "name": "SUJET",
               "visibility": "public",
               "type": "str",
+              "isStatic": true
+            },
+            {
+              "_type": "UMLAttribute",
+              "_id": "Qtu8q5GnS8j56f5bGv1L",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "BREVO_API_URL",
+              "visibility": "private",
+              "type": "str",
+              "stereotype": "ajout",
               "isStatic": true
             }
           ],
@@ -20959,6 +20983,96 @@
                 }
               ],
               "isStatic": true
+            },
+            {
+              "_type": "UMLOperation",
+              "_id": "63AC3dbYnXkqi2OoKkNb",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "_corps",
+              "visibility": "private",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "qZtl58Nj20KPnPx9E4KL",
+                  "_parent": {
+                    "$ref": "63AC3dbYnXkqi2OoKkNb"
+                  },
+                  "name": "code",
+                  "type": "str"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "kjvIeAO04rRh04ImxfW7",
+                  "_parent": {
+                    "$ref": "63AC3dbYnXkqi2OoKkNb"
+                  },
+                  "type": "str",
+                  "direction": "return"
+                }
+              ],
+              "stereotype": "ajout"
+            },
+            {
+              "_type": "UMLOperation",
+              "_id": "93aSrXRWfGXMaOgQZIHi",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "_envoyer_api",
+              "visibility": "private",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "YLG8Z8Q8eGJsDAfJZn3A",
+                  "_parent": {
+                    "$ref": "93aSrXRWfGXMaOgQZIHi"
+                  },
+                  "name": "email",
+                  "type": "str"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "F7Q/a63eWEavdSRdUIxs",
+                  "_parent": {
+                    "$ref": "93aSrXRWfGXMaOgQZIHi"
+                  },
+                  "name": "code",
+                  "type": "str"
+                }
+              ],
+              "stereotype": "ajout"
+            },
+            {
+              "_type": "UMLOperation",
+              "_id": "yikL25wzI+GF1vHVmmLb",
+              "_parent": {
+                "$ref": "WI5rs3SbOhOinDDaNNeh"
+              },
+              "name": "_envoyer_smtp",
+              "visibility": "private",
+              "parameters": [
+                {
+                  "_type": "UMLParameter",
+                  "_id": "1vdMEIof6zHMxE54/e30",
+                  "_parent": {
+                    "$ref": "yikL25wzI+GF1vHVmmLb"
+                  },
+                  "name": "email",
+                  "type": "str"
+                },
+                {
+                  "_type": "UMLParameter",
+                  "_id": "Mh4tTwTjI53+0jDgsgEY",
+                  "_parent": {
+                    "$ref": "yikL25wzI+GF1vHVmmLb"
+                  },
+                  "name": "code",
+                  "type": "str"
+                }
+              ],
+              "stereotype": "ajout"
             }
           ]
         },

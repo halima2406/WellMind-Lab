@@ -16,4 +16,4 @@
 | 12 | Stéréotype «ajout» | tout ajout marqué sur les diagrammes, note de rappel | distinguer le sujet de la valeur ajoutée | `test_conformite_uml.py` |
 | 13 | Code OTP à l'inscription | six chiffres hachés, 10 min, 3 essais ; aucune session avant confirmation ; pas de second facteur à chaque connexion | « sécuriser l'authentification » : l'adresse est bien contrôlée par la personne ; sans SMTP, code à l'écran | `CodeOTP`, `ServiceEmail`, `email_verifie` |
 | 14 | CSRF | jeton de session sur chaque POST | nécessaire dès que le site est public | `app/csrf.py` |
-| 15 | Mise en ligne | même code, variables d'environnement ; Render, Neon, Groq, SMTP | épargner l'installation locale ; le sujet impose un modèle open source, pas un lieu d'exécution | partie 7 |
+| 15 | Version en ligne | même code, variables d'environnement ; Render, Neon, Groq, Brevo, compte de démonstration | épargner l'installation locale au correcteur ; le sujet impose un modèle open source, pas un lieu d'exécution | partie 7 |

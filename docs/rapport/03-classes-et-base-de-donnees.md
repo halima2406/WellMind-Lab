@@ -17,7 +17,7 @@ méthode porte le même nom dans StarUML et en Python ; un test le vérifie (par
 | `PlanBienEtre` | explication, sept journées (JSON), journées réalisées, `genere_par_llm` | `app/models/plan.py` |
 | `ServiceLLM` | prompt, appel du modèle (Ollama ou OpenAI/Groq), filtres, secours | `app/services/service_llm.py` |
 | `CodeOTP` «ajout» | code haché, expiration, essais | `app/models/code_otp.py` |
-| `ServiceEmail` «ajout» | envoi SMTP ; journal sans serveur | `app/services/service_email.py` |
+| `ServiceEmail` «ajout» | envoi du code : API Brevo, repli SMTP ; journal sans configuration | `app/services/service_email.py` |
 
 **Membres principaux** (les «ajout» sont marqués sur le diagramme) :
 
@@ -32,11 +32,23 @@ méthode porte le même nom dans StarUML et en Python ; un test le vérifie (par
   `construire_prompt()`, `appeler_modele()` → `_appeler_ollama()` / `_appeler_openai()`, `_interpreter()`,
   `contient_recommandation_medicale()`, `reponse_de_secours()`, `depuis_config()`.
 - `CodeOTP` : `LONGUEUR = 6`, `VALIDITE_MINUTES = 10`, `NB_ESSAIS_MAX = 3` ; `generer(compte)`, `verifier(code)`, `est_expire()`.
-- `ServiceEmail` : `hote`, `port = 587`, `expediteur`, `cle` ; `envoyer_code(email, code)`, `est_configure()`, `depuis_config()`.
+- `ServiceEmail` : `hote`, `port = 587`, `expediteur`, `cle`, `utilisateur`, `SUJET`, `BREVO_API_URL` ; `envoyer_code(email, code)`,
+  `est_configure()`, `depuis_config()`, `_corps()`, `_envoyer_api()`, `_envoyer_smtp()` (privées).
 
 ![Classe Evaluation : attributs, relations et calcul du score (app/models/evaluation.py, lignes 8 à 52)](../captures/code/evaluation-classe.png)
 
+![Lecture OMS du score et génération du plan (app/models/evaluation.py, lignes 53 à 78)](../captures/code/evaluation-lecture-et-plan.png)
+
+Les deux héritages vers `Compte` sont des héritages Python classiques, rangés par SQLAlchemy dans une seule
+table `compte` grâce à la colonne discriminante `type` ; chaque sous-classe n'ajoute que ce qui lui est propre.
+
 ![Classe Compte, tronc commun des deux rôles (app/models/compte.py, lignes 15 à 62)](../captures/code/compte-classe.png)
+
+![Classe Utilisateur (app/models/utilisateur.py, lignes 17 à 77)](../captures/code/utilisateur-classe.png)
+
+![Classe Administrateur (app/models/utilisateur.py, lignes 78 à 117)](../captures/code/administrateur-classe.png)
+
+![Classes Questionnaire et Question : les cinq questions officielles et la validation (app/models/questionnaire.py, lignes 18 à 62)](../captures/code/questionnaire-classe.png)
 
 | Relation | Lecture | Code |
 |---|---|---|
@@ -49,8 +61,10 @@ méthode porte le même nom dans StarUML et en Python ; un test le vérifie (par
 | `Compte` — `CodeOTP` (1 — 0..1) «ajout» | au plus un code en attente | `uselist=False`, cascade ; `generer()` remplace |
 | `Evaluation` ⇢ `ServiceLLM`, `ServiceLLM` ⇢ `PlanBienEtre`, `Utilisateur` ⇢ `ServiceEmail` | dépendances vers les services | service passé en paramètre |
 
-Une première version faisait hériter `Administrateur` d'`Utilisateur` : l'administrateur héritait alors du
-questionnaire et de l'historique. Le tronc commun a été remonté dans `Compte`.
+`Questionnaire` et `Question` ne sont pas persistées : le WHO-5 est officiel, figé, identique pour tous, il vit
+en mémoire (instance `WHO5`). `ServiceLLM` et `ServiceEmail` sont des services construits depuis la configuration.
+Les compositions (losange plein) traduisent l'exigence de protection des données : supprimer un compte efface
+tout ce qui lui appartient (`test_supprimer_un_utilisateur_supprime_ses_evaluations`).
 
 ## 3.2 Base de données
 
@@ -65,14 +79,17 @@ SQLite via Flask-SQLAlchemy en local, PostgreSQL en ligne (partie 7), même code
 | `reponse` | `id`, `valeur`, `numero_question`, `evaluation_id` | `evaluation_id` → `evaluation.id` |
 | `plan_bien_etre` | `id`, `explication`, `jours` (JSON), `genere_par_llm`, `jours_realises` (JSON), `evaluation_id` | `evaluation_id` unique |
 
-Ni le mot de passe ni le code OTP ne sont stockés en clair (PBKDF2-SHA256 salé). Suppression d'un
-`compte` : cascade sur `evaluation`, `reponse`, `plan_bien_etre`, `code_otp`.
+Choix : héritage à table unique (l'administrateur n'a aucune colonne propre) ; `reponse` garde le numéro de la
+question, pas une clé étrangère, puisque le questionnaire n'est pas en base ; les sept jours du plan et les journées
+cochées sont des colonnes texte JSON, lues d'un bloc ; ni le mot de passe ni le code OTP ne sont en clair
+(PBKDF2-SHA256 salé). Suppression d'un `compte` : cascade sur `evaluation`, `reponse`, `plan_bien_etre`, `code_otp`.
+En ligne, la même déclaration SQLAlchemy crée les mêmes tables dans PostgreSQL.
 
-![Les cinq tables et le schéma de compte (sqlite3, 20 décembre 2026)](../captures/terminal/08-base-de-donnees.png)
+![Les cinq tables et le schéma de compte (sqlite3)](../captures/terminal/08-base-de-donnees.png)
 
 ## 3.3 Conformité UML ↔ code
 
 `tests/test_conformite_uml.py` (18 vérifications) lit le fichier `.mdj` et le compare aux classes Python :
 mêmes onze classes, attributs, méthodes et paramètres, rôles d'association, deux héritages vers `Compte`
-seulement, stéréotype «ajout» sur les membres ajoutés, aucun élément «prévu» restant. Au 20 décembre 2026,
-diagramme et code sont identiques.
+seulement, stéréotype «ajout» sur les membres ajoutés, aucun élément «prévu» restant. Il échoue dès qu'un côté
+change sans l'autre : le diagramme a été mis à jour dans le même commit que chaque évolution du code.

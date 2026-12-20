@@ -24,6 +24,8 @@ Test : `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` (préfixe `pbk
 
 ![La route de connexion (app/routes/authentification.py, lignes 105 à 135)](../captures/code/authentification-connexion.png)
 
+![Redirection vers la connexion et retour « next » encadré (app/routes/authentification.py, lignes 12 à 30)](../captures/code/authentification-connexion-requise.png)
+
 ![Propriété is_active lue par Flask-Login (app/models/compte.py, lignes 81 à 89)](../captures/code/compte-is-active.png)
 
 ## 5.3 Vérification de l'adresse e-mail par code OTP («ajout»)
@@ -36,11 +38,11 @@ Test : `test_le_mot_de_passe_est_hache_et_jamais_stocke_en_clair` (préfixe `pbk
 | Confirmation | `email_verifie = True`, ligne `code_otp` supprimée | `Utilisateur.confirmer_email(code)` |
 | Session | compte en attente dans la session signée (`verification_pour`), jamais le code | `/inscription/verifier`, `/inscription/renvoyer` |
 | Connexion avant confirmation | mot de passe correct : nouveau code et retour à la saisie ; sinon message générique | `/connexion` |
-| Envoi | SMTP STARTTLS authentifié ; sans serveur : journal + affichage à l'écran | `ServiceEmail.envoyer_code()` |
+| Envoi | API HTTP Brevo, repli SMTP (587 STARTTLS ou 465 SSL) ; sans clé ni expéditeur : journal + affichage à l'écran ; un échec d'envoi ne bloque pas l'inscription | `ServiceEmail.envoyer_code()` (partie 7.5) |
 
 ![Classe CodeOTP (app/models/code_otp.py, lignes 19 à 62)](../captures/code/code-otp-classe.png)
 
-![ServiceEmail : SMTP ou journal (app/services/service_email.py, lignes 12 à 51)](../captures/code/service-email.png)
+![Routes de saisie et de renvoi du code (app/routes/authentification.py, lignes 77 à 103)](../captures/code/authentification-verifier.png)
 
 14 tests dans `tests/test_otp.py` : code, hachage, essais, expiration, remplacement, session refusée avant
 confirmation, parcours web complet (inscription → mauvais code 400 → bon code → connexion), renvoi, SMTP simulé.
@@ -71,6 +73,10 @@ site (`flask creer-admin` ou variables d'environnement en ligne).
 ![Chaque utilisateur ne voit que ses évaluations (app/models/utilisateur.py, lignes 66 à 77)](../captures/code/utilisateur-consulter.png)
 
 ![Le décorateur des pages d'administration (app/routes/administration.py, lignes 16 à 26)](../captures/code/administration-requis.png)
+
+![Les pages de bien-être sont fermées aux administrateurs (app/routes/questionnaire.py, lignes 23 à 29)](../captures/code/questionnaire-refus-admin.png)
+
+![Les méthodes de gestion des comptes et leurs garde-fous (app/models/utilisateur.py, lignes 78 à 117)](../captures/code/administrateur-classe.png)
 
 Tests : `test_consulter_resultat_protege_les_donnees_de_chacun`, `test_resultats_d_un_autre_utilisateur_introuvables`,
 `test_roles.py`, `test_administrateur.py`, `test_pages_admin.py`.

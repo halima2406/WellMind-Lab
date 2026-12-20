@@ -23,7 +23,7 @@ Sur tous les diagrammes, le stéréotype **«ajout»** marque ce que l'équipe a
 | **Utilisateur** | crée un compte, se connecte, répond au questionnaire WHO-5, consulte ses résultats et son historique |
 | **Administrateur** | gère les comptes : liste, filtre, recherche, désactivation, réactivation, suppression. Il n'est pas un utilisateur : les deux acteurs partagent seulement un compte de connexion |
 | **LLM** | modèle de langage open source (Qwen3-4B exécuté localement avec Ollama) qui explique le score et génère le plan de bien-être sur sept jours. Acteur secondaire : il ne déclenche rien, l'application le sollicite |
-| **Serveur e-mail** | service d'envoi d'e-mails (SMTP) qui transmet le code OTP à l'inscription. Acteur secondaire, à droite du système, sollicité par l'application |
+| **Serveur e-mail** | service d'envoi d'e-mails (API Brevo ou SMTP) qui transmet le code OTP à l'inscription. Acteur secondaire, à droite du système, sollicité par l'application |
 
 ![Diagramme de contexte](images/contexte.png)
 
@@ -85,7 +85,7 @@ Neuf classes, chacune réalisée par une classe Python du même nom dans `app/mo
 | `PlanBienEtre` | explication du score et plan sur sept jours, généré par le LLM ou par la réponse de secours ; suivi des journées réalisées |
 | `ServiceLLM` | dialogue avec Ollama : prompt, appel, interprétation, filtre des recommandations médicales, réponse de secours |
 | `CodeOTP` «ajout» | code à usage unique de l'inscription : hachage, expiration, nombre d'essais ; `generer(compte)`, `verifier(code)`, `est_expire()` |
-| `ServiceEmail` «ajout» | envoi du code par SMTP (`envoyer_code`, `est_configure`, `depuis_config`) ; sans serveur configuré, le code est écrit dans le journal |
+| `ServiceEmail` «ajout» | envoi du code (`envoyer_code`, `est_configure`, `depuis_config`) : API HTTP Brevo d'abord (`_envoyer_api`), repli SMTP 587 ou 465 (`_envoyer_smtp`, identifiant `utilisateur`) ; sans clé ni expéditeur configurés, le code est écrit dans le journal |
 
 | Relation | Lecture |
 |---|---|

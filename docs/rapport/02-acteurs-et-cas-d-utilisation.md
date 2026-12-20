@@ -11,7 +11,7 @@ par une méthode d'une classe (partie 2.4).
 | **Utilisateur** | crée un compte, répond au WHO-5, consulte score, plan, historique | principal |
 | **Administrateur** | gère les comptes : lister, filtrer, désactiver, réactiver, supprimer. Pas un utilisateur : seule la classe `Compte` est commune | principal |
 | **LLM** | modèle open source sollicité par le système : explication du score, plan sur sept jours (Qwen3-4B via Ollama en local, gpt-oss-20b via Groq en ligne) | secondaire |
-| **Serveur e-mail** «ajout» | serveur SMTP sollicité pour envoyer le code de vérification à l'inscription ; sans serveur, code affiché à l'écran | secondaire |
+| **Serveur e-mail** «ajout» | service d'envoi (API Brevo ou SMTP) sollicité pour le code de vérification à l'inscription ; en local, code affiché à l'écran | secondaire |
 
 ## 2.2 Diagramme de contexte
 
