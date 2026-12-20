@@ -1,16 +1,17 @@
 # Captures d'écran
 
-Captures des pages de l'application, réalisées les 17, 18 et 20 décembre 2026 avec des comptes fictifs
-(Marie Dupont, utilisatrice ; Halima Camara, administratrice) et un plan réellement généré par le
-modèle `qwen3:4b` via Ollama. Elles sont utilisées par le rapport (`docs/rapport/`) et par le README.
-Elles sont reproductibles : script Playwright sur une base de démonstration, fenêtre de 1280 pixels,
-densité 2.
+Captures des pages de l'application, réalisées le 20 décembre 2026 sur la **version en ligne**
+(https://wellmind-lab.onrender.com) : compte utilisateur réel de Halima Léna Camara, compte
+administrateur `admin@wellmind-lab.fr`, compte jetable « Jean Martin » (supprimé ensuite) pour
+l'inscription et la désactivation ; plan réellement généré par `openai/gpt-oss-20b` via Groq. Elles sont
+utilisées par le rapport (`docs/rapport/`) et par le README. Elles sont reproductibles : script
+Playwright, fenêtre de 1280 pixels, densité 2.
 
 | Fichier | Page | Consigne du sujet |
 |---|---|---|
 | `01-accueil.png` | accueil, visiteur non connecté (démonstration du questionnaire en direct) | interface graphique |
 | `02-inscription.png` | création de compte, mot de passe affiché grâce au bouton « œil » | inscription |
-| `03-connexion.png` | connexion | connexion, sessions |
+| `03-connexion.png` | connexion, avec l'identifiant administrateur fourni au correcteur | connexion, sessions |
 | `04-accueil-connecte.png` | accueil, utilisatrice connectée | sessions |
 | `05-questionnaire.png` | questionnaire WHO-5 officiel, une question par écran, panneau des étapes et échelle | questionnaire |
 | `06-questionnaire-incomplet.png` | calcul demandé avec des réponses manquantes : retour à la question sans réponse (le serveur refuse aussi, code 400) | validation des saisies |
@@ -22,7 +23,7 @@ densité 2.
 | `12-ressources.png` | page publique des lignes d'écoute | ajout de l'équipe |
 | `13-connexion-compte-desactive.png` | connexion d'un compte désactivé : message explicite et demande de réactivation envoyée | ajout de l'équipe |
 | `14-integration-continue.png` | GitHub Actions : les exécutions de la suite de tests, toutes vertes | tests |
-| `15-verification-email.png` | vérification de l'adresse e-mail après l'inscription : saisie du code à six chiffres, essais restants, renvoi ; encadré du mode local sans serveur e-mail | ajout de l'équipe (sécurité) |
+| `15-verification-email.png` | vérification de l'adresse e-mail après l'inscription : saisie du code à six chiffres, essais restants, renvoi ; en ligne, le code arrive par e-mail (Brevo) | ajout de l'équipe (sécurité) |
 
 ## Captures du code (`code/`)
 

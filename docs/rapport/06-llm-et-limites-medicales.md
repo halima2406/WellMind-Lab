@@ -42,6 +42,27 @@ La note personnelle est citée entre guillemets comme information, jamais comme 
 
 ![L'appel HTTP : format Ollama ou OpenAI (app/services/service_llm.py, lignes 144 à 177)](../captures/code/service-appeler-modele.png)
 
+Exemple de réponse brute obtenue en local (Qwen3-4B, score 56, note « Je dors mal depuis la rentrée »),
+telle que `_interpreter()` la reçoit avant les filtres :
+
+```json
+{
+  "explication": "Votre score de 56 sur 100 sur l'indice WHO-5 montre que vous ressentez un bien-être modéré ces deux dernières semaines. Cela signifie que vos émotions sont généralement stables, mais il y a des moments où le sommeil ou les routines peuvent nécessiter une petite attention. Ce score vous permet de progresser avec des petites améliorations.",
+  "jours": [
+    "Jour 1 : Prenez 5 minutes pour écrire 3 choses que vous êtes reconnaissant pour aujourd'hui, cela réduit le stress et favorise le calme.",
+    "Jour 2 : Marchez doucement autour de votre maison pendant 10 minutes pour libérer les tensions et améliorer votre rythme respiratoire.",
+    "Jour 3 : Respirez profondément 4 fois : inspirez 4 secondes, retenez 4 secondes, expirez 6 secondes, cela apaise le système nerveux.",
+    "Jour 4 : Parlez 5 minutes avec un proche pour partager vos émotions, cela renforce le lien social et réduit l'isolement.",
+    "Jour 5 : Sortez 10 minutes dans un lieu naturel pour observer les arbres ou les ciels, cela apaise l'esprit et équilibre le stress.",
+    "Jour 6 : Limitez vos écrans à 1 heure par jour pour permettre à votre cerveau de se reposer et de mieux dormir.",
+    "Jour 7 : Détendez-vous dans une position confortable pendant 10 minutes sans regarder vos écrans, cela favorise un sommeil plus profond."
+  ]
+}
+```
+
+Le JSON est valide, les sept journées sont présentes, aucun terme médical : le plan est accepté au premier
+essai. Les journées 6 et 7 reprennent la note personnelle (sommeil) sans en faire une consigne.
+
 ## 6.4 Filtres
 
 | Filtre | Règle | Effet |
